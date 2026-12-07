@@ -92,9 +92,31 @@ if [ -d public/admin ]; then
 else hold "The desk (public/admin/) arrives in leg 5."; fi
 
 # ---------------------------------------------------------------- 4. the weight
-bytes="$(find public -type f ! -path 'public/art/*' ! -path 'public/api/*' ! -path 'public/admin/*' ! -path 'public/data/*' -exec cat {} + | wc -c | tr -d ' ')"
+# The first load is what a first visit fetches before anyone presses anything. Everything in public/
+# counts, except the painting (art/), what only the server reads (api/, admin/, data/), and what is
+# named in tools/late-load.txt: files fetched ONLY after a press, or ONLY by other sites (preview
+# pictures, share pages). A file named there must not be asked for by the front page or its stylesheet.
+# (Clive said yes to this on 7 Dec 2026, DECISIONS.md. Until then every file counted, fetched or not.)
+skip=( ! -path 'public/art/*' ! -path 'public/api/*' ! -path 'public/admin/*' ! -path 'public/data/*' )
+latebad=""
+if [ -f tools/late-load.txt ]; then
+  while IFS= read -r entry; do
+    entry="${entry%%#*}"; entry="$(printf '%s' "$entry" | tr -d '\r' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+    [ -z "$entry" ] && continue
+    case "$entry" in *..*|/*|art/*|api/*|admin/*|data/*|index.html|style.css) latebad="$latebad $entry (not allowed in the list);"; continue ;; esac
+    [ -e "public/$entry" ] || { latebad="$latebad $entry (not in public/);"; continue; }
+    if grep -qE "(src|href)=\"/?${entry//./\\.}" public/index.html || grep -qE "url\([\"']?/?${entry//./\\.}" public/style.css; then
+      latebad="$latebad $entry (the front page asks for it, so it is first load);"; continue
+    fi
+    case "$entry" in */) skip+=( ! -path "public/${entry}*" ) ;; *) skip+=( ! -path "public/$entry" ) ;; esac
+  done < tools/late-load.txt
+fi
+[ -z "$latebad" ] || say "tools/late-load.txt names something it may not:$latebad"
+bytes="$(find public -type f "${skip[@]}" -exec cat {} + | wc -c | tr -d ' ')"
+allbytes="$(find public -type f ! -path 'public/art/*' ! -path 'public/api/*' ! -path 'public/admin/*' ! -path 'public/data/*' -exec cat {} + | wc -c | tr -d ' ')"
 kb=$(( (bytes + 1023) / 1024 ))
-[ "$bytes" -le 512000 ] && ok "The first load is ${kb} KB (the limit is 500, not counting public/art/)." || say "The first load is ${kb} KB. The limit is 500 KB, not counting public/art/."
+latekb=$(( (allbytes - bytes + 1023) / 1024 ))
+[ "$bytes" -le 512000 ] && ok "The first load is ${kb} KB (the limit is 500, not counting public/art/). Another ${latekb} KB loads only when asked for (tools/late-load.txt)." || say "The first load is ${kb} KB. The limit is 500 KB, not counting public/art/ or what tools/late-load.txt names."
 big="$(find public/art -type f -size +300k 2>/dev/null | tr '\n' ' ')"
 [ -z "$big" ] && ok "No picture in public/art/ is over 300 KB." || say "Over 300 KB in public/art/: $big"
 

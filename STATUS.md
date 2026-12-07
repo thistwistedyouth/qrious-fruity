@@ -13,7 +13,7 @@ Leg 7: the send-in show, the pearls, the nuggets and the odds board (SAFE). Star
 
 ## For the next leg (handover)
 - THE FILES ARE ASKED FOR WITH `?v=`: style.css, switches.js, machine.js, player.js, life.js, send.js, gate.js, crowd.js, `fx/fx-confetti.js` and `fx/fx-hearts.js` 6; sound.js and the other files in `fx/` 4; library.js 3; door.js 2. `keepsake.js` is loaded by crowd.js as `keepsake.js?v=6`. Bump the number on any file you change.
-- THE WEIGHT: the first load is 487 KB of the 500 (card 8). Leg 7 has 13 KB. Load the pearls and nuggets after the page (as `crowd.js` loads `keepsake.js`), or make something smaller. Never loosen the check.
+- THE WEIGHT: the first load is 434 KB of the 500. Clive said yes (7 Dec) to counting only what a first visit fetches: files fetched ONLY after a press, or only by other sites, are named in `tools/late-load.txt` and left out. A new file may be added there with its reason only if that is true of it; anything the page fetches by itself counts. (Before: 487 KB, card 8, when leg 7 had 13 KB.) Load the pearls and nuggets after the page (as `crowd.js` loads `keepsake.js`), or make something smaller. Never loosen the check.
 - EVENTS on `document`: `qf:door`; `qf:spin`; `qf:land`; `qf:win`; `qf:credits`; `qf:rest`; `qf:song`; `qf:card` (its detail now also says `gift: true` for a shared card); NEW `qf:feed` { songs } once the feed has been read (also when it fails or is off, with no songs).
 - IN THE PAGE: `QF.player` { song(), phase(), time() (seconds into the song, from the player's own clock), isGift(), deal(song, kind, { gift }) }. `QF.life.ticker(lines)` sets the ticker's lines; `QF.life.still()` says whether Less motion is on. `QF.machine.spin({ free: true, jackpot: true })` is the certificate's free jackpot spin. `QF.keepsake.card(info)` and `.cert(info)` once `keepsake.js` is loaded.
 - THE GATE IN THE PAGE (unchanged): `QFGate.check(text)` and `QFGate.nickname(name)`. Any words from other people go through it again in the page and come only from `feed.php`. The ticker already does this. Never add a phrase list of your own: add to `tools/gate/phrases.json` and rebuild.
@@ -48,7 +48,7 @@ Leg 7: the send-in show, the pearls, the nuggets and the odds board (SAFE). Star
 - Card 5: the safety, quiet and gentle cards each have one closing line the wish machine's do not (not a support service, nobody can reply, nothing shown). For Clive to read at the stop.
 - Card 6: the live test found "I hope my landlord dies" let through; harm patterns were ADDED and it is now held (live). Leg 7: think of other ways harm is said and add them.
 - Card 7: the daily limits count by the address the server sees, behind a cache network; not checked that two visitors are never seen as one. Not urgent.
-- Card 8: the first load is 487 KB of the 500. Leg 7 has 13 KB; load its parts after the page. The check stays as it is.
+- Card 8: answered by Clive. The weight check counts only what a first visit fetches (`tools/late-load.txt`); it reads 434 KB.
 - Card 9: proved only on this computer: an approved card in the ticker, the likes reward, the friend's +5, the chart with a song in it, a hot moment going off, the certificate and its jackpot spin, the database step. Not tried anywhere: the phone's share menu and sharing the picture on a real phone. For the stop's walk.
 
 ## Known issues

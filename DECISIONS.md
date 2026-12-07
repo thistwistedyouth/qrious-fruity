@@ -32,6 +32,8 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Built as plain files with a few small PHP scripts and one SQLite file on the 20i package, no WordPress.
 - 2026-12-07: Relay 1 started. "Pasting this is my standing yes."
 
+- 2026-12-07: The weight check. Asked whether it may count only what a first visit fetches (the preview pictures, the share pages and the picture maker left out): "Yes, count the first visit."
+
 ## Made for him by the relay (each easy to undo; the why is in the leg's brief in `docs/steps/`)
 - Leg 1: the four fonts are kept on this site (`public/fonts/`), never fetched from Google, so no visitor's address goes to Google.
 - Leg 1: SPIN, NUDGE and the HOLDs are greyed until they work; the displays say the machine is being installed.
