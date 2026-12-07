@@ -17,5 +17,22 @@ window.QF_SWITCHES = {
 	curtains: true,       // the curtains open onto the player (off: it appears with a fade)
 	dark_note: true,      // the content note before a Dark song, with a free respin. Part of the promise: leave it on.
 	card: true,           // the tarot card pops out after the song, and the last card opens again from the foot
-	card_flip: true       // the card flips over in 3D (off: it fades in, as under Less motion)
+	card_flip: true,      // the card flips over in 3D (off: it fades in, as under Less motion)
+	// leg 4 (brief 04): the life
+	fx: true,             // the Fly By Words visual on the back panel, a different one for each card (off: the plain painted panel)
+	painting: false,      // Clive's painting under the visual. Turn on once public/art/ has backglass-wide.webp and backglass-tall.webp
+	mood: true,           // the neon, the frame and the bulbs change colour with each win
+	depth: true,          // on a computer the back panel shifts a little with the mouse
+	glass: true,          // the faint glass reflection on the reels and the back panel
+	beat: true,           // while a song plays, the neon and the bulbs breathe to its BPM (off: their slow breath goes on)
+	warmup: true,         // the first visit: the tubes glow on one by one as the door opens
+	win_stars: true,      // the symbols on the line burst into stars on a win
+	card_words: true,     // the card's message lights up word by word in a small neon sign
+	card_dust: true,      // closing the card turns it to dust (off: it fades down, as under Less motion)
+	led_ticker: true,     // the ticker and the advisory drawn as LED lights (off: the plain scrolling words)
+	nuggets: true,        // the advisory display's words change with what is happening
+	odds_board: true,     // the odds board's tiles change with what the player does
+	attract: true,        // attract mode after 20 seconds with nothing pressed (never while the machine rests)
+	sound: true,          // sound made in the page, from the first pull. Off: no sound and no mute key
+	buzz: true            // a short buzz as each reel lands, on phones that allow it
 };

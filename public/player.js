@@ -17,6 +17,7 @@
      qf:song   the player changed (song, state: 'ready', 'playing', 'paused', 'ended', 'skipped', 'failed')
                leg 4: the neon breathes to song.bpm while state is 'playing'
      qf:card   a card popped out (song, kind, again: true when reopened from the foot)
+   Leg 4 (life.js) draws the card's words in neon on qf:card, and closeCard() asks QF.life.dust(tarot) for the dust exit.
    Like, React and Share on the card are wired in leg 6 (they say so, and count nothing yet). */
 (function () {
 'use strict';
@@ -343,10 +344,18 @@ function closeCard(then) {
 	if (!now || now.phase !== 'card' || deal.classList.contains('going')) return;
 	deal.classList.add('going');
 	deal.classList.remove('in');
-	var a = tarot.animate([{ opacity: 1, transform: TILT }, { opacity: 0, transform: reduced() ? TILT : 'translateY(60px) scale(.55) rotate(-1.5deg)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
-	a.finished.then(function () {
-		a.cancel();
+	// Leg 4: the card turns to dust (life.js, from Fly By Words' exits/dust.js). Under Less motion, or if the dust is
+	// switched off, there is none, and the card fades down to the foot as before.
+	var gone = QF.life && QF.life.dust ? QF.life.dust(tarot) : null, a = null;
+	if (!gone) {
+		a = tarot.animate([{ opacity: 1, transform: TILT }, { opacity: 0, transform: reduced() ? TILT : 'translateY(60px) scale(.55) rotate(-1.5deg)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+		gone = a.finished;
+	}
+	gone.then(function () {
+		if (a) a.cancel();
 		deal.hidden = true;
+		tarot.style.opacity = '';
+		tarot.style.transition = '';
 		deal.classList.remove('going');
 		now = null;
 		QF.machine.pause(false);

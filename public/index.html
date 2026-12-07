@@ -9,12 +9,26 @@
 <meta name="theme-color" content="#05040f">
 <link rel="preload" href="fonts/monoton-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/vt323-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="switches.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script src="switches.js?v=4"></script>
 <script src="door.js?v=2"></script>
 <script src="library.js?v=3" defer></script>
 <script src="machine.js?v=3" defer></script>
-<script src="player.js?v=3" defer></script>
+<script src="player.js?v=4" defer></script>
+<!-- the life (leg 4): the Fly By Words pieces on a small stand-in for their contract, then the life and the sound -->
+<script src="fx/lvm-lite.js?v=4" defer></script>
+<script src="fx/backdrop-paint.js?v=4" defer></script>
+<script src="fx/backdrop-lasers.js?v=4" defer></script>
+<script src="fx/backdrop-night.js?v=4" defer></script>
+<script src="fx/backdrop-glass.js?v=4" defer></script>
+<script src="fx/backdrop-lissajous.js?v=4" defer></script>
+<script src="fx/mangle-kaleidoscope.js?v=4" defer></script>
+<script src="fx/words-ledticker.js?v=4" defer></script>
+<script src="fx/words-neon.js?v=4" defer></script>
+<script src="fx/exit-stars.js?v=4" defer></script>
+<script src="fx/exit-dust.js?v=4" defer></script>
+<script src="life.js?v=4" defer></script>
+<script src="sound.js?v=4" defer></script>
 <!-- With scripts off the page may scroll, so the plain list under the cabinet can be reached. -->
 <noscript><style>html,body{height:auto;overflow:auto}.door{display:none!important}</style></noscript>
 </head>
@@ -53,8 +67,12 @@
 <p class="presents">THE DEPARTMENT OF QRIOUS THREADS PRESENTS</p>
 <h1 class="sign">QRIOUS FRUITY</h1>
 <div class="displays">
+<div class="tickrow">
 <div class="led ticker" id="ticker">
 <div class="run"><span>LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING &#9670; IT PAYS OUT IN SONGS, NEVER MONEY &#9670; EVERY PULL WINS SOMETHING &#9670; THE SONG PLAYS RIGHT HERE, THEN A CARD POPS OUT &#9670; </span><span aria-hidden="true">LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING &#9670; IT PAYS OUT IN SONGS, NEVER MONEY &#9670; EVERY PULL WINS SOMETHING &#9670; THE SONG PLAYS RIGHT HERE, THEN A CARD POPS OUT &#9670; </span></div>
+</div>
+<!-- THE MUTE KEY: sound.js shows it. Sound starts with the first pull, never before. -->
+<button type="button" class="mute" id="mute" aria-pressed="false" aria-label="Mute the sound" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </div>
 <div class="odds" id="odds" role="group" aria-label="The odds board">
 <p class="tile"><span class="k">ODDS OF AN EPIPHANY</span> <span class="v v-green" id="odds-1">IMPROVING</span></p>
@@ -195,6 +213,7 @@
 <li>Some songs sit with something heavy. Those ask first, and you can spin again for free instead.</li>
 <li>Credits are free. You start with 10 and get 5 more each day. They are never sold, and nothing here is worth money.</li>
 <li>When the credits run out, the machine rests until dawn.</li>
+<li>The sound is made by the page itself and starts with your first pull. The speaker key beside the ticker turns it off, and your device remembers.</li>
 </ul>
 <p class="note">THE SONGS PLAY NOW. THE CARDS CARRY THE DEPARTMENT'S OWN WORDS UNTIL PEOPLE SEND SONGS IN.</p>
 <a class="close" href="#machine">Close</a>
@@ -206,7 +225,7 @@
 <div class="sheet">
 <h2 id="privacy-h">Privacy</h2>
 <p>No accounts. No email addresses. No cookies. No analytics.</p>
-<p>Today the server keeps nothing at all. Your own device keeps your credits, your 18+ answer and the last card it dealt you, in its own storage (not a cookie). They are never sent anywhere. Clearing your browser's data clears them, and you start again with 10 free credits.</p>
+<p>Today the server keeps nothing at all. Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off and that it has warmed up once, in its own storage (not a cookie). They are never sent anywhere. Clearing your browser's data clears them, and you start again with 10 free credits.</p>
 <p>When it is finished it will keep only this: the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays), and anonymous codes for credits. Your credits live on your own device. To slow robots down, the server may keep a scrambled form of an address for one day, never the address itself.</p>
 <p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com), and only when you press play. Once you press play, YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>
 <a class="close" href="#machine">Close</a>

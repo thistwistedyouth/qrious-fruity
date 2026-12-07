@@ -451,3 +451,86 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   button.lastcard:not(:disabled):hover{transform:rotate(-6deg)}
   .dealshade{transition:opacity .3s ease}
 }
+
+/* ---------- the life (leg 4, brief 04): the colour mood, the breath, the glass, the LED displays, the card's neon ---------- */
+/* The mood's colours are registered, so a change of mood is a slow fade of 1.6 s, never a jump (a browser without
+   @property changes them at once). --g, --w and --lv are set by life.js, which breathes them smoothly. */
+@property --m-sign{syntax:'<color>';inherits:true;initial-value:#ff4fa3}
+@property --m-hi{syntax:'<color>';inherits:true;initial-value:#ff6fb7}
+@property --m-deep{syntax:'<color>';inherits:true;initial-value:#b0125f}
+@property --m-glow{syntax:'<color>';inherits:true;initial-value:#ffc857}
+@property --m-b1{syntax:'<color>';inherits:true;initial-value:#ffd98a}
+@property --m-b2{syntax:'<color>';inherits:true;initial-value:#ff9ccf}
+@property --g{syntax:'<number>';inherits:false;initial-value:.7}
+@property --w{syntax:'<number>';inherits:false;initial-value:.4}
+@property --lv{syntax:'<number>';inherits:false;initial-value:0}
+:root{
+  --m-sign:#ff4fa3;--m-hi:#ff6fb7;--m-deep:#b0125f;--m-glow:#ffc857;--m-b1:#ffd98a;--m-b2:#ff9ccf;
+  transition:--m-sign 1.6s ease,--m-hi 1.6s ease,--m-deep 1.6s ease,--m-glow 1.6s ease,--m-b1 1.6s ease,--m-b2 1.6s ease;
+}
+.life .sign{animation:none;color:var(--m-hi);--g:.7;text-shadow:0 0 calc(3px + 1.5px * var(--g)) var(--m-sign),0 0 calc(8px + 7px * var(--g)) var(--m-sign),0 0 calc(18px + 16px * var(--g)) var(--m-deep)}
+.life .bulbs i{animation:none;opacity:.85;background:var(--m-b1);box-shadow:0 0 7px var(--m-b1)}
+.life .bulbs i:nth-child(even){background:var(--m-b2);box-shadow:0 0 7px var(--m-b2)}
+@media (max-width:899px){
+  .life .window{border-color:var(--m-glow);--w:.4;box-shadow:0 0 0 4px #3a1d10,0 0 calc(12px + 22px * var(--w)) color-mix(in srgb,var(--m-glow) 45%,transparent),inset 0 0 30px rgba(0,0,0,.6)}
+}
+
+/* the ticker's row: the LED ticker and the mute key */
+.tickrow{display:flex;gap:6px;min-width:0}
+.tickrow .ticker{flex:1;min-width:0}
+.mute{flex:none;width:30px;height:26px;padding:0;border-radius:4px;border:1px solid #2c2c40;background:#0a0a0a;color:var(--cyan);display:flex;align-items:center;justify-content:center;transition:color .3s ease}
+.mute[hidden]{display:none}
+.mute .ic{width:18px;height:18px}
+.mute .off{display:none}
+.mute[aria-pressed="true"]{color:#8a82ab}
+.mute[aria-pressed="true"] .on{display:none}
+.mute[aria-pressed="true"] .off{display:inline}
+
+/* the LED displays, drawn by words-ledticker.js; the words stay in the page for screen readers */
+.led.lit{position:relative;height:26px;padding:0}
+.led.lit .run{display:none}
+.led.lit canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.advisory.lit{height:25px}
+
+/* the odds board: a tile changes with a fade */
+.tile .k,.tile .v{transition:opacity .35s ease}
+.tile.swap .k,.tile.swap .v{opacity:0}
+
+/* the back panel's canvas, a little larger than the panel so it can shift with the mouse */
+.backglass{overflow:hidden}
+.backglass .bgfx{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);display:block}
+
+/* the glass over the reels: a faint reflection. It is inside the reels, so the stage (and YouTube's player) is always above it. */
+.glass .reels::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:8px;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.15) 40%,rgba(255,255,255,0) 50%,rgba(255,255,255,0) 68%,rgba(255,255,255,.07) 74%,rgba(255,255,255,0) 80%);
+  transform:translateX(calc(var(--mx,0) * 1px));
+}
+
+/* the win's star burst, under the stage */
+.burst{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+/* the card's words in neon, and its dust */
+.front{position:relative}
+.cmsg.neoned{color:transparent;align-self:stretch;min-height:7.4em;display:flex;align-items:center;justify-content:center}
+.neonc{position:absolute;pointer-events:none;display:block}
+.neonc[hidden]{display:none}
+.dustc{position:fixed;z-index:26;pointer-events:none;transform:rotate(-1.5deg)}
+
+/* while the page is hidden nothing moves */
+.pageoff *,.pageoff *::before,.pageoff *::after{animation-play-state:paused!important}
+
+@media (min-width:900px){
+  .life .sign{text-shadow:0 0 calc(4px + 2px * var(--g)) var(--m-sign),0 0 calc(12px + 9px * var(--g)) var(--m-sign),0 0 calc(30px + 20px * var(--g)) var(--m-deep)}
+  .life .machine{border-color:var(--m-glow);--w:.4;box-shadow:0 0 0 5px #3a1d10,0 0 calc(16px + 28px * var(--w)) color-mix(in srgb,var(--m-glow) 45%,transparent)}
+  .tickrow{flex:1;gap:8px}
+  .led.lit.ticker{height:auto}
+  .advisory.lit{height:30px}
+  .mute{width:40px;height:auto;border-radius:6px}
+  .mute .ic{width:22px;height:22px}
+  .glass .reels::after{border-radius:10px}
+  .lever .knob{box-shadow:0 0 calc(16px + 18px * var(--lv)) var(--pink)}
+}
+/* while the card turns to dust, its keys fade away with the shade */
+.deal .cardkeys,.deal .soon,.deal .cardmain,.deal .help{transition:opacity .35s ease}
+.deal.going .cardkeys,.deal.going .soon,.deal.going .cardmain,.deal.going .help{opacity:0}

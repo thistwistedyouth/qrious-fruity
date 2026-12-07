@@ -63,3 +63,20 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 3: a song that will not play brings the curtains back with a free respin or its card.
 - Leg 3: Like, React and Share show on the card, dim, with "being wired in, nothing is counted yet"; no numbers. No "Spin again" when the credits are out.
 - Leg 3: the last card at the foot is a key that reopens the card; 116 123 is a phone link; the privacy note says YouTube's own terms cover its player once you press play.
+- Leg 4: each card's visual: Sun Paint swirl (warm), Star Laser threads, Moon Night sky, Lovers Stained glass (rose window), Strength Lissajous through the Kaleidoscope; jackpot gold marbled paint; a wildcard Neon paint and the rainbow.
+- Leg 4: Paint swirl draws its plain canvas form (the stand-in `lvm-lite.js` gives no WebGL).
+- Leg 4: until Clive's painting arrives, a code-drawn art deco back glass stands in; the `painting` switch is off.
+- Leg 4: the mood colours per card, each change a 1.6 second fade; the mood stays until the next win; a wildcard drifts through the five every 6 seconds.
+- Leg 4: the sign breathes every 4 seconds and the bulbs every 2.4; to a song, every two beats (four for songs over 150 BPM), never quicker than 0.8 seconds; the pace eases, never jumps.
+- Leg 4: the warm-up plays once, as the 18+ door opens on the first visit.
+- Leg 4: the star burst is made only from the three symbols on the line, and none under Less motion.
+- Leg 4: the card's words use Neon sign (not "Stars"), lit word by word in the card's colour, with the plain words kept if the sign would be under 10.5 px.
+- Leg 4: the dust is drawn from a code likeness of the card, blowing up and to the right in about a second.
+- Leg 4: the ticker keeps the Department's four lines as one LED tape with a star between them; INSERT CURIOSITY in attract mode.
+- Leg 4: the advisory's stand-in nuggets are only PLAN section 16's examples plus plain Department advice, picked by the moment; nothing asks for another pull when credits are low. "THE HOUSE ALWAYS GIVES." is left for leg 7's list.
+- Leg 4: the odds board: IMPROVING, LIKELY after a win, IMMINENT while a song is up; RESERVES OF CURIOSITY: LOW at 1 or 2 credits; TODAY'S DRAW SEALED until leg 8.
+- Leg 4: attract mode after 20 seconds idle, never while resting or with a song, card or panel out; the five visuals in turn every 7 seconds.
+- Leg 4: the sounds (tick, thunk, coin, chime, jackpot) are made in the page at a fifth of full volume, from the first SPIN only.
+- Leg 4: the mute key sits beside the ticker (no room at the top on a phone), stops the buzz too, and is remembered on the device.
+- Leg 4: the buzz is 18 ms per reel, only after a finger has touched the page.
+- Leg 4: confetti and hearts are not copied until leg 6 uses them.

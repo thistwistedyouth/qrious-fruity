@@ -13,6 +13,17 @@ The rule (`CLAUDE.md`): anything taken from fly-by-words, qrious-wish-machine or
 | `retired/songs-standin.js` (the five stand-in songs, retired in leg 3) | qrious-wish-machine, `tools/shelf/qt_videos.json` (five entries: the YouTube IDs) | `e5aa778` | Titles and artists written out plainly; a card, a Dark flag and the jackpot mark added |
 | `public/library.js` and `tools/library/PICKS.md` (the starter library, 39 songs) | qrious-wish-machine, `tools/shelf/qt_videos.json` (read by `tools/library/build.py`, not copied: the YouTube IDs and the sensitive marks) | `b1e576c` (the file's last change; repo at `e5aa778`) | Titles and artists written out plainly; genre, BPM, start, Dark, jackpot and a card message added by the relay (`tools/library/spec.py`) |
 | The list of Clive's own Subject Zero songs in `tools/library/spec.py` (five of them) | qrious-wish-machine, `tools/shelf/build_spec.py` (its `SONGS` golden list) | `e5aa778` | Five picked, one per card; credited "Subject Zero" as there |
+| `public/fx/backdrop-paint.js` (Paint swirl) | fly-by-words, `lyric-video-maker/assets/pieces/backdrop-paint.js` | `9653794` (the file's last change; repo at `882669c`) | Nothing. Without WebGL here it draws its own plain canvas form |
+| `public/fx/backdrop-lasers.js` (Laser threads, The Star) | fly-by-words, `lyric-video-maker/assets/pieces/backdrop-lasers.js` | `9653794` (repo at `882669c`) | Nothing |
+| `public/fx/backdrop-lissajous.js` (Lissajous, Strength) | fly-by-words, `lyric-video-maker/assets/pieces/backdrop-lissajous.js` | `9653794` (repo at `882669c`) | Nothing |
+| `public/fx/backdrop-night.js` (Night sky, The Moon) | fly-by-words, `lyric-video-maker/assets/pieces/backdrop-night.js` | `5d35c01` (repo at `882669c`) | Nothing |
+| `public/fx/backdrop-glass.js` (Stained glass, The Lovers) | fly-by-words, `lyric-video-maker/assets/pieces/backdrop-glass.js` | `a19b22b` (repo at `882669c`) | Nothing |
+| `public/fx/mangle-kaleidoscope.js` (Kaleidoscope, over Strength) | fly-by-words, `lyric-video-maker/assets/pieces/mangle-kaleidoscope.js` | `986082c` (repo at `882669c`) | Nothing |
+| `public/fx/words-ledticker.js` (the LED ticker, advisory and odds letters) | fly-by-words, `lyric-video-maker/assets/pieces/words-ledticker.js` | `6072047` (repo at `882669c`) | Nothing |
+| `public/fx/words-neon.js` (Neon sign, the card's words) | fly-by-words, `lyric-video-maker/assets/pieces/words-neon.js` | `3c32784` (repo at `882669c`) | Nothing |
+| `public/fx/exit-stars.js` (the win's star burst) | fly-by-words, `lyric-video-maker/assets/exits/stars.js` | `98c325c` (repo at `882669c`) | Renamed only |
+| `public/fx/exit-dust.js` (the card turning to dust) | fly-by-words, `lyric-video-maker/assets/exits/dust.js` | `4530a42` (repo at `882669c`) | Renamed only |
+| `public/fx/lvm-lite.js` (the small stand-in for the lyric maker's `LVM`) | Written new for this site in leg 4, to the pieces' contract in fly-by-words `lyric-video-maker/assets/` (repo at `882669c`); no code copied | | Gives the pieces what they ask for (`LVM.util`, `LVM.piece`, `LVM.inPair`, `LVM.wordLit`, palettes) and no WebGL |
 
 ## From outside (open licences)
 
