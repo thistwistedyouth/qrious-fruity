@@ -1,32 +1,37 @@
 # Status
 
 ## Now (7 Dec 2026)
-RELAY 1 IS RUNNING. Legs 1 to 5 are done and LIVE (saves 535641d and 29316b2, seen at both sizes). https://qriousfruity.com/ asks once if you are 18 or over; then a pull of the lever wins a song, the song plays in the cabinet's screen, and a tarot card pops out after it. The machine glows in the won card's colours, breathes to the song, and ticks and chimes. Since leg 5 anyone can SEND A SONG IN (the link at the foot, or the slot on a computer): it goes through the safety gate, waits for Clive, and nothing goes live by itself.
+RELAY 1 IS RUNNING. Legs 1 to 6 are done and LIVE (leg 6 is save 09f636a, seen at both sizes). https://qriousfruity.com/ asks once if you are 18 or over; then a pull of the lever wins a song, the song plays in the cabinet's screen, and a tarot card pops out after it. Anyone can SEND A SONG IN through the safety gate; nothing goes live until Clive approves it. Since leg 6 the crowd is in it: reactions under the player while a song plays, confetti and stars when a later player reaches a song's hottest moment, Like and Share on every card, the card as a picture, share links that open with "Someone won you this", the set of five with its certificate and a free jackpot spin, rare gold cards, and this week's chart.
 
-What leg 5 left (brief 05, saves 535641d and 29316b2):
-- THE GATE: one list, `tools/gate/phrases.json` (the wish machine's lists plus this project's), built by `node tools/gate/build.js` into `public/gate.js` (the page) and `public/api/gate-phrases.php` (the server). The server reads every message and nickname again and never trusts the page. Phrases are only ever added: `tools/gate/floor.txt` fails the check if one goes. Tests: `bash tools/gate-test.sh` (part of the quick round).
-- THE SERVER: `public/api/` submit, claim, react, like, play, feed and lookup, on SQLite in `public/data/` made on first use. No addresses kept (a salted hash, gone after 24 hours), no cookies, no sessions, no email.
-- THE SEND PANEL (`public/send.js`): the link with a look-up, the five tarot keys, the message (125 letters), the nickname, a hidden trap. Danger gets the safety card, harm to others the quiet card, abuse told the gentle card; all three are held and never shown. An ordinary send pays +2 free credits, and +10 later if Clive approves it.
-- THE DESK: `public/admin/` (the queue with held messages first, approve, reject, hide, the counts). LOCKED TO EVERYONE (403) until Clive's own lock is on.
+What leg 6 left (brief 06, save 09f636a):
+- `public/crowd.js`: the reactions, hot moments (an effects layer with a hole cut exactly where the player is), likes, share and the share link, the "Someone won you this" arrival, the ticker from the feed, the set of five, the certificate, gold cards, the chart. `public/keepsake.js` draws the card (1080 by 1920) and the certificate (1080 by 1350) as pictures, loaded only when asked.
+- SHARE LINKS: `https://qriousfruity.com/won/<card>/?w=<song>&f=<code>`. `public/won/<card>/` are five tiny pages that carry the preview picture for social sites and send a visitor straight on to the machine. The five pictures (`public/og/`, 600 by 315) are drawn by `python tools/og/draw.py` (needs Pillow 10.1 or newer).
+- THE SERVER: `heat.php`, `chart.php`, `arrive.php`; likes once a day per song from an address; the likes reward and the friend's +5 paid through `claim.php`. The database is now at version 2 (one additive step; the live one stepped up by itself on the first visit after the save).
 
 ## Next
-Leg 6: the crowd and the share (reactions, hot moments, the share picture, the set of five). Started by leg 5's report to the hub.
+Leg 7: the send-in show, the pearls, the nuggets and the odds board (SAFE). Started by leg 6's report to the hub.
 
 ## For the next leg (handover)
-- THE FILES ARE ASKED FOR WITH `?v=`: gate.js 6, send.js 5, style.css 5, switches.js 5; player.js, life.js, sound.js and everything in `fx/` 4; library.js and machine.js 3; door.js 2. Bump the number on any file you change.
-- EVENTS on `document` (unchanged by leg 5): `qf:door`; `qf:spin`; `qf:land`; `qf:win`; `qf:credits`; `qf:rest`; `qf:song`; `qf:card`. `window.QF.life` and `QF.sound` as leg 4 left them.
-- THE GATE IN THE PAGE: `window.QFGate.check(text)` answers 'crisis', 'harm', 'tender' or 'clear' (worst first); `QFGate.nickname(name)` answers { kind, why, shown } (rude or house names show as Anonymous). ANY words leg 6 shows from other people (the ticker from approved card messages, the share text, likes) must go through `QFGate.check` in the page AND come from `feed.php`, which only serves messages Clive approved that pass the gate again today. Never add a phrase list of your own: add to `tools/gate/phrases.json` and rebuild.
+- THE FILES ARE ASKED FOR WITH `?v=`: style.css, switches.js, machine.js, player.js, life.js, send.js, gate.js, crowd.js, `fx/fx-confetti.js` and `fx/fx-hearts.js` 6; sound.js and the other files in `fx/` 4; library.js 3; door.js 2. `keepsake.js` is loaded by crowd.js as `keepsake.js?v=6`. Bump the number on any file you change.
+- THE WEIGHT: the first load is 487 KB of the 500 (card 8). Leg 7 has 13 KB. Load the pearls and nuggets after the page (as `crowd.js` loads `keepsake.js`), or make something smaller. Never loosen the check.
+- EVENTS on `document`: `qf:door`; `qf:spin`; `qf:land`; `qf:win`; `qf:credits`; `qf:rest`; `qf:song`; `qf:card` (its detail now also says `gift: true` for a shared card); NEW `qf:feed` { songs } once the feed has been read (also when it fails or is off, with no songs).
+- IN THE PAGE: `QF.player` { song(), phase(), time() (seconds into the song, from the player's own clock), isGift(), deal(song, kind, { gift }) }. `QF.life.ticker(lines)` sets the ticker's lines; `QF.life.still()` says whether Less motion is on. `QF.machine.spin({ free: true, jackpot: true })` is the certificate's free jackpot spin. `QF.keepsake.card(info)` and `.cert(info)` once `keepsake.js` is loaded.
+- THE GATE IN THE PAGE (unchanged): `QFGate.check(text)` and `QFGate.nickname(name)`. Any words from other people go through it again in the page and come only from `feed.php`. The ticker already does this. Never add a phrase list of your own: add to `tools/gate/phrases.json` and rebuild.
 - THE API (all JSON; POSTs from another site are refused; nothing needs a login):
-  - `POST api/react.php` { song: 11-letter YouTube id, kind: core, laugh, heart, thanks, ohyeah or letsgo, at: seconds into the song } counts in 5 second buckets. `POST api/like.php` and `POST api/play.php` { song }. Only songs in the library or approved are counted. 600 counts a day from one address. The page DOES NOT CALL these yet: leg 6 wires them.
-  - THERE IS NO READING OF THE COUNTS YET (for hot moments, likes shown, the weekly chart). Leg 6 adds a GET script in `public/api/` built on `lib.php` (`define('QF_APP', true); require __DIR__ . '/lib.php';`), cached, no-store or short, and the `counts` table (song, what, bucket, n; what is 'play', 'like' or 'react:<kind>', bucket -1 except reactions).
-  - `GET api/feed.php` { songs: [{ id, title, artist, genre, bpm, start, dark, jackpot, card, by, ref }], hidden: [ids] }; `send.js` merges it into `QF_LIBRARY` once the door opens.
-  - `POST api/claim.php` { code } or { tickets: [...] } pays free credits through `QF.credits.add`. Credits are free and stay free: nothing may sell, price or exchange them.
-- SWITCHES added: send, server, feed. The gate has no switch.
-- LOCAL STORAGE now also holds `qf.sent` (tickets), `qf.codes` (an uncollected +2 code), `qf.sends` (today's count). The privacy note says so.
-- TO TEST THE SERVER ON THIS COMPUTER: `QF_DATA_DIR=<a folder outside the repo> php -d extension=pdo_sqlite -d extension=sqlite3 -S localhost:8768 -t public`. NEVER let a database land in the repo (the check fails). The look-up cannot reach YouTube from this computer's PHP (no certificate list); live it works.
-- THE DESK can only be tried on this computer (the same command, then `/admin/`). Never try to go inside the live one.
-- First load is 385 KB of the 500 KB.
-- CHECK THE LIVE STAMP IS YOUR OWN SAVE after uploading (card 3: leg 2's old run is still queued).
+  - `POST api/react.php` { song, kind, at }: at is seconds into the song, or -1 for a reaction on the card (not part of any moment). Hit My Core is also counted by week for the chart.
+  - `POST api/like.php` { song }: once a day per song from one address (answers `counted: false` after). Approved songs keep a likes total.
+  - `GET api/heat.php?song=<id>` { kinds: { core, laugh, heart, thanks, ohyeah, letsgo }, likes, hot: { at, n } or null } (hot needs 3 or more in one 5 second slot). Cached 30 seconds.
+  - `GET api/chart.php` { week, songs: [{ id, n }] }: up to five, only songs the machine knows and has not hidden. Cached 60 seconds.
+  - `POST api/arrive.php` { from: a 16-letter share code }: sent once, on a new player's first spin. One a day from an address, 3 paid a day to a code, kept 30 days.
+  - `POST api/claim.php` { code } or { tickets } or { me: the device's 40-letter secret }: answers { credits, approved, done, likes, friends }. Approved tickets are now kept (not in `done`) so they can collect likes.
+  - `GET api/feed.php` and `POST api/play.php` unchanged.
+- THE DATABASE is at `PRAGMA user_version = 2`: new tables `weekly` and `friends`, new columns `songs.likes` and `submissions.likes_paid`. Any further change: one more additive step from 2, tested on a copy on this computer first (`tools/gate/server-test.php` shows how).
+- SWITCHES added: reactions, hot_moments, likes, share, share_picture, referral, ticker_feed, set_five, gold_cards, chart.
+- LOCAL STORAGE now also holds `qf.likes` (cards this device liked), `qf.set` (the set of five, the certificate's date, the jackpot spin), `qf.me` (the device's secret behind its share code), `qf.shared` (it has shared, so it asks for its +5 notes), `qf.from` (a share code, only until the first spin). The privacy note says so.
+- TO TEST THE SERVER ON THIS COMPUTER: `QF_DATA_DIR=<a folder outside the repo> php -d extension=pdo_sqlite -d extension=sqlite3 -S localhost:8768 -t public`. NEVER let a database land in the repo (the check fails). The server test (`php tools/gate/server-test.php`, part of the quick round) now has 81 checks.
+- THE PLAYER'S 63-POINT CHECK: measure 8 pixels in from the player's edges. At 2 pixels the stage's rounded corners touch two points (also true of leg 5's page); that is the corners, not anything over the player.
+- THE DESK can only be tried on this computer. Never try to go inside the live one.
+- CHECK THE LIVE STAMP IS YOUR OWN SAVE after uploading (card 3).
 
 ## Waiting for Clive
 - PUT YOUR LOCK ON `/admin/` at 20i (Password Protected Directories, the site's `admin` folder, your own name and password; never tell the relay). Then the relay (or you) takes the refusing `public/admin/.htaccess` out, and the desk opens to you only. Until then nobody, you included, can open it, and that is safe.
@@ -43,11 +48,13 @@ Leg 6: the crowd and the share (reactions, hot moments, the share picture, the s
 - Card 5: the safety, quiet and gentle cards each have one closing line the wish machine's do not (not a support service, nobody can reply, nothing shown). For Clive to read at the stop.
 - Card 6: the live test found "I hope my landlord dies" let through; harm patterns were ADDED and it is now held (live). Leg 7: think of other ways harm is said and add them.
 - Card 7: the daily limits count by the address the server sees, behind a cache network; not checked that two visitors are never seen as one. Not urgent.
+- Card 8: the first load is 487 KB of the 500. Leg 7 has 13 KB; load its parts after the page. The check stays as it is.
+- Card 9: proved only on this computer: an approved card in the ticker, the likes reward, the friend's +5, the chart with a song in it, a hot moment going off, the certificate and its jackpot spin, the database step. Not tried anywhere: the phone's share menu and sharing the picture on a real phone. For the stop's walk.
 
 ## Known issues
 - A phone held on its side (under 540 tall) scrolls instead of fitting. Upright is what the plan asks for.
-- The set of five on a computer does not fill in yet (leg 6).
-- Like, React and Share on the card do nothing yet, and say so (leg 6).
+- Live, the ticker shows the Department's own lines and the chart says it fills as people press Hit My Core: both wait for real players (and for Clive to approve a card). Nothing is made up to fill them.
+- A hot moment needs 3 reactions in one 5 second slot from real players before it can go off live.
 - The win line under the reels on a computer keeps the last words while a song plays (it says what was won).
 - Paint swirl shows its plain canvas form (soft blobs), not the folded ink of Fly By Words, because the stand-in has no WebGL.
 - On an iPhone there is no buzz (Safari has none).
