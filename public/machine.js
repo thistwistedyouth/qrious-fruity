@@ -117,7 +117,8 @@ function winWords(out, song) {
 }
 
 /* ---------------------------------------------------------------- credits, on this device */
-var START = 10, DAILY = 5, CAP = 30, KEY = 'qf.machine';
+// 200 to start and 200 the most held (Clive, 7 Dec 2026: "increase credits to 200"; brief 07b). It was 10 and 30.
+var START = 200, DAILY = 5, CAP = 200, KEY = 'qf.machine';
 
 function creditDay(now) {
 	// The day turns at 06:00 UK time: take six hours off, then read the date in London.
@@ -143,9 +144,14 @@ if (!state || typeof state !== 'object' || typeof state.credits !== 'number') {
 	state.credits = clampCredits(state.credits);
 	dawnGift = topUp();
 }
+// A device that played before the raise is brought up to 200 once, then runs down as usual.
+if (state.raised !== START) {
+	state.credits = Math.max(state.credits, START); state.raised = START; dawnGift = 0;
+	try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage off: credits last for this visit */ }
+}
 function save() { try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage off: credits last for this visit */ } }
 
-// 5 for each 06:00 UK that has passed since the last visit, up to 30 held. Returns what was added.
+// 5 for each 06:00 UK that has passed since the last visit, up to 200 held. Returns what was added.
 function topUp() {
 	var today = creditDay();
 	if (!state.day) { state.day = today; return 0; }
@@ -183,7 +189,7 @@ function buildCounter() {
 	odo = document.createElement('span');
 	odo.className = 'odo';
 	odo.setAttribute('aria-hidden', 'true');
-	for (var c = 0; c < 2; c++) {
+	for (var c = 0; c < 3; c++) {
 		var col = document.createElement('span');
 		col.className = 'col';
 		var inner = document.createElement('span');
@@ -199,10 +205,11 @@ function drawCredits() {
 	var n = on('credits') ? state.credits : CAP;
 	creditsEl.firstChild.textContent = String(n);
 	var digits = odo.querySelectorAll('.digits');
-	var tens = Math.floor(n / 10), ones = n % 10;
+	var hundreds = Math.floor(n / 100) % 10, tens = Math.floor(n / 10) % 10, ones = n % 10;
 	odo.classList.toggle('still', !on('counter_roll') || reduced());
-	digits[0].style.transform = 'translateY(' + (-tens * 10) + '%)';
-	digits[1].style.transform = 'translateY(' + (-ones * 10) + '%)';
+	digits[0].style.transform = 'translateY(' + (-hundreds * 10) + '%)';
+	digits[1].style.transform = 'translateY(' + (-tens * 10) + '%)';
+	digits[2].style.transform = 'translateY(' + (-ones * 10) + '%)';
 	var resting = on('credits') && state.credits < 1;
 	spinKey.classList.toggle('resting', resting);
 	if (resting) spinKey.setAttribute('aria-describedby', 'rest-words');
@@ -449,8 +456,17 @@ var DURATIONS = [1050, 1500, 1950];
 function spin(opts) {
 	opts = opts || {};
 	if (busy || !doorOpen()) return false;
-	if (paused) { say('Your song has the screen. Skip is free, then spin again.'); return false; }
 	var free = !!opts.free;
+	if (paused) {
+		// SPIN while a song has the screen brings the reels back (Clive, 7 Dec 2026; brief 07b). A card that is out
+		// keeps its own keys. Nothing is taken away when the credits are out: the song stays.
+		var P = QF.player, ph = P && P.phase ? P.phase() : '';
+		if (!P || !P.leave || (ph !== 'waiting' && ph !== 'curtains' && ph !== 'playing')) { say('Your card is out. Keep it, or spin again from the card.'); return false; }
+		if (P.noteUp && P.noteUp()) free = true; // the note on the curtains offers a free spin: SPIN is that spin
+		if (!free && on('credits') && state.credits < 1) { say('Your song has the screen and the credits are out. The machine rests after this song.'); return false; }
+		P.leave();
+		spinKey.focus();
+	}
 	if (!free && on('credits')) {
 		if (state.credits < 1) { showRest(); return false; }
 		setCredits(state.credits - 1, 'spin');

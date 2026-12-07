@@ -230,7 +230,7 @@ button:disabled{cursor:default}
 .songbar button[hidden]{display:none}
 .skip{border:1px solid #4b5299;background:#141a3d;color:#dfe6ff}
 .playit{border:2px solid #ff9ccf;background:linear-gradient(180deg,var(--pink),#c3166d);color:#fff;letter-spacing:.06em;box-shadow:0 0 12px rgba(255,79,163,.5)}
-.paused .spin{filter:saturate(.45) brightness(.75)}
+/* brief 07b: SPIN works while a song is on, so it is no longer dimmed then (it was saturate .45, brightness .75) */
 
 /* the last card at the foot: a key that opens it again */
 button.lastcard{padding:0;font:inherit;cursor:pointer;transition:transform .35s ease,box-shadow .35s ease}

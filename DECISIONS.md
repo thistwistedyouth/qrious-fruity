@@ -22,6 +22,16 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 2026-12-07: All the polish items.
 - 2026-12-07: All ten ways to come back and share except "listen together"; the relay drafts the first 100 nuggets for Clive to approve at the stop.
 
+- 2026-12-07: More credits, and SPIN during a song: "Please could you also increase credits to 200 and pressing spin again while video is on brings the fruit machine back spinning." (This replaces "10 to start" above, the most held of 30 below, and leg 3's "SPIN waits while a song is out".)
+
+## Made for him with brief 07b, between legs 7 and 8 (each easy to undo; the why is in `docs/steps/07b-credits-200-spin-during-a-song.md`)
+- 200 is both the start and the most a device can hold; the 5 a day and every other way to earn are unchanged.
+- A device that already had credits is raised to 200 once.
+- A SPIN during a song costs 1 credit like any pull, and that song gives no card (no stamp in the set, not "Last dealt"). Skip is still free and still brings the card.
+- While a Dark song's note (or a song that will not play) is on the curtains, SPIN is the free spin the note offers.
+- With no credits left, SPIN leaves the song playing and says the machine rests after it.
+- The SPIN key is no longer dimmed while a song is on.
+
 ## Made for him in the planning chat (each easy to undo)
 - The card message and "why it works for you" are ONE field: "Why does this one work for you? (This goes on the tarot card)".
 - The jackpot plays a Ren song and is labelled "JACKPOT: a Ren song". "Powered by Ren" reads as Ren backing the machine, so it waits for his team's yes (stop question 4).

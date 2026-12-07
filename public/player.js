@@ -1,7 +1,8 @@
 /* Qrious Fruity: the player and the card (leg 3, brief 03; docs/PLAN.md section 5).
    A win's song plays in the cabinet's own screen, in YouTube's own player in privacy mode (youtube-nocookie.com).
    It never plays by itself: the visitor presses YouTube's play. Nothing is ever laid over the player, and the
-   song is never cut short except by the visitor's own Skip, which is one tap and free.
+   song is never cut short except by the visitor's own Skip, which is one tap and free, or by the visitor's own
+   SPIN, which takes the song away and turns the reels again (brief 07b).
 
    THE ORDER: the reels settle, the curtains come down over the screen with the song's name, "WARMING THE
    VALVES..." while YouTube's player loads behind them, then the curtains open. A Dark song asks first:
@@ -410,6 +411,17 @@ QF.player = {
 	phase: function () { return now ? now.phase : ''; },
 	time: songTime,
 	isGift: function () { return !!(now && now.gift); },
+	// Brief 07b: SPIN while a song has the screen. The machine asks whether the curtains hold a note that offers a free
+	// spin (a Dark song's note, or a song that would not play), then tells the song to leave. No card pops out.
+	noteUp: function () { return !!(now && now.phase === 'curtains' && !cNote.hidden); },
+	leave: function () {
+		if (!now || now.phase === 'card') return false;
+		emit('qf:song', { song: now.song, state: 'skipped' });
+		tearDown();
+		now = null;
+		QF.machine.pause(false);
+		return true;
+	},
 	deal: function (song, kind, o) {
 		if (!song || now || QF.machine.isBusy() || !on('card')) return false;
 		dealCard(song, kind || 'genre', !!(o && o.gift), !!(o && o.gift));

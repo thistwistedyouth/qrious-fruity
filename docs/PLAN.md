@@ -58,8 +58,8 @@ The four core buttons from qrioustherapy.com, with their words: Hit My Core (bel
 
 ## 7. Credits
 Kept on the device. The server only hands out one-time reward codes.
-- 10 to start. 5 more each day, at dawn (06:00 UK), up to a most of 30 held.
-- A spin costs 1. A free respin after a Dark content note costs nothing.
+- 200 to start. 5 more each day, at dawn (06:00 UK), up to a most of 200 held. (Clive, 7 Dec 2026: "increase credits to 200". It was 10 and 30.)
+- A spin costs 1. A free respin after a Dark content note costs nothing. SPIN while a song is on the screen takes the song away and turns the reels again (Clive, 7 Dec 2026); it costs 1 like any pull.
 - Send a song in: +2 at once (every submission, whatever happens to it).
 - Clive approves it: +10, collected the next time the sender opens the machine on the same device.
 - A new player arrives through your link and spins once: +5, collected on your next visit.
