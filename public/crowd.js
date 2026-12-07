@@ -353,13 +353,19 @@ function share(song, node) {
 	var url = shareLink(song);
 	// Only the card and the song: never a visitor's message.
 	var text = song ? 'I won ' + NAMES[song.genre] + ' at the Qrious Fruity machine: ' + credit(song) + '.' : 'A fruit machine that pays out in songs, never money.';
+	// Leg 8, spin for someone: the share words say who the spin was for.
+	if (song && QF.spinFor) text = QF.spinFor + ' ' + text;
+	send(url, text, node, song);
+}
+// Leg 8: the phone's share menu, or the link copied on a computer, for any link the machine makes (the sealed spin too).
+function send(url, text, node, song) {
 	if (coarse() && navigator.share) {
 		navigator.share({ title: 'Qrious Fruity', text: text, url: url }).then(function () { keep('qf.shared', true); tell(node, 'Shared.'); }, function (e) {
 			if (!e || e.name !== 'AbortError') copyLink(url, node, 'The link is copied. Paste it anywhere.');
 		});
 		return;
 	}
-	copyLink(url, node, song ? 'The link is copied. Paste it anywhere: it opens the machine with this card waiting.' : 'The link is copied. Paste it anywhere.');
+	copyLink(url, node, typeof song === 'string' ? song : song ? 'The link is copied. Paste it anywhere: it opens the machine with this card waiting.' : 'The link is copied. Paste it anywhere.');
 }
 if (shareKey) shareKey.addEventListener('click', function () { var s = cardSong(); if (s) share(s, status); });
 var restShare = $('rest-share');
@@ -374,7 +380,7 @@ function loadKeepsake() {
 	if (keepsake) return keepsake;
 	keepsake = new Promise(function (ok, no) {
 		var s = document.createElement('script');
-		s.src = 'keepsake.js?v=7';
+		s.src = 'keepsake.js?v=8';
 		s.onload = function () { if (QF.keepsake) ok(QF.keepsake); else no(new Error('keepsake')); };
 		s.onerror = function () { keepsake = null; no(new Error('keepsake')); };
 		document.head.appendChild(s);
@@ -404,7 +410,7 @@ function save(blob, name, node) {
 	tell(node, 'The picture is saved to your downloads.');
 }
 // Leg 7: the send-in show's ticket uses these (Share: the machine's link, never a message; Save ticket: a picture).
-QF.crowd = { share: share, sharePicture: sharePicture };
+QF.crowd = { share: share, sharePicture: sharePicture, send: send, code: function () { return on('referral') && CODE.test(myCode) ? myCode : ''; }, home: home };
 if (picKey) picKey.addEventListener('click', function () {
 	var song = cardSong();
 	if (!song) return;
@@ -416,7 +422,7 @@ if (picKey) picKey.addEventListener('click', function () {
 var params = null;
 try { params = new URLSearchParams(window.location.search); } catch (e) { params = null; }
 var giftId = params && params.get('w'), from = params && params.get('f');
-if (params && (giftId || from) && window.history && history.replaceState) history.replaceState(null, '', window.location.pathname + window.location.hash);
+if (params && (giftId || from || params.get('spin')) && window.history && history.replaceState) history.replaceState(null, '', window.location.pathname + window.location.hash);
 if (from && CODE.test(from) && newPlayer && on('referral')) keep('qf.from', from);
 document.addEventListener('qf:spin', function () {
 	var f = load('qf.from', '');

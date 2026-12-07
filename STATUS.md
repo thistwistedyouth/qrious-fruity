@@ -1,35 +1,32 @@
 # Status
 
-BETWEEN LEGS 7 AND 8 (brief 07b, Clive's ask, 7 Dec 2026): CREDITS ARE 200 (the start and the most held; a device that had fewer is raised once) and SPIN WHILE A SONG IS ON takes the song away and turns the reels again (1 credit, no card for that song; free while a Dark note is up; with no credits the song stays). For the next leg: `style.css`, `machine.js` and `player.js` are asked for with `?v=8`, so the next change to any of them is 9. NEW in the page: `QF.player.leave()` and `QF.player.noteUp()`; `QF.machine.spin()` no longer refuses while a song has the screen, only while a card is out. `QF.credits.cap` is 200 and the counter has three digits.
+AT THE ONE STOP (7 Dec 2026): leg 8 is done. The relay waits for Clive's reply to the stop checklist (`docs/RELAY.md`, leg 8) before leg 9.
 
 ## Now (7 Dec 2026)
-RELAY 1 IS RUNNING. Legs 1 to 7 are done and LIVE (leg 7 is save 9c5a84b, seen at both sizes). https://qriousfruity.com/ asks once if you are 18 or over; then a pull of the lever wins a song, the song plays in the cabinet's screen, and a tarot card pops out after it. The crowd is in it (reactions, hot moments, likes, share, the set of five, the chart). Since leg 7, SEND A SONG IN is a show: the slot glows, the little screen tunes in to the link and says "FOUND IT. IS THIS THE ONE?", the tarot card builds as you type, and a filed song is sealed, goes through the slot, spins the reels once and prints a ticket (+2). Anything the safety gate holds gets its kind card at once, never the show. Lines from Clive's LineSwiper books (the pearls) are written on the curtains before a song, under the message on the card with "Read further", and on the glass; the amber advisory display has 100 lines in the Department's voice for each moment; the odds board follows what you do.
-
-What leg 7 left (brief 07, save 9c5a84b):
-- `public/send.js` (the panel part rewritten; the safety, quiet and gentle cards and every rule unchanged), `public/index.html` (the panel's new shape), `public/keepsake.js` (`ticket()`), `public/crowd.js` (`QF.crowd`).
-- THE PEARLS: `python tools/pearls/build.py` (asks lineswiper.com's public list; `--offline` uses only the book list) writes `public/pearls.js` (148) and `tools/pearls/PEARLS.md`, and says what changed. `public/pearl-show.js` shows them. Both load after the first pull.
-- THE NUGGETS: `public/nuggets.js` (100, by moment), shown to Clive in `tools/library/NUGGETS.md` (the quick round fails if one is missing there). `public/life.js` picks them and runs the odds board.
-- THE GATE: card 6's phrases ADDED (51 danger, 65 harm, 31 disclosure); every pearl, book title and nugget goes through both gates on every save. `tools/GATE-RESULTS.md` shows what was added.
-- THE PHONE PLAYER is 338 by 256 with a song up (it was 338 by 157).
+RELAY 1 IS AT THE ONE STOP. Legs 1 to 8 are done (brief 07b between 7 and 8). https://qriousfruity.com/ asks once if you are 18 or over; a pull of the lever wins a song (200 credits, never sold), the song plays in the cabinet's screen and a tarot card pops out after it. Since leg 8 the machine also:
+- REMEMBERS YOU, in your own browser only: "Welcome back. Last time it dealt you ..."; the deck key holds the last 30 cards won, each with a ticket (See it, Share, Ticket picture).
+- DEALS A DAILY DRAW: one card a day for everyone (London date; The Sun on 21 December), named on the odds board, one free spin on it a day, offered once. Nothing lost if it is not taken.
+- SENDS A SPIN: a card's "Send a spin" makes a sealed link (`/?spin=<card>.<note>&f=<code>`); the friend gets a Department note and one free spin that lands on that card. Typed notes are OFF (card 12).
+- SPINS FOR SOMEONE: the FOR key (ME, A HARD DAY, A PARTY) tilts half the card wins.
+- SAYS WHEN YOUR SONG IS IN: a stamped notice when the +10 for an approval is collected.
+- WINTER (1 Dec to 6 Jan): still frost; a Sun card is a Solstice card. NIGHT SHIFT (00:00 to 06:00): the neon dims, the greeting says so.
+- THE POLISH: pink neon focus rings, the licence plate opens the Department's terms, a manifest and icon for the home screen.
 
 ## Next
-Leg 8: coming back and the polish, THEN THE ONE STOP. Started by leg 7's report to the hub.
+THE ONE STOP: Clive answers the checklist (RELAY.md, leg 8, and cards 2, 5, 10, 12). Then leg 9: his changes, the last walk, the final report, the closing diary entry.
 
 ## For the next leg (handover)
-- THE FILES ARE ASKED FOR WITH `?v=`: style.css, switches.js, machine.js, player.js, life.js, send.js, gate.js, crowd.js and nuggets.js 7; `fx/fx-confetti.js` and `fx/fx-hearts.js` 6; sound.js and the other files in `fx/` 4; library.js 3; door.js 2. crowd.js loads `keepsake.js?v=7`; life.js loads `pearls.js?v=7` then `pearl-show.js?v=7` on the first pull. Bump the number on any file you change.
-- THE WEIGHT: the first load is 474 KB of the 500; 99 KB more loads only when asked (`tools/late-load.txt`: keepsake.js, pearls.js, pearl-show.js and the rest, each with its reason). Anything the page fetches by itself counts. Leg 8 has about 26 KB: load new things after a press, or make something smaller. Never loosen the check.
-- EVENTS on `document` (unchanged): `qf:door`, `qf:spin`, `qf:land`, `qf:win`, `qf:credits`, `qf:rest`, `qf:song`, `qf:card` { song, kind, again, gift }, `qf:feed` { songs }.
-- IN THE PAGE: `QF.player` { song(), phase(), time(), isGift(), deal(song, kind, { gift }) }. `QF.machine` { spin, say, pause, isBusy, isPaused, canSpin, last, ... }; `last()` now changes only when a won song's card is dealt. `QF.life` { ticker(lines), still(), pearlsInSongs() }. NEW: `QF.pearls` { pick(card), curtain(song), card(song), ledLine(), count } once loaded; `QF.crowd` { share(song, statusEl), sharePicture(...) }; `QF.keepsake.ticket(info)`. `window.QF_NUGGETS` { idle, pull, win, many, dark, low, rest, night }; `window.QF_PEARLS` [{ t, g, th, b, u }].
-- THE GATE IN THE PAGE (unchanged): `QFGate.check(text)`, `QFGate.nickname(name)`, `QFGate.rude(text)`. ANY NEW WORDS SHOWN TO PEOPLE (leg 8's send a spin to a friend, for one) go through it in the page and on the server, and get a test in `tools/gate/test.js` like the pearls and nuggets have. Never add a phrase list of your own: add to `tools/gate/phrases.json` and rebuild (`node tools/gate/build.js`). The gate holds 672 entries; the tests put 2353 messages through both gates.
-- THE SEND-IN SHOW: the filed show runs only after the server says filed; a held kind shows its card from the page's gate first. Under Less motion, or with the `send_show` switch off, it all appears at once. The full ordinary path was proved on this computer only (card 11).
-- THE API, THE DATABASE (`PRAGMA user_version = 2`) AND THE DESK: unchanged by leg 7. Any change to the database: one more additive step from 2, tested on a copy first (`tools/gate/server-test.php` shows how).
-- SWITCHES added: `send_show`, `pearls`, `pearls_glass`.
-- LOCAL STORAGE now also holds `qf.pearlsongs` ("Pearls during songs", off unless turned on). The privacy note says so, and that Read further opens LineSwiper only when pressed.
-- TO TEST THE SERVER ON THIS COMPUTER: `QF_DATA_DIR=<a folder outside the repo> php -d extension=pdo_sqlite -d extension=sqlite3 -S localhost:8769 -t public`. NEVER let a database land in the repo (the check fails). Its look-up cannot reach YouTube, so the little screen says "It reads as a YouTube link" there; live it finds the title.
-- THE PLAYER'S 63-POINT CHECK: 9 by 7 points, 8 pixels in from the player's edges; `document.elementFromPoint` must be the player at every one. Leg 7: 63 of 63 at 390 by 664 (338 by 256) and 1280 by 800 (530 by 216), here and live.
-- LOOKING THROUGH THE BROWSER PANE: a tab that is not in front is paused (the reels stop mid-spin). Bring the tab to the front before pressing SPIN.
-- THE DESK can only be tried on this computer. Never try to go inside the live one.
-- CHECK THE LIVE STAMP IS YOUR OWN SAVE after uploading (card 3). Leg 7's went live in about 30 seconds.
+- THE FILES ARE ASKED FOR WITH `?v=`: style.css 9, machine.js 9, player.js 9; switches.js, send.js, crowd.js, notes.js, return.js 8 (crowd.js asks for `keepsake.js?v=8`; return.js asks for `deck.js?v=8`); life.js, gate.js, nuggets.js 7; the rest as before. Bump the number on any file you change.
+- THE WEIGHT: the first load is 511,035 bytes of 512,000 (card 13). Under 1 KB of room. `deck.js` loads on a press (late-load.txt). Never loosen the check.
+- EVENTS on `document`: as before (`qf:door`, `qf:spin`, `qf:land`, `qf:win`, `qf:credits`, `qf:rest`, `qf:song`, `qf:card` { song, kind, again, gift }, `qf:feed`), plus NEW `qf:approved` { refs } when the +10 for approvals is collected.
+- IN THE PAGE, NEW: `QF.back` { draw, drawWaiting, takeDraw, sealed, openSealed, deck, findSong, names, today }; `QF.deck.open(which)` once deck.js has loaded; `QF.machine.tilt(list)`; `QF.machine.spin({ free, genre })` lands three of that card; `QF.player.deal(song, kind, { again })` reopens a card from the deck; `QF.crowd` { share, sharePicture, send, code, home }; `QF.gateCard(kind)`; `QF.spinFor` (share words prefix); `window.QF_NOTES` (10 Department notes). `QF.keepsake.ticket({ win: true, ... })` draws a win ticket.
+- LOCAL STORAGE, NEW: `qf.deck` (last 30 cards: i, g, k, d, n), `qf.deckn` (ticket numbers), `qf.draw` { s, t } (days shown and taken), `qf.sealed` (until opened), `qf.mine` (approved refs until shown). The privacy note says each.
+- SWITCHES, NEW: daily_draw, sealed_spin, spin_note_typed (FALSE, card 12), spin_for, deck, winter, night_shift.
+- THE SERVER: `api/note.php` is new and answers `{"ok":false,"error":"off"}` unless the host sets QF_TYPED_NOTES=1. The database is unchanged at version 2. Its tests are in `tools/gate/server-test.php` (90 checks).
+- THE GATE: unchanged phrases (672). The 10 notes go through both gates on every save (2363 messages in `tools/GATE-RESULTS.md`).
+- TO TEST THE SERVER ON THIS COMPUTER: as before (`QF_DATA_DIR=<scratch> php -d extension=pdo_sqlite -d extension=sqlite3 -S localhost:8769 -t public`); add `QF_TYPED_NOTES=1` to try the typed note.
+- A TAB IN THE BROWSER PANE THAT IS NOT IN FRONT IS PAUSED; leg 8 walked with headless Chrome instead (a fresh profile, closed through its own debug port, never by killing every Chrome).
+- CHECK THE LIVE STAMP IS YOUR OWN SAVE after uploading (card 3).
 
 ## Waiting for Clive
 - PUT YOUR LOCK ON `/admin/` at 20i (Password Protected Directories, the site's `admin` folder, your own name and password; never tell the relay). Then the relay (or you) takes the refusing `public/admin/.htaccess` out, and the desk opens to you only. Until then nobody, you included, can open it, and that is safe.
@@ -52,6 +49,8 @@ Leg 8: coming back and the polish, THEN THE ONE STOP. Started by leg 7's report 
 - Card 9: proved only on this computer: an approved card in the ticker, the likes reward, the friend's +5, the chart with a song in it, a hot moment going off, the certificate and its jackpot spin, the database step. Not tried anywhere: the phone's share menu and sharing the picture on a real phone. For the stop's walk.
 - Card 10: the pearls come from each LineSwiper book's opening, not from inside it: the book pages now load by script with a one-time key, and the relay will not go round that. For Clive at the stop.
 - Card 11: proved only on this computer: the send-in show's full ordinary path (seal, slot, reels, ticket, +2), because this address had used its five sends live. Not tried anywhere: Save ticket and Share on a real phone, the show with Less motion on, a screen reader through it.
+- Card 12: the typed note for a sealed spin is built and OFF twice; a friend would read words Clive had not. For Clive at the stop (leave it off, or say how typed notes get his approval first).
+- Card 13: the first load is 511,035 bytes of 512,000; leg 9 has under 1 KB.
 
 ## Known issues
 - A phone held on its side (under 540 tall) scrolls instead of fitting. Upright is what the plan asks for.

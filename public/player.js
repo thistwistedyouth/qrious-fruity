@@ -424,7 +424,8 @@ QF.player = {
 	},
 	deal: function (song, kind, o) {
 		if (!song || now || QF.machine.isBusy() || !on('card')) return false;
-		dealCard(song, kind || 'genre', !!(o && o.gift), !!(o && o.gift));
+		// leg 8: { again: true } opens a card from the deck as "your card", without stamping the set again
+		dealCard(song, kind || 'genre', !!(o && (o.gift || o.again)), !!(o && o.gift));
 		return true;
 	}
 };

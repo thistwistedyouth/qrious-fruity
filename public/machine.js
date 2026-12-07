@@ -50,6 +50,7 @@ function shuffled(list) {
 
 /* ---------------------------------------------------------------- the odds, chosen first */
 var ODDS = { jackpot: 1 / 40, genre: 0.70, zero: 1 / 150, lit: 1 / 4 };
+var tilt = null; // leg 8: the cards that fit who the spin is for (return.js), or null
 
 function choose(held) {
 	var faces;
@@ -62,7 +63,8 @@ function choose(held) {
 	if (r < ODDS.jackpot) {
 		faces = ['gold', 'gold', 'gold'];
 	} else if (r < ODDS.jackpot + ODDS.genre) {
-		var g = pick(TAROT), r2 = rand(), at = Math.floor(rand() * 3);
+		// Leg 8, spin for someone: half the card wins come from the cards that fit (said on the FOR key). Still chosen first, fairly.
+		var g = tilt && tilt.length && rand() < 0.5 ? pick(tilt) : pick(TAROT), r2 = rand(), at = Math.floor(rand() * 3);
 		if (r2 < 0.6) faces = [g, g, g];
 		else if (r2 < 0.9) { faces = [g, g, g]; faces[at] = 'wild'; }
 		else { faces = ['wild', 'wild', 'wild']; faces[at] = g; }
@@ -481,7 +483,8 @@ function spin(opts) {
 	unlight();
 	if (holding) keep.forEach(function (h, i) { if (h) reels[i].classList.add('held'); });
 	// The free jackpot spin of a full set of five (leg 6, crowd.js): a gift said out loud first, never a tease.
-	var out = opts.jackpot ? judge(['gold', 'gold', 'gold']) : choose(holding);
+	// Leg 8: a sealed spin from a friend, or the Daily Draw's free spin, lands on its card (a gift, said out loud first).
+	var out = opts.jackpot ? judge(['gold', 'gold', 'gold']) : GENRES[opts.genre] ? judge([opts.genre, opts.genre, opts.genre]) : choose(holding);
 	var song = QF.pickSong(out);
 	reelsBox.setAttribute('aria-label', 'Three reels turning');
 	say('The reels are turning.');
@@ -608,7 +611,10 @@ function openDoor() {
 function greeting() {
 	if (on('credits') && state.credits < 1) return 'Welcome. The machine is resting until 06:00 UK time.';
 	var how = lever && lever.offsetParent !== null ? 'Pull the lever or press Spin.' : 'Press Spin.';
-	return (on('credits') ? 'Welcome. You have ' + state.credits + ' credits. ' : 'Welcome. ') + how + ' Every pull wins a song.';
+	// Leg 8: the machine remembers you (on this device only), and the night shift says so.
+	var hi = state.last && state.last.label ? 'Welcome back. Last time it dealt you ' + state.last.label + '. ' : 'Welcome. ';
+	if (new Date().getHours() < 6) hi += 'Night shift: the Department is on duty, quietly. ';
+	return hi + (on('credits') ? 'You have ' + state.credits + ' credits. ' : '') + how + ' Every pull wins a song.';
 }
 if (door) {
 	var yes = $('door-yes'), no = $('door-no'), doorLine = $('door-line');
@@ -628,6 +634,7 @@ window.QF = window.QF || {};
 QF.pickSong = pickSong;
 QF.machine = {
 	spin: spin, judge: judge, draw: choose, odds: ODDS, pause: pause, say: say,
+	tilt: function (list) { tilt = Array.isArray(list) ? list.filter(function (g) { return GENRES[g]; }) : null; },
 	dim: function () { if (lit === 'nudge') unlight(); }, // the song took the screen: a lit nudge goes out (the holds stay lit for the next spin)
 	isBusy: function () { return busy; },
 	isPaused: function () { return paused; },

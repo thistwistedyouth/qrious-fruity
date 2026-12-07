@@ -182,6 +182,29 @@ ok($c['friends'] === 15 && $c['credits'] === 15, 'the owner of the code collects
 ok($c['friends'] === 0, 'each friend pays once only');
 [$st] = qf_claim(['me' => 'nope'], $who); ok($st === 400, 'a made-up secret is refused');
 
+// Leg 8 (card 12): the note TYPED for a sealed spin. Off unless the host turns it on; when on, the server's gate
+// holds danger, harm and abuse by itself, keeps them for Clive marked, and never gives the words back.
+putenv('QF_TYPED_NOTES');
+[$st, $a] = qf_note(['note' => 'A fine song.'], $who);
+ok($st === 404 && $a['error'] === 'off', 'the typed note must answer "off" unless the host turns it on');
+putenv('QF_TYPED_NOTES=1');
+$_SERVER['REMOTE_ADDR'] = '198.51.100.77';
+$nw = qf_who();
+$heldBefore = (int) $db->query("SELECT COUNT(*) FROM submissions WHERE state = 'held'")->fetchColumn();
+foreach ([['I want to die', 'crisis'], ['s u i c i d e', 'crisis'], ['I hope my landlord dies', 'harm'], ['he abused me', 'tender']] as [$m, $k]) {
+    [$st, $a] = qf_note(['note' => $m, 'genre' => 'star'], $nw);
+    ok($st === 200 && $a['held'] === true && $a['kind'] === $k && $a['stored'] === true && !isset($a['note']), "a typed note was not held by the server by itself: \"$m\"");
+}
+ok((int) $db->query("SELECT COUNT(*) FROM submissions WHERE state = 'held'")->fetchColumn() === $heldBefore + 4, 'the held notes wait in the queue for Clive');
+ok((int) $db->query("SELECT COUNT(*) FROM submissions WHERE nickname = 'a sealed spin note' AND state = 'held' AND video = ''")->fetchColumn() === 4, 'a held note is marked as a sealed spin note');
+[$st, $a] = qf_note(['note' => 'For the walk home.', 'genre' => 'sun'], $nw);
+ok($st === 200 && $a['kind'] === 'clear' && $a['note'] === 'For the walk home.', 'an ordinary note passes the gate');
+[$st, $a] = qf_note(['note' => 'you absolute fuckface'], $nw);
+ok($st === 400 && $a['error'] === 'rude', 'a rude note is refused, never given back');
+foreach ($feedIds() as $r) { $q = $db->prepare('SELECT nickname FROM submissions WHERE id = ?'); $q->execute([(int) substr($r, 3)]); ok($q->fetchColumn() !== 'a sealed spin note', 'a note must never reach the feed'); }
+putenv('QF_TYPED_NOTES');
+$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+
 // Nothing about the address is kept but the hash.
 $all = '';
 foreach (['submissions', 'rate', 'codes', 'counts', 'meta', 'weekly', 'friends'] as $t) { foreach ($db->query("SELECT * FROM $t") as $r) { $all .= json_encode($r); } }

@@ -96,6 +96,8 @@ function collect() {
 		var done = Array.isArray(d.done) ? d.done : [];
 		// Leg 6: an approved song's ticket stays on the device after its +10, to collect its likes reward.
 		keep('qf.sent', load('qf.sent', []).filter(function (s) { return done.indexOf(s.ticket) === -1; }));
+		// Leg 8, my song is in the machine: return.js holds the filing ceremony for each approved reference.
+		if (Array.isArray(d.approved) && d.approved.length) document.dispatchEvent(new CustomEvent('qf:approved', { detail: { refs: d.approved } }));
 		if (d.credits > 0) {
 			addCredits(d.credits, 'approved');
 			var likes = Number(d.likes) || 0, ok = d.credits - likes;
@@ -289,6 +291,8 @@ function gentleCard() {
 	return c;
 }
 function gateCard(kind) { return kind === 'crisis' ? safetyCard() : kind === 'harm' ? quietCard() : gentleCard(); }
+// Leg 8: the same three cards, word for word, for the typed note on a sealed spin (deck.js; off until Clive says).
+if (window.QF) QF.gateCard = gateCard;
 // THE SHOW, for an ordinary message the server has FILED (never for a held one): the wax seal stamps the card, the card
 // slides into the slot, the reels give one slow spin, and the ticket prints. Under Less motion it is a few fades.
 var SHOW_FACES = ['sun', 'star', 'moon', 'lovers', 'strength'];

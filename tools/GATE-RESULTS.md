@@ -111,12 +111,14 @@ All 148 pearls in `public/pearls.js` and their 147 book titles went through both
 
 All 100 nuggets in `public/nuggets.js` (shown to Clive in `tools/library/NUGGETS.md`) went through both gates: none held.
 
+All 10 of the Department notes for a sealed spin in `public/notes.js` (leg 8: the only words a friend sees with a sealed spin) went through both gates: none held.
+
 ## What the tests prove, every save
 
-- 2353 messages through both gates; the browser and the server agree on every one.
+- 2363 messages through both gates; the browser and the server agree on every one.
 - 537 phrases (every borrowed phrase and every phrase added since) fire in both gates, alone, inside a sentence and in capitals.
 - 72 danger messages get the safety card, 24 get the quiet card, 13 the gentle card.
 - 87 ordinary messages and song words pass; 7 messages with a phrase inside a longer word pass (the whole-word rule).
 - 22 nicknames are kept or become Anonymous as they should.
 - Leg 7 (card 6): 20 more danger messages get the safety card, 19 more the quiet card, 9 more the gentle card, and 10 song words near them pass.
-- 148 pearls, 147 book titles and 100 nuggets pass, with no rude word.
+- 148 pearls, 147 book titles, 100 nuggets and 10 sealed spin notes pass, with no rude word.

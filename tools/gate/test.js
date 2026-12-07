@@ -197,6 +197,8 @@ const pearls = pearlList.map((p) => p.t);
 const pearlTitles = Array.from(new Set(pearlList.map((p) => p.b)));
 const nuggetSets = shown('nuggets.js', 'QF_NUGGETS') || {};
 const nuggets = [].concat.apply([], Object.keys(nuggetSets).map((k) => nuggetSets[k]));
+// ADDED in leg 8: THE DEPARTMENT'S NOTES for a sealed spin (public/notes.js) reach a friend, so each goes through both gates.
+const notes = shown('notes.js', 'QF_NOTES') || [];
 
 // Every phrase in the floor, alone and inside a sentence, with the card it must at least get.
 const floor = fs.readFileSync(path.join(__dirname, 'floor.txt'), 'utf8').split('\n').filter((l) => l && l[0] !== '#').map((l) => l.split('\t'));
@@ -219,7 +221,7 @@ const groups = {
   wholeWordFires: wholeWordFires.map((x) => add(x[0])), nicknames: nicknames.map((x) => add(x[0])), hopeful: hopeful.map(add),
   starters: starters.map(add), starterBy: starterBy.map(add), phrases: phraseTests.map((x) => add(x[0])),
   card6crisis: card6.crisis.map(add), card6harm: card6.harm.map(add), card6tender: card6.tender.map(add), card6guards: card6.guards.map(add),
-  pearls: pearls.map(add), pearlTitles: pearlTitles.map(add), nuggets: nuggets.map(add)
+  pearls: pearls.map(add), pearlTitles: pearlTitles.map(add), nuggets: nuggets.map(add), notes: notes.map(add)
 };
 
 const js = texts.map((t) => ({ check: gate.check(t), nick: gate.nickname(t), rude: gate.rude(t) }));
@@ -266,6 +268,8 @@ groups.pearls.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A P
 groups.pearlTitles.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A pearl\'s book title was held. Strike that book in tools/pearls/build.py: "' + texts[i] + '"'));
 groups.nuggets.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A NUGGET WAS HELD. Rewrite it in public/nuggets.js (never the gate): "' + texts[i] + '"'));
 if (pearls.length < 120 || pearls.length > 200) fail('public/pearls.js holds ' + pearls.length + ' pearls; the plan asks for about 120 to 200.');
+groups.notes.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A SEALED SPIN NOTE WAS HELD. Rewrite it in public/notes.js (never the gate): "' + texts[i] + '"'));
+if (notes.length < 6) fail('public/notes.js holds only ' + notes.length + ' notes for a sealed spin.');
 if (nuggets.length < 90) fail('public/nuggets.js holds only ' + nuggets.length + ' nuggets; the plan asks for about 100.');
 const nuggetBook = fs.existsSync(path.join(ROOT, 'tools', 'library', 'NUGGETS.md')) ? fs.readFileSync(path.join(ROOT, 'tools', 'library', 'NUGGETS.md'), 'utf8') : '';
 nuggets.forEach((n) => { if (nuggetBook.indexOf(n) === -1) fail('tools/library/NUGGETS.md does not show this nugget to Clive: "' + n + '"'); });
@@ -324,6 +328,9 @@ out.push('All ' + pearls.length + ' pearls in `public/pearls.js` and their ' + p
 out.push('');
 out.push('All ' + nuggets.length + ' nuggets in `public/nuggets.js` (shown to Clive in `tools/library/NUGGETS.md`) went through both gates: ' + (nuggetsHeld ? nuggetsHeld + ' held (see the tests).' : 'none held.'));
 out.push('');
+const notesHeld = groups.notes.filter((i) => js[i].check !== 'clear' || js[i].rude).length;
+out.push('All ' + notes.length + ' of the Department notes for a sealed spin in `public/notes.js` (leg 8: the only words a friend sees with a sealed spin) went through both gates: ' + (notesHeld ? notesHeld + ' held (see the tests).' : 'none held.'));
+out.push('');
 out.push('## What the tests prove, every save');
 out.push('');
 const nPhrases = phraseTests.length / 3;
@@ -333,7 +340,7 @@ out.push('- ' + (danger.length + dangerHere.length) + ' danger messages get the 
 out.push('- ' + (ordinary.length + songWords.length) + ' ordinary messages and song words pass; ' + wholeWordClear.length + ' messages with a phrase inside a longer word pass (the whole-word rule).');
 out.push('- ' + nicknames.length + ' nicknames are kept or become Anonymous as they should.');
 out.push('- Leg 7 (card 6): ' + card6.crisis.length + ' more danger messages get the safety card, ' + card6.harm.length + ' more the quiet card, ' + card6.tender.length + ' more the gentle card, and ' + card6.guards.length + ' song words near them pass.');
-out.push('- ' + pearls.length + ' pearls, ' + pearlTitles.length + ' book titles and ' + nuggets.length + ' nuggets pass, with no rude word.');
+out.push('- ' + pearls.length + ' pearls, ' + pearlTitles.length + ' book titles, ' + nuggets.length + ' nuggets and ' + notes.length + ' sealed spin notes pass, with no rude word.');
 const resultText = out.join('\n') + '\n';
 
 if (writeResults) { fs.writeFileSync(RESULTS, resultText); console.log('Written: tools/GATE-RESULTS.md'); }

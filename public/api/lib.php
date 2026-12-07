@@ -606,6 +606,38 @@ function qf_arrive(array $in, string $who): array
     return [200, ['ok' => true]];
 }
 
+/** Leg 8 (brief 08, card 12): a note TYPED for a sealed spin. OFF: it answers "off" and reads nothing unless the
+    host sets QF_TYPED_NOTES=1, because a clear note would reach a friend before Clive reads it. When on, the gate
+    reads it here again. HELD: kept for Clive like any held message (no link, marked "a sealed spin note"), never
+    shown, and the sender gets the gate's card. CLEAR: nothing is kept; the cleaned words are given back. */
+const QF_NOTE_MAX = 80;
+const QF_NOTES_A_DAY = 30;
+function qf_note(array $in, string $who): array
+{
+    if (getenv('QF_TYPED_NOTES') !== '1') { return [404, ['ok' => false, 'error' => 'off']]; }
+    $raw = qf_text($in, 'note', QF_NOTE_MAX) ?? '';
+    $genre = qf_text($in, 'genre', 12) ?? '';
+    if (!in_array($genre, QF_GENRES, true)) { $genre = ''; }
+    $note = qf_clean_words($raw);
+    $kind = qf_gate_worst(qf_gate_check($raw), qf_gate_check($note));
+    if ($kind !== 'clear') {
+        if (!qf_room() || qf_rate_count($who, 'held') >= QF_HELD_A_DAY) {
+            return [200, ['ok' => true, 'kind' => $kind, 'held' => true, 'stored' => false]];
+        }
+        $db = qf_db();
+        $db->prepare('INSERT INTO submissions (made, video, genre, message, nickname, nick_why, gate, gate_message, gate_nick, rude, state)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute([time(), '', $genre, $note, 'a sealed spin note', '', $kind, $kind, 'clear', qf_gate_rude($note) ? 1 : 0, 'held']);
+        qf_rate_add($who, 'held');
+        return [200, ['ok' => true, 'kind' => $kind, 'held' => true, 'stored' => true, 'ref' => 'QF-' . (int) $db->lastInsertId()]];
+    }
+    if (qf_gate_len($note) < 2) { return [400, ['ok' => false, 'error' => 'note', 'kind' => 'clear']]; }
+    if (qf_gate_rude($note)) { return [400, ['ok' => false, 'error' => 'rude', 'kind' => 'clear']]; }
+    if (qf_rate_count($who, 'note') >= QF_NOTES_A_DAY) { return [429, ['ok' => false, 'error' => 'limit', 'kind' => 'clear']]; }
+    qf_rate_add($who, 'note');
+    return [200, ['ok' => true, 'kind' => 'clear', 'held' => false, 'note' => $note]];
+}
+
 /** A song's counts, for anyone: each reaction's total, its likes, and its hottest 5 second slot (if it has
     at least 3 reactions). Read only. */
 function qf_heat(array $in): array

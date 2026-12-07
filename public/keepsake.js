@@ -5,7 +5,8 @@
    with its symbol, name, message and signature, the song, and "Won at qriousfruity.com". The message is read by the
    safety gate once more first, and left off if the gate would hold it today.
    QF.keepsake.cert({ date, gold }) -> the Certificate of Curiosity, Grade One (1080 by 1350).
-   QF.keepsake.ticket({ ref, card, from }) -> the send-in ticket (1080 by 1350), leg 7. */
+   QF.keepsake.ticket({ ref, card, from }) -> the send-in ticket (1080 by 1350), leg 7.
+   QF.keepsake.ticket({ win: true, ref, card, song, date }) -> a ticket for a win, from the deck (leg 8). */
 (function () {
 'use strict';
 var QF = window.QF = window.QF || {};
@@ -136,8 +137,10 @@ function ticket(info) {
 		x.font = '400 40px VT323, monospace'; x.fillText('THE DEPARTMENT OF QRIOUS THREADS', W / 2, 330);
 		x.setLineDash([14, 10]); x.lineWidth = 4; x.beginPath(); x.moveTo(L + 40, 380); x.lineTo(R - 40, 380); x.stroke();
 		x.textAlign = 'left'; x.font = '400 58px VT323, monospace';
-		x.fillText('FILED: STIMULUS RECEIVED', L + 50, 460);
-		var rows = [['REF', info.ref || ''], ['CARD', String(info.card || '').toUpperCase()], ['FROM', String(info.from || 'Anonymous').toUpperCase().slice(0, 24)], ['CREDITS', '+2']];
+		// Leg 8: a ticket for every win (info.win): the song, the card, the date and its number, from the deck.
+		x.fillText(info.win ? 'PAID OUT: ONE SONG' : 'FILED: STIMULUS RECEIVED', L + 50, 460);
+		var rows = info.win ? [['NO.', String(info.ref || '').replace(/^No\. /, '')], ['CARD', String(info.card || '').toUpperCase()], ['DATE', String(info.date || '').toUpperCase()], ['MONEY', 'NONE, EVER']]
+			: [['REF', info.ref || ''], ['CARD', String(info.card || '').toUpperCase()], ['FROM', String(info.from || 'Anonymous').toUpperCase().slice(0, 24)], ['CREDITS', '+2']];
 		rows.forEach(function (r, k) {
 			var y = 560 + k * 90;
 			x.textAlign = 'left'; x.fillText(r[0], L + 50, y);
@@ -148,7 +151,7 @@ function ticket(info) {
 		});
 		x.beginPath(); x.moveTo(L + 40, 900); x.lineTo(R - 40, 900); x.stroke(); x.setLineDash([]);
 		x.textAlign = 'center'; x.font = '400 46px VT323, monospace';
-		lines(x, 'The Department will review your stimulus. Approval pays +10.', W / 2, 980, R - L - 120, 54);
+		lines(x, info.win ? String(info.song || '').slice(0, 90) : 'The Department will review your stimulus. Approval pays +10.', W / 2, 980, R - L - 120, 54);
 		x.fillStyle = '#ffc857'; x.font = '400 52px VT323, monospace'; x.fillText('QRIOUSFRUITY.COM', W / 2, 1240);
 		x.fillStyle = '#c9b8ff'; x.font = '400 30px Inter, sans-serif'; x.fillText('A fruit machine that pays out in songs, never money. 18+.', W / 2, 1300);
 		return c;

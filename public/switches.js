@@ -54,5 +54,13 @@ window.QF_SWITCHES = {
 	// The safety gate still has no switch: with the show off, the gate's cards work exactly the same.
 	send_show: true,      // the look-up tunes in, the seal, the slot, the reels and the ticket move (off: they appear with fades, as under Less motion)
 	pearls: true,         // lines from Clive's LineSwiper microbooks on the curtains, the card, the glass and the advisory
-	pearls_glass: true    // a pearl drifting on the glass (the back panel on a computer; the reels in attract mode on a phone)
+	pearls_glass: true,   // a pearl drifting on the glass (the back panel on a computer; the reels in attract mode on a phone)
+	// leg 8 (brief 08): coming back and the polish
+	daily_draw: true,     // one card a day for everyone on the odds board, with one free spin on it a day
+	sealed_spin: true,    // Send a spin on the card: a sealed link that gives a friend one free pull on that card, with a Department note
+	spin_note_typed: false, // a TYPED note on a sealed spin. OFF: a friend would see it before Clive reads it (card 12)
+	spin_for: true,       // the FOR key: spin for me, a hard day or a party (tilts half the card wins to the cards that fit)
+	deck: true,           // the deck: a ticket for every card won, kept on the device
+	winter: true,         // the winter cabinet (frost, 1 December to 6 January) and its Solstice card
+	night_shift: true     // midnight to six on the visitor's clock: quieter neon
 };

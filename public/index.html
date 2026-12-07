@@ -16,12 +16,15 @@
 <meta name="twitter:card" content="summary">
 <link rel="preload" href="fonts/monoton-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/vt323-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=8">
-<script src="switches.js?v=7"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=9">
+<script src="switches.js?v=8"></script>
 <script src="door.js?v=2"></script>
 <script src="library.js?v=3" defer></script>
-<script src="machine.js?v=8" defer></script>
-<script src="player.js?v=8" defer></script>
+<script src="machine.js?v=9" defer></script>
+<script src="player.js?v=9" defer></script>
 <!-- the life (leg 4): the Fly By Words pieces on a small stand-in for their contract, then the life and the sound -->
 <script src="fx/lvm-lite.js?v=4" defer></script>
 <script src="fx/backdrop-paint.js?v=4" defer></script>
@@ -42,9 +45,12 @@
 <script src="sound.js?v=4" defer></script>
 <!-- the server (leg 5): the safety gate first, then the send panel, the free-credit codes and the feed -->
 <script src="gate.js?v=7" defer></script>
-<script src="send.js?v=7" defer></script>
+<script src="send.js?v=8" defer></script>
+<!-- coming back (leg 8). Before crowd.js, which tidies the address. -->
+<script src="notes.js?v=8" defer></script>
+<script src="return.js?v=8" defer></script>
 <!-- the crowd and the share (leg 6): reactions, hot moments, likes, share, the set of five, the chart -->
-<script src="crowd.js?v=7" defer></script>
+<script src="crowd.js?v=8" defer></script>
 <!-- With scripts off the page may scroll, so the plain list under the cabinet can be reached. -->
 <noscript><style>html,body{height:auto;overflow:auto}.door{display:none!important}</style></noscript>
 </head>
@@ -141,6 +147,13 @@
 <p class="restlinks"><a href="#send">Send a song in</a> <a href="#how">How it works</a> <button type="button" class="restshare" id="rest-share" hidden>Share the machine</button></p>
 <button type="button" class="restclose" id="rest-close">Look at the reels</button>
 </div>
+<!-- the Department's notices (leg 8, return.js) -->
+<div class="rest notice" id="notice" role="region" aria-labelledby="notice-h" hidden>
+<p class="stamp" id="notice-stamp" aria-hidden="true" hidden></p>
+<p class="note" id="notice-h"></p>
+<p id="notice-words" aria-live="polite"></p>
+<p class="restlinks" id="notice-keys"></p>
+</div>
 <!-- THE STAGE: a win's song, in YouTube's own player (privacy mode), behind the curtains until it is ready. Nothing ever sits over the player. -->
 <div class="stage" id="stage" hidden>
 <div class="tv" id="tv"></div>
@@ -192,6 +205,7 @@
 <p class="credits"><span class="k">CREDITS</span> <span class="num" id="credits">200</span></p>
 <button type="button" class="spin" id="spin" disabled>SPIN</button>
 <button type="button" class="nudge" id="nudge" disabled>NUDGE</button>
+<button type="button" class="forkey" id="for" hidden>FOR <b>ME</b></button>
 </div>
 <div class="lever" id="lever" aria-hidden="true"><span class="knob"></span><span class="arm"></span><span class="base"></span></div>
 </main>
@@ -214,9 +228,10 @@
 <button type="button" class="lastcard" id="lastcard" aria-label="No card to see yet." disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-wild"/></svg></button>
 <div class="lasttext">
 <p id="lastline">No card dealt yet. Your first pull deals one.</p>
-<p class="plate">Licensed by the Department of Qrious Threads. Licence No. Q7-F21. Pays out in truth only.</p>
+<a class="plate" href="#terms">Licensed by the Department of Qrious Threads. Licence No. Q7-F21. Pays out in truth only.</a>
 </div>
 <a class="setkey" id="setkey" href="#set"><span class="pips" aria-hidden="true"><i data-card="sun"></i><i data-card="star"></i><i data-card="moon"></i><i data-card="lovers"></i><i data-card="strength"></i></span><span id="setkey-n">SET 0 OF 5</span></a>
+<a class="setkey deckkey" id="deckkey" href="#deck" hidden><span>DECK</span><span id="deck-n">0</span></a>
 </section>
 
 <!-- THE FOOT -->
@@ -302,6 +317,11 @@
 <li>Every card you win stamps your set of five. All five: the Department's certificate and a free jackpot spin. About 1 card in 20 comes gold.</li>
 <li>The weekly chart shows the five songs with the most Hit My Core since Monday.</li>
 <li>Now and then a pearl appears: a short line from one of Clive's LineSwiper microbooks, with its book's name and a link to read the whole thing. They sit on the curtains, on the glass, on the card and in the advisory display, never over a song.</li>
+<li>Each day the Department draws one card for everyone, shown on the odds board, with one free spin on it for you that day.</li>
+<li>The FOR key: spin for yourself, a friend having a hard day, or a party. The last two give half the card wins to the cards that fit.</li>
+<li>Send a spin from a card: a sealed link that gives a friend one free pull on the card you choose, with a note from the Department.</li>
+<li>Your deck keeps a ticket for every card you win on this device.</li>
+<li>Add the machine to your home screen: on an iPhone, Share, then Add to Home Screen; on Android, the browser's menu, then Add to Home screen or Install. <button type="button" class="ck" id="install" hidden>Add it now</button></li>
 <li>Send a song in: paste its YouTube link, choose its card and say why it works for you. You get 2 credits at once, and 10 more if Clive approves it. He reads every one before it can play. Once it is in, every 10 likes on its card earn you 5 more.</li>
 </ul>
 <p class="pearlrow" hidden><label><input type="checkbox" id="pearl-songs"> Pearls during songs (off to begin with: the song's own words come first)</label></p>
@@ -316,7 +336,7 @@
 <h2 id="privacy-h">Privacy</h2>
 <p>No accounts. No email addresses. No cookies. No analytics.</p>
 <p>The server keeps only this: the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays; a reaction in the 5 second slot of the song it was pressed in, and Hit My Core also by week, for the chart), and anonymous codes for free credits (one-time codes, and a note of +5 against a share link's anonymous code when a new player comes through it, gone after 30 days). To slow robots down it keeps a scrambled form of your address for one day, never the address itself. Messages the safety gate holds are kept for Clive to read and are never shown to anyone else.</p>
-<p>Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off, that it has warmed up once, the tickets for songs you sent in (so it can collect your credits if Clive approves one, and for its likes), the cards you liked, your set of five, whether you turned on pearls during songs, and a secret of its own behind your share links, in its own storage (not a cookie). A share link carries only the song, its card and an anonymous code made from that secret, never anything about you. Clearing your browser's data clears them, and you start again with 200 free credits.</p>
+<p>Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off, that it has warmed up once, the tickets for songs you sent in (so it can collect your credits if Clive approves one, and for its likes), the cards you liked, your set of five, whether you turned on pearls during songs, the tickets for the cards you won (the song, the card, the date and a number, the last 30), the days the Daily Draw was last shown to you and last taken, a sealed spin a friend sent you until you open it, the references of your approved songs until it has shown you them, and a secret of its own behind your share links, in its own storage (not a cookie). A share link carries only the song, its card and an anonymous code made from that secret, never anything about you. A sealed spin's link carries only its card, the number of the Department's note and that code. Clearing your browser's data clears them, and you start again with 200 free credits.</p>
 <p>A pearl's Read further link opens Clive's LineSwiper site, only when you press it.</p>
 <p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com), and only when you press play. Once you press play, YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>
 <a class="close" href="#machine">Close</a>
@@ -330,6 +350,52 @@
 <p>This machine is for adults, 18 or over.</p>
 <p>It borrows the look of a fruit machine, but it cannot take anything from you. Credits are free, and it pays out in songs, never money.</p>
 <p>If gambling is a worry for you or for someone close to you, GamCare gives free help in the UK: <a href="https://www.gamcare.org.uk/" rel="noopener noreferrer">gamcare.org.uk</a>.</p>
+<a class="close" href="#machine">Close</a>
+</div>
+</section>
+
+<!-- YOUR DECK (leg 8, deck.js) -->
+<section class="panel" id="deck" aria-labelledby="deck-h">
+<a class="shade" href="#machine" tabindex="-1" aria-hidden="true"></a>
+<div class="sheet decksheet">
+<h2 id="deck-h">Your deck</h2>
+<p class="small">Every card this device has won, with its ticket. Kept on this device only.</p>
+<p class="drawrow" id="draw-row" hidden></p>
+<ol class="decklist" id="deck-list"><li class="empty">The deck needs scripts switched on.</li></ol>
+<p class="cstatus" id="deck-status" role="status" aria-live="polite"></p>
+<p class="small"><a href="#gift">Send a spin to a friend</a></p>
+<a class="close" href="#machine">Close</a>
+</div>
+</section>
+
+<!-- SEND A SPIN TO A FRIEND (leg 8, deck.js). A friend never sees words a visitor typed (card 12). -->
+<section class="panel" id="gift" aria-labelledby="gift-h">
+<a class="shade" href="#machine" tabindex="-1" aria-hidden="true"></a>
+<div class="sheet">
+<h2 id="gift-h">Send a spin to a friend</h2>
+<p>A sealed link: it opens the machine for your friend with one free pull that lands on the card you choose, and a note from the Department. If they are new to the machine, their first spin earns you 5 credits.</p>
+<p class="note" id="gift-off">THE SEALED SPIN NEEDS SCRIPTS SWITCHED ON</p>
+<div id="giftbox"></div>
+<p class="cstatus" id="gift-status" role="status" aria-live="polite"></p>
+<div class="sendout" id="gift-out" hidden></div>
+<a class="close" href="#machine">Close</a>
+</div>
+</section>
+
+<!-- THE TERMS (leg 8): the licence plate opens them -->
+<section class="panel" id="terms" aria-labelledby="terms-h">
+<a class="shade" href="#machine" tabindex="-1" aria-hidden="true"></a>
+<div class="sheet">
+<h2 id="terms-h">Terms and conditions of play</h2>
+<p class="small">Licence No. Q7-F21, issued by the Department of Qrious Threads to itself.</p>
+<ol class="terms">
+<li>The machine pays out in songs. It does not pay out in money, and it does not take any.</li>
+<li>Every pull wins. Any feeling that a pull did not win should be reported to the song.</li>
+<li>Credits are free, have no value, and may not be sold, swapped or framed. The odds are chosen fairly before the reels move.</li>
+<li>Goosebumps are paid at the player's own risk.</li>
+<li>Players must be 18 or over. Feelings of any age are welcome.</li>
+<li>Rest is part of play. When the machine rests, so should you.</li>
+</ol>
 <a class="close" href="#machine">Close</a>
 </div>
 </section>
@@ -378,6 +444,7 @@
 <button type="button" class="ck like" id="card-like" aria-pressed="false" hidden>Like</button>
 <button type="button" class="ck share" id="card-share" hidden>Share</button>
 <button type="button" class="ck pic" id="card-pic" hidden>As a picture</button>
+<button type="button" class="ck gift" id="card-gift" hidden>Send a spin</button>
 </div>
 <p class="cstatus" id="card-status" role="status" aria-live="polite"></p>
 <div class="cardmain">
@@ -451,7 +518,7 @@
 </ul>
 <!-- end of the song list -->
 <h3>Privacy</h3>
-<p>No accounts, no email addresses, no cookies, no analytics. The server keeps only the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays), anonymous codes for free credits, and, for one day, a scrambled form of an address to slow robots down. Your own device keeps your credits, your 18+ answer, your likes and your set of five.</p>
+<p>No accounts, no email addresses, no cookies, no analytics. The server keeps only the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays), anonymous codes for free credits, and, for one day, a scrambled form of an address to slow robots down. Your own device keeps your credits, your 18+ answer, your likes, your set of five and your deck of tickets.</p>
 <p>For adults, 18 or over. It pays out in songs, never money. Gambling help in the UK: <a href="https://www.gamcare.org.uk/" rel="noopener noreferrer">gamcare.org.uk</a>.</p>
 </section>
 </noscript>
