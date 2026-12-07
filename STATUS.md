@@ -1,42 +1,48 @@
 # Status
 
 ## Now (7 Dec 2026)
-RELAY 1 IS RUNNING. Legs 1 to 4 are done and LIVE (save 38f4a3d, seen at both sizes). https://qriousfruity.com/ asks once if you are 18 or over; then a pull of the lever wins a song, the song plays in the cabinet's screen when you press play, and a tarot card pops out after it. Since leg 4 the machine is alive: it glows in the colour of the card you won, breathes to the song, and ticks and chimes.
+RELAY 1 IS RUNNING. Legs 1 to 5 are done and LIVE (saves 535641d and 29316b2, seen at both sizes). https://qriousfruity.com/ asks once if you are 18 or over; then a pull of the lever wins a song, the song plays in the cabinet's screen, and a tarot card pops out after it. The machine glows in the won card's colours, breathes to the song, and ticks and chimes. Since leg 5 anyone can SEND A SONG IN (the link at the foot, or the slot on a computer): it goes through the safety gate, waits for Clive, and nothing goes live by itself.
 
-What leg 4 left (brief 04, save 38f4a3d):
-- THE VISUALS: `public/fx/lvm-lite.js` (a small stand-in for the lyric maker's `LVM`, no WebGL) and ten Fly By Words pieces copied unchanged into `public/fx/` (lines in `docs/SOURCES.md`). The back panel is a code-drawn art deco back glass (the `painting` switch is off until Clive's pictures come) with each card's visual over it, a glass reflection, and on a computer a slight shift with the mouse.
-- THE MOOD AND THE BEAT: the sign, frame and bulbs fade to the won card's colours (1.6 s); a wildcard drifts through all five. The sign and bulbs breathe, to the song's BPM while it plays. The tubes warm up once, as the door opens on the first visit.
-- THE WIN SHOW AND THE CARD: the symbols on the line burst into stars; the card's message lights up word by word in a neon sign; Keep the card turns it to dust.
-- THE DISPLAYS: the ticker and advisory are LED tape; the advisory and the odds board change with the moment (stand-in nuggets, only PLAN section 16's examples). Attract mode after 20 s idle.
-- SOUND (`public/sound.js`): made in the page from the first SPIN, quiet; the mute key beside the ticker, remembered on the device; an 18 ms buzz per reel after a finger has touched the page.
-- `public/life.js` holds all of the above but the sound, in one animation loop that stops while the page is hidden.
+What leg 5 left (brief 05, saves 535641d and 29316b2):
+- THE GATE: one list, `tools/gate/phrases.json` (the wish machine's lists plus this project's), built by `node tools/gate/build.js` into `public/gate.js` (the page) and `public/api/gate-phrases.php` (the server). The server reads every message and nickname again and never trusts the page. Phrases are only ever added: `tools/gate/floor.txt` fails the check if one goes. Tests: `bash tools/gate-test.sh` (part of the quick round).
+- THE SERVER: `public/api/` submit, claim, react, like, play, feed and lookup, on SQLite in `public/data/` made on first use. No addresses kept (a salted hash, gone after 24 hours), no cookies, no sessions, no email.
+- THE SEND PANEL (`public/send.js`): the link with a look-up, the five tarot keys, the message (125 letters), the nickname, a hidden trap. Danger gets the safety card, harm to others the quiet card, abuse told the gentle card; all three are held and never shown. An ordinary send pays +2 free credits, and +10 later if Clive approves it.
+- THE DESK: `public/admin/` (the queue with held messages first, approve, reject, hide, the counts). LOCKED TO EVERYONE (403) until Clive's own lock is on.
 
 ## Next
-Leg 5: the server (submissions, the gate, the desk, the counts; SAFE). Started by leg 4's report to the hub.
+Leg 6: the crowd and the share (reactions, hot moments, the share picture, the set of five). Started by leg 5's report to the hub.
 
 ## For the next leg (handover)
-- THE FILES ARE ASKED FOR WITH `?v=4` for style.css, switches.js, player.js, life.js, sound.js and everything in `fx/`; library.js and machine.js are `?v=3`; door.js `?v=2`. Bump the number on any file you change.
-- EVENTS on `document`: `qf:door`; `qf:spin` (held, free); `qf:land` (reel, face); `qf:win` (out, song, nudged); `qf:credits` (credits, change, why); `qf:rest`; `qf:song` (song, state); `qf:card` (song, kind, again). Leg 4 adds no events; it listens to these.
-- `window.QF.life`: `dust(tarotEl)` (returns a Promise, or null when it will not run), `mood()`, `look()`, `beat()` ({ on, bpm, period }), `attract()`, `clock()`, `stopWords()`. `QF.sound`: `started()`, `state()`, `muted()`, `level()`.
-- THE DISPLAYS' WORDS are in `public/life.js`: `TICKER_LINES` (the Department's four lines; leg 6 swaps in approved card messages once they exist, through the gate) and `NUGGETS` by moment (the stand-in; leg 7 replaces it with the full list). Nothing a visitor writes may reach them without the gate.
-- NOTHING MAY SIT OVER THE PLAYER (`#stage`). Leg 4's canvases: `.bgfx` (in `#backglass`), `.burst` (in `#screen`, z 3, under the stage at z 4, only before the curtains), `.neonc` (inside the card), `.dustc` (fixed, only while the card closes). The check used: 63 points across the iframe with `elementFromPoint`, 6 px in from its edge (its corners are rounded), all must hit the iframe.
-- SWITCHES added: fx, painting (off), mood, depth, glass, beat, warmup, win_stars, card_words, card_dust, led_ticker, nuggets, odds_board, attract, sound, buzz.
-- LOCAL STORAGE now also holds `qf.sound` ('off' when muted) and `qf.warm` (the warm-up has run). The privacy note says so.
-- LEG 5 MUST RUN EVERY STARTER CARD MESSAGE THROUGH THE GATE (`card` in `public/library.js`, from `tools/library/spec.py`). Since leg 4 these words also show as the card's neon sign; that changes nothing for the gate.
-- TO CHANGE A SONG: edit `tools/library/spec.py`, then `python -I -X utf8 tools/library/build.py ../qrious-wish-machine/tools/shelf/qt_videos.json`, then `bash tools/check.sh`. Never edit `public/library.js` by hand.
-- TO LOOK ON THIS COMPUTER: `php -S localhost:8765 -t public` (or 8767). Clear the door: `localStorage.clear()` in the console. If the browser pane is hidden it runs animation frames about 3 a second; for a test only, `window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16)` in the console.
-- First load is 343 KB of the 500 KB.
+- THE FILES ARE ASKED FOR WITH `?v=`: gate.js 6, send.js 5, style.css 5, switches.js 5; player.js, life.js, sound.js and everything in `fx/` 4; library.js and machine.js 3; door.js 2. Bump the number on any file you change.
+- EVENTS on `document` (unchanged by leg 5): `qf:door`; `qf:spin`; `qf:land`; `qf:win`; `qf:credits`; `qf:rest`; `qf:song`; `qf:card`. `window.QF.life` and `QF.sound` as leg 4 left them.
+- THE GATE IN THE PAGE: `window.QFGate.check(text)` answers 'crisis', 'harm', 'tender' or 'clear' (worst first); `QFGate.nickname(name)` answers { kind, why, shown } (rude or house names show as Anonymous). ANY words leg 6 shows from other people (the ticker from approved card messages, the share text, likes) must go through `QFGate.check` in the page AND come from `feed.php`, which only serves messages Clive approved that pass the gate again today. Never add a phrase list of your own: add to `tools/gate/phrases.json` and rebuild.
+- THE API (all JSON; POSTs from another site are refused; nothing needs a login):
+  - `POST api/react.php` { song: 11-letter YouTube id, kind: core, laugh, heart, thanks, ohyeah or letsgo, at: seconds into the song } counts in 5 second buckets. `POST api/like.php` and `POST api/play.php` { song }. Only songs in the library or approved are counted. 600 counts a day from one address. The page DOES NOT CALL these yet: leg 6 wires them.
+  - THERE IS NO READING OF THE COUNTS YET (for hot moments, likes shown, the weekly chart). Leg 6 adds a GET script in `public/api/` built on `lib.php` (`define('QF_APP', true); require __DIR__ . '/lib.php';`), cached, no-store or short, and the `counts` table (song, what, bucket, n; what is 'play', 'like' or 'react:<kind>', bucket -1 except reactions).
+  - `GET api/feed.php` { songs: [{ id, title, artist, genre, bpm, start, dark, jackpot, card, by, ref }], hidden: [ids] }; `send.js` merges it into `QF_LIBRARY` once the door opens.
+  - `POST api/claim.php` { code } or { tickets: [...] } pays free credits through `QF.credits.add`. Credits are free and stay free: nothing may sell, price or exchange them.
+- SWITCHES added: send, server, feed. The gate has no switch.
+- LOCAL STORAGE now also holds `qf.sent` (tickets), `qf.codes` (an uncollected +2 code), `qf.sends` (today's count). The privacy note says so.
+- TO TEST THE SERVER ON THIS COMPUTER: `QF_DATA_DIR=<a folder outside the repo> php -d extension=pdo_sqlite -d extension=sqlite3 -S localhost:8768 -t public`. NEVER let a database land in the repo (the check fails). The look-up cannot reach YouTube from this computer's PHP (no certificate list); live it works.
+- THE DESK can only be tried on this computer (the same command, then `/admin/`). Never try to go inside the live one.
+- First load is 385 KB of the 500 KB.
 - CHECK THE LIVE STAMP IS YOUR OWN SAVE after uploading (card 3: leg 2's old run is still queued).
 
 ## Waiting for Clive
-- Nothing until the one stop after leg 8.
+- PUT YOUR LOCK ON `/admin/` at 20i (Password Protected Directories, the site's `admin` folder, your own name and password; never tell the relay). Then the relay (or you) takes the refusing `public/admin/.htaccess` out, and the desk opens to you only. Until then nobody, you included, can open it, and that is safe.
+- When the desk is open, REJECT THE RELAY'S TEST MESSAGES, all marked "a relay test": QF-1 to QF-15. Held (never shown, never could be): QF-1, 2, 3, 5, 9, 10, 11, 12, 13, 15. Waiting as ordinary (never shown until you approve; do not): QF-4, 6, 7, 8, 14.
+- Read `tools/GATE-RESULTS.md`: the gate holds 9 of the 20 hopeful test messages (for example "I listen to this song to keep me alive"). Yes or no to each at the stop (question 4). Held is the gate working; a held message waits for you and the sender sees a kind card.
+- Card 5: the words on the three safety cards.
 - The two Ideogram pictures (`docs/ART.md`), whenever ready. The relay does not wait for them.
 
 ## Cards (parked)
 - Card 1: CLOSED in leg 3 (leg 2 seen live).
 - Card 2: nobody has listened to the songs. 14 marked LISTEN FIRST in `tools/library/PICKS.md`; start times all 0; BPM guessed. For the stop.
 - Card 3: leg 2's own upload run (47899933219) still sits "queued" while later runs go through. If it runs, the live page goes back to leg 2 until the next save. Clive can cancel it in the Actions tab. Full words in `docs/RELAY.md`, Cards.
-- Card 4: the life was not watched at full speed on a real phone, not with Less motion switched on, and no sound was heard (the relay's browser was hidden and slowed). For the stop's walk: a phone, a few pulls with the sound on, the mute key, and once with Less motion on.
+- Card 4: the life was not watched at full speed on a real phone, not with Less motion switched on, and no sound was heard. For the stop's walk.
+- Card 5: the safety, quiet and gentle cards each have one closing line the wish machine's do not (not a support service, nobody can reply, nothing shown). For Clive to read at the stop.
+- Card 6: the live test found "I hope my landlord dies" let through; harm patterns were ADDED and it is now held (live). Leg 7: think of other ways harm is said and add them.
+- Card 7: the daily limits count by the address the server sees, behind a cache network; not checked that two visitors are never seen as one. Not urgent.
 
 ## Known issues
 - A phone held on its side (under 540 tall) scrolls instead of fitting. Upright is what the plan asks for.
@@ -45,3 +51,5 @@ Leg 5: the server (submissions, the gate, the desk, the counts; SAFE). Started b
 - The win line under the reels on a computer keeps the last words while a song plays (it says what was won).
 - Paint swirl shows its plain canvas form (soft blobs), not the folded ink of Fly By Words, because the stand-in has no WebGL.
 - On an iPhone there is no buzz (Safari has none).
+- After free credits arrive from a send, the greeting line under the reels can still show the older count until the next spin.
+- The look-up shows the song's title only, no picture (a picture would mean loading from YouTube's image server before the visitor plays anything).

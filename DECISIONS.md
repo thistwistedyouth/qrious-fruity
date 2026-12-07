@@ -80,3 +80,18 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 4: the mute key sits beside the ticker (no room at the top on a phone), stops the buzz too, and is remembered on the device.
 - Leg 4: the buzz is 18 ms per reel, only after a finger has touched the page.
 - Leg 4: confetti and hearts are not copied until leg 6 uses them.
+- Leg 5: one phrase list for both gates (`tools/gate/phrases.json`), the wish machine's lists plus this project's; phrases are only ever added, and the check fails if one goes.
+- Leg 5: the gate also reads words split by invisible characters or spelled a letter at a time ("s u i c i d e"), and harm said with "dies" or "gets hurt" ("I hope my landlord dies"); grief still passes ("I hope my nan dies peacefully").
+- Leg 5: a rude nickname, or one that pretends to be the house ("The Department", "Clive", "Admin"), is shown as Anonymous; rude words in a message are only marked for Clive, never held.
+- Leg 5: held messages (danger, harm, abuse) get their card and nothing else: no credits, no show, never shown; kept as typed for Clive to read and reject; the desk cannot approve them.
+- Leg 5: the three cards are the wish machine's words, each ending with a new line (not a support service, nobody can reply, nothing shown). Card 5.
+- Leg 5: the safety card shows at once from the page's own gate, before the server answers; the Samaritans line appears under the box as soon as a message sounds like danger.
+- Leg 5: the message holds 125 letters, the nickname 24.
+- Leg 5: five sends a day from one address (a salted hash, gone after 24 hours) and from one device; 20 held a day; danger past any limit still gets the safety card.
+- Leg 5: the database stops taking new things at 50 MB; the slot rests at 3,000 songs waiting.
+- Leg 5: the look-up shows the title and channel, no picture.
+- Leg 5: free credit codes are one use, kept only as a hash, gone after 30 days; +2 on filing, +10 collected on the next visit after Clive approves.
+- Leg 5: counts are kept only for songs the machine knows, 600 a day from one address.
+- Leg 5: approved songs join the machine through the feed, read by the gate again on the server and in the page; hidden songs leave it, never fewer than 12 left.
+- Leg 5: the desk has no scripts, refuses presses from other sites, shows held messages first, and marks anything signed RELAY TEST "a relay test: reject it". It is locked to everyone until Clive's lock is on.
+- Leg 5: new switches send, server and feed; the safety gate has no switch.
