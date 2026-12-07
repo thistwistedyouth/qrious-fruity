@@ -1,39 +1,43 @@
 # Status
 
 ## Now (7 Dec 2026)
-RELAY 1 IS RUNNING. Legs 1 and 2 are done. Leg 2 is saved to main but NOT LIVE YET: GitHub Actions had a major outage, so its upload sat in the queue (card 1). Once it runs, https://qriousfruity.com/ asks once if you are 18 or over, then the machine works. The reels spin and land fairly, credits count down on the device, and a win names its song from a stand-in list of five. The songs do not play yet (leg 3).
+RELAY 1 IS RUNNING. Legs 1, 2 and 3 are done and LIVE (save b36e045, seen at both sizes). https://qriousfruity.com/ asks once if you are 18 or over; then a pull of the lever wins a song, the song plays in the cabinet's screen when you press play, and a tarot card pops out after it.
 
-What leg 2 left (brief 02, save 89cdbeb):
-- THE MACHINE: `public/machine.js`. The result is chosen first, then shown. Lever (drag, on a computer), SPIN, Space or Enter. Reels blur, stop one by one, settle with a bounce. Under Less motion they fade.
-- THE ODDS (checked over 200,000 draws): jackpot 1 in 39, genre win 7 in 10, wildcard the rest, Qrious Zero 1 in 151, the gold record never off the line.
-- HOLDS AND THE NUDGE light about one spin in four.
-- CREDITS on the device (`localStorage`, key `qf.machine`): 10 to start, 5 per 06:00 UK passed, 30 at most, 1 a spin. The counter rolls. At zero SPIN shows the resting notice.
-- THE 18+ DOOR (`public/door.js` decides before the page paints; key `qf.door`).
-- `public/switches.js`: one switch for each part. `public/songs-standin.js`: five songs.
+What leg 3 left (brief 03, save b36e045):
+- THE LIBRARY: 39 songs from Clive's own Qrious Therapy list in `public/library.js` (The Sun 8, The Star 8, The Moon 8, The Lovers 8, Strength 7; 8 Ren songs in the jackpot pool; all 8 Moon songs Dark). Made by `tools/library/build.py` from `tools/library/spec.py`; every song answered 200 from YouTube's oEmbed check (`tools/library/oembed.json`). `tools/library/PICKS.md` lists every pick, its reason and its card message for Clive at the stop.
+- THE PLAYER (`public/player.js`): curtains, "WARMING THE VALVES...", YouTube's player from youtube-nocookie.com (no script from youtube.com: the page talks to the player by messages), click to play, Skip (free), the Dark content note with a free respin, a fallback when a song will not play.
+- THE CARD: pops out at the song's end or on Skip, flips in 3D (a fade under Less motion), read out to screen readers, Like, React and Share shown but dim ("being wired in, nothing is counted yet"), Spin again, Keep the card, the Samaritans line after a Dark song. The last card at the foot reopens it.
+- `public/songs-standin.js` is retired. The noscript list is the real songs as plain links.
 
 ## Next
-Leg 3: the library and the player, the card. Started by leg 2 with the baton.
+Leg 4: the life (Fly By Words visuals, the beat, attract mode, the displays, sound). Started by the hub.
 
 ## For the next leg (handover)
-- EVENTS on `document` (detail in brackets): `qf:door`; `qf:spin` (held, free); `qf:land` (reel, face) for the buzz and the sound in leg 4; `qf:win` (out, song, nudged) when the reels settle AND again after a nudge, so a player should start from the latest one; `qf:credits` (credits, change, why); `qf:rest`.
-- `out` is `{ faces, kind: 'genre'|'wildcard'|'jackpot', genre: 'sun'|'star'|'moon'|'lovers'|'strength'|null, three, zero }`.
-- `window.QF`: `QF.pickSong(out)` chooses the song a win pays: REPLACE IT in leg 3 with the real library (jackpot from the Ren pool, genre from that genre, wildcard from any). `QF.machine.spin({ free: true })` is the free respin after a Dark note (costs nothing). `QF.credits.add(n, why)` for rewards (stops at 30). `QF.machine.isBusy()`, `QF.machine.view()`.
-- THE WIN WORDS go into `#result` (spoken, and shown on a computer) and `#winline` (shown across the foot of the reels on a phone). The player in leg 3 will take the screen; hide `#winline` and `#rest` while it plays.
-- `#rest` (the resting notice) sits inside `.screen`; it appears only when someone tries to spin at zero, or on arrival at zero.
-- The stand-in songs carry `id` (YouTube), `title`, `artist`, `genre`, `dark`, `jackpot`. Leg 3 retires `public/songs-standin.js` to `retired/`.
-- The symbols `#s-gold` (the jackpot's gold record) and `#s-zero` (Qrious Zero) are in the SVG block at the top of the page.
-- THE FILES ARE ASKED FOR WITH `?v=2`. Bump the number on any file you change, or returning visitors keep the old one.
-- The privacy note and the noscript note now say the device keeps credits, the 18+ answer and the last card. Leg 3 makes the noscript list the real songs.
-- TO LOOK AT IT ON THIS COMPUTER: `php -S localhost:8765 -t public`. To see the door again, clear the site's storage, or in the browser console: `localStorage.clear()`.
-- A new check in the quick round fails the save if a box to type in appears before `public/gate.js` and `public/api/gate.php` exist.
+- THE FILES ARE ASKED FOR WITH `?v=3` (style.css, switches.js, library.js, machine.js, player.js; door.js is still `?v=2`). Bump the number on any file you change, or returning visitors keep the old one.
+- EVENTS on `document` (detail in brackets): from leg 2, `qf:door`; `qf:spin` (held, free); `qf:land` (reel, face); `qf:win` (out, song, nudged); `qf:credits` (credits, change, why); `qf:rest`. NEW in leg 3: `qf:song` (song, state: 'ready' | 'playing' | 'paused' | 'ended' | 'skipped' | 'failed'), and `qf:card` (song, kind, again).
+- THE BEAT: every song has `bpm` (estimated). Breathe the neon to `song.bpm` from `qf:song` 'playing' until 'paused', 'ended', 'skipped' or 'failed'. Nothing may sit over the player (`#stage`, inside `.screen`): the curtains themselves are hidden once open.
+- THE WIN SHOW (leg 4): the stars burst before the curtains. The curtains come down about 1.5 s after `qf:win` (`openStage` in player.js); hook the burst there or on `qf:win`. Curtains open with class `open` on `#curtains` (1 s), or `fade` under Less motion or with the `curtains` switch off.
+- THE CARD'S WORDS STYLE AND ITS DUST (leg 4): the card is `#deal` > `#dealbox` > `#tarot` > `#flip` (`.front` and `.back`). The message is `#card-words`. It closes through `closeCard()` in player.js (a fade down to the foot now): the dust exit replaces that animation.
+- `window.QF`: `QF.machine.pause(on)` (the reels wait while a song or card is out; player.js does this), `QF.machine.isPaused()`, `QF.machine.last()` ({ kind, song }), `QF.machine.say(text)`, `QF.machine.canSpin()`, `QF.machine.dim()`. `QF.pickSong(out)` now picks from `window.QF_LIBRARY` and avoids the last few songs this visit.
+- WHILE A SONG IS ON the cabinet has class `songon` (the song bar replaces the HOLD keys) and `staged` (the stage covers the reels); `paused` dims SPIN.
+- SWITCHES added: `library`, `player`, `curtains`, `dark_note` (leave on), `card`, `card_flip`.
+- LEG 5 MUST RUN EVERY STARTER CARD MESSAGE THROUGH THE GATE. They are words other people read, written by the relay in leg 3 (`card` in `public/library.js`, made from `tools/library/spec.py`). Write the result in leg 5's brief; any the gate holds come out of the library until Clive rewrites them.
+- TO CHANGE A SONG: edit `tools/library/spec.py`, then `python -I -X utf8 tools/library/build.py ../qrious-wish-machine/tools/shelf/qt_videos.json`, then `bash tools/check.sh`. Never edit `public/library.js` by hand.
+- TO LOOK ON THIS COMPUTER: `php -S localhost:8765 -t public` (8765 was taken during leg 3; 8767 worked). Clear the door: `localStorage.clear()` in the console.
+- First load is 213 KB of the 500 KB.
+- CHECK THE LIVE STAMP IS YOUR OWN SAVE after uploading (card 3: leg 2's old run is still queued).
 
 ## Waiting for Clive
 - Nothing until the one stop after leg 8.
 - The two Ideogram pictures (`docs/ART.md`), whenever ready. The relay does not wait for them.
 
 ## Cards (parked)
-- Card 1: leg 2 not yet seen live (GitHub Actions outage when it saved). The next leg looks at the live site once the build stamp is leg 2 or later. Full words in `docs/RELAY.md`, Cards.
+- Card 1: CLOSED in leg 3 (leg 2 seen live).
+- Card 2: nobody has listened to the songs. 14 marked LISTEN FIRST in `tools/library/PICKS.md`; start times all 0; BPM guessed. For the stop.
+- Card 3: leg 2's own upload run (47899933219) still sits "queued" while later runs go through. If it runs, the live page goes back to leg 2 until the next save. Clive can cancel it in the Actions tab. Full words in `docs/RELAY.md`, Cards.
 
 ## Known issues
 - A phone held on its side (under 540 tall) scrolls instead of fitting. Upright is what the plan asks for.
 - The set of five on a computer does not fill in yet (leg 6).
+- Like, React and Share on the card do nothing yet, and say so (leg 6).
+- The win line under the reels on a computer keeps the last words while a song plays (it says what was won).

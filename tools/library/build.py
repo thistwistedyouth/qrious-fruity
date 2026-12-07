@@ -80,7 +80,7 @@ for p in PICKS:
 		r['checked'] = date.today().isoformat()
 		cache[i] = r
 		time.sleep(0.25)
-cache_path.write_text(json.dumps(cache, indent=1, ensure_ascii=False, sort_keys=True) + '\n', encoding='utf-8')
+cache_path.write_bytes((json.dumps(cache, indent=1, ensure_ascii=False, sort_keys=True) + '\n').encode('utf-8'))
 dropped = [p for p in PICKS if cache[p['id']].get('status') != 200]
 songs = [p for p in PICKS if cache[p['id']].get('status') == 200]
 
@@ -119,7 +119,7 @@ for g in GENRES:
 			'true' if p.get('dark') else 'false', 'true' if p.get('jackpot') else 'false', js(p['message']), js(SIGNED)))
 lines[-1] = lines[-1].rstrip(',')
 lines.append('];')
-(ROOT / 'public' / 'library.js').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+(ROOT / 'public' / 'library.js').write_bytes(('\n'.join(lines) + '\n').encode('utf-8'))
 
 # ---------------------------------------------------------------- 5. the plain list for visitors with scripts off
 def esc(s): return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
@@ -141,7 +141,7 @@ if a not in html or b not in html:
 	print('PROBLEM  public/index.html has lost its song list markers; nothing was written there.')
 	sys.exit(1)
 html = html[:html.index(a) + len(a)] + '\n' + '\n'.join(items) + '\n' + html[html.index(b):]
-html_path.write_text(html, encoding='utf-8')
+html_path.write_bytes(html.replace('\r\n', '\n').encode('utf-8'))
 
 # ---------------------------------------------------------------- 6. PICKS.md, for Clive
 out = []
@@ -186,7 +186,7 @@ out.append('')
 for why, what in LEFT_OUT:
 	out.append('- %s: %s.' % (why, what))
 out.append('')
-(HERE / 'PICKS.md').write_text('\n'.join(out), encoding='utf-8')
+(HERE / 'PICKS.md').write_bytes(('\n'.join(out) + '\n').encode('utf-8'))  # plain line endings on every computer
 
 print('Wrote public/library.js (%d songs: %s; jackpot pool %d), the plain list in public/index.html, and tools/library/PICKS.md.' % (
 	len(songs), ', '.join('%s %d' % (g, count[g]) for g in GENRES), len(pool)))
