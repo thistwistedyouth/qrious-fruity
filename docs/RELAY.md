@@ -21,7 +21,7 @@ The look is the approved mock (`docs/mock/`, its README first). Legs 1 to 6 make
 
 | Leg | What | Model | State |
 |---|---|---|---|
-| 1 | The contract, the cabinet's bones and the server check | Sonnet, medium | waiting |
+| 1 | The contract, the cabinet's bones and the server check | Sonnet, medium | DONE 7 Dec 2026 (brief 01, save c4ccb86) |
 | 2 | The machine: reels, lever, credits, the door (the heart) | Opus, high | waiting |
 | 3 | The library and the player, the card | Opus, high | waiting |
 | 4 | The life: Fly By Words visuals, the beat, attract mode, the displays, sound | Opus, high | waiting |

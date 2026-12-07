@@ -30,3 +30,12 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Credits held top out at 30, and the daily top-up comes at 06:00 UK.
 - A small real GamCare link in the foot, because the machine borrows the look of gambling.
 - Built as plain files with a few small PHP scripts and one SQLite file on the 20i package, no WordPress.
+- 2026-12-07: Relay 1 started. "Pasting this is my standing yes."
+
+## Made for him by the relay (each easy to undo; the why is in the leg's brief in `docs/steps/`)
+- Leg 1: the four fonts are kept on this site (`public/fonts/`), never fetched from Google, so no visitor's address goes to Google.
+- Leg 1: SPIN, NUDGE and the HOLDs are greyed until they work; the displays say the machine is being installed.
+- Leg 1: no made-up visitor messages on the live ticker; the Department's own words until real approved cards exist.
+- Leg 1: the foot's four panels open and close without scripts, with short words that are true today.
+- Leg 1: on a phone, the set of five and the send-in slot are not on the machine screen; the slot is the first link in the foot.
+- Leg 1: the server check gives PHP's version as two numbers (8.3).
