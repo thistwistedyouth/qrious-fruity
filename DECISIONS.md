@@ -39,3 +39,13 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 1: the foot's four panels open and close without scripts, with short words that are true today.
 - Leg 1: on a phone, the set of five and the send-in slot are not on the machine screen; the slot is the first link in the foot.
 - Leg 1: the server check gives PHP's version as two numbers (8.3).
+- Leg 2: the jackpot symbol is a gold record, not Ren's face, name or logo; three of them pay "JACKPOT: a Ren song".
+- Leg 2: the odds, chosen first with the browser's strong random numbers: jackpot 1 in 40, a genre win 7 in 10, otherwise a wildcard; Qrious Zero about 1 in 150, inside a wildcard.
+- Leg 2: no teasing: the gold record appears only in a jackpot, never just off the line; a wildcard always shows three different symbols.
+- Leg 2: holds or a nudge light about one spin in four. The nudge (free) only after a wildcard and only if it would change the line; the holds (up to two reels) never when the credits are out.
+- Leg 2: daily credits are 5 for each 06:00 UK passed since the last visit, and every addition stops at 30.
+- Leg 2: the resting notice says only what is true today (wakes at 06:00 UK with 5 credits); the friend's-link line waits for leg 6.
+- Leg 2: the door's "I'm under 18" keeps it shut with a kind line and sends nobody anywhere.
+- Leg 2: five real stand-in songs from Clive's Qrious Therapy list, named but not played until leg 3.
+- Leg 2: Space and Enter spin only when nothing else has the focus; the keys stay reachable while the reels turn.
+- Leg 2: the page asks for its files with ?v=2 on the end, so a returning visitor's browser fetches the new ones. Each leg that changes a file bumps the number.

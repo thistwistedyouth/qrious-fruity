@@ -22,7 +22,7 @@ The look is the approved mock (`docs/mock/`, its README first). Legs 1 to 6 make
 | Leg | What | Model | State |
 |---|---|---|---|
 | 1 | The contract, the cabinet's bones and the server check | Sonnet, medium | DONE 7 Dec 2026 (brief 01, save c4ccb86) |
-| 2 | The machine: reels, lever, credits, the door (the heart) | Opus, high | waiting |
+| 2 | The machine: reels, lever, credits, the door (the heart) | Opus, high | DONE 7 Dec 2026 (brief 02, save 89cdbeb; looked at on this computer, the live look is owed: card 1) |
 | 3 | The library and the player, the card | Opus, high | waiting |
 | 4 | The life: Fly By Words visuals, the beat, attract mode, the displays, sound | Opus, high | waiting |
 | 5 | The server: submissions, the gate, the desk, the counts (SAFE) | Opus, high | waiting |
@@ -109,4 +109,4 @@ Read CLAUDE.md, docs/PLAN.md and docs/RELAY.md in thistwistedyouth/qrious-fruity
 ```
 
 ## Cards (parked, for the one list at the stop)
-(none yet)
+1. LEG 2 NOT YET SEEN LIVE (7 Dec 2026). GitHub Actions had a major outage (githubstatus.com) when leg 2 saved, so the check-and-upload run sat queued and the live site still showed leg 1. Leg 2 was looked at on this computer at 390 by 664 and 1280 by 800 instead. Whichever leg next finds the live build stamp is leg 2 or later: look at the live site at both sizes, and close this card. Nothing is needed from Clive unless the queue never clears (then: Actions tab, Re-run).
