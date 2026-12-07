@@ -10,6 +10,7 @@ The rule (`CLAUDE.md`): anything taken from fly-by-words, qrious-wish-machine or
 |---|---|---|---|
 | `.github/scripts/ftp-seed-state.sh` | qrious-wish-machine, `.github/scripts/ftp-seed-state.sh` | copied 7 Dec 2026, before this table existed | The opening comment only |
 | `public/fonts/inter-latin-wght.woff2` | twd-site-kit, `assets/fonts/inter-latin-wght-normal.woff2` | `83dfb27` | Renamed, nothing else |
+| `public/songs-standin.js` (the five stand-in songs) | qrious-wish-machine, `tools/shelf/qt_videos.json` (five entries: the YouTube IDs) | `e5aa778` | Titles and artists written out plainly; a card, a Dark flag and the jackpot mark added. Leg 3 replaces it with the real library |
 
 ## From outside (open licences)
 

@@ -91,14 +91,48 @@ button:disabled{cursor:default}
 .screen{flex:1;min-height:110px;position:relative;container-type:size}
 .reels{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .reel{
-  background:linear-gradient(180deg,#d9cdb8,#fff8ea 35%,#fff8ea 65%,#d9cdb8);border-radius:8px;
+  position:relative;background:linear-gradient(180deg,#d9cdb8,#fff8ea 35%,#fff8ea 65%,#d9cdb8);border-radius:8px;
   display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden;
   box-shadow:inset 0 8px 14px rgba(0,0,0,.35),inset 0 -8px 14px rgba(0,0,0,.35);
+  transition:box-shadow .4s ease;
 }
 .sym{height:40px;height:clamp(24px,20cqh,64px);aspect-ratio:1;opacity:.5;flex:none}
 .sym.mid{height:58px;height:clamp(34px,30cqh,96px);opacity:1}
 .c-sun{color:var(--sun)}.c-star{color:var(--star)}.c-moon{color:var(--moon)}
 .c-lovers{color:var(--lovers)}.c-strength{color:var(--strength)}.c-wild{color:var(--wild)}
+.c-gold{color:#b8860b}.c-zero{color:#138a72}
+
+/* the reels once the machine runs them (machine.js): a strip of cells, a third of the reel each,
+   travelling downwards. The symbol on the line grows a little as the reel settles. */
+.reel .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.reel .cell{height:33.333cqh;display:flex;align-items:center;justify-content:center}
+.reel .cell .sym{height:clamp(24px,20cqh,64px);opacity:.5;transition:transform .35s cubic-bezier(.34,1.4,.64,1),opacity .35s ease}
+.reel .cell.mid .sym{transform:scale(1.45);opacity:1}
+.reel{container-type:size}
+.reel.held{box-shadow:inset 0 8px 14px rgba(0,0,0,.35),inset 0 -8px 14px rgba(0,0,0,.35),inset 0 0 0 3px var(--amber)}
+.reel.nudge-me{box-shadow:inset 0 8px 14px rgba(0,0,0,.35),inset 0 -8px 14px rgba(0,0,0,.35),inset 0 0 0 3px var(--cyan)}
+
+/* the win across the foot of the reels: a phone only (a computer has its own line) */
+.winline{
+  position:absolute;left:-2px;right:-2px;bottom:-2px;z-index:2;margin:0;padding:5px 8px 4px;border-radius:0 0 8px 8px;
+  background:rgba(5,4,15,.86);border-top:1px solid var(--pink);
+  font:400 17px/1.05 var(--led);color:#ffd6ec;text-shadow:0 0 6px var(--pink);text-transform:uppercase;text-align:center;text-wrap:balance;
+  opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease;pointer-events:none;
+}
+.winline.show{opacity:1;transform:none}
+.winline:empty{display:none}
+
+/* the resting notice, over the reels when the credits are out */
+.rest{
+  position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding:12px;border-radius:8px;text-align:center;background:rgba(5,4,15,.92);border:1px solid var(--amber);
+  font-size:13px;line-height:1.4;color:var(--soft);
+}
+.rest[hidden]{display:none}
+.restlinks{display:flex;gap:14px;justify-content:center}
+.restclose{border-radius:8px;border:1px solid var(--rule);background:#1a1430;color:var(--soft);padding:6px 12px;font-size:12px}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .payline{position:absolute;left:-6px;right:-6px;top:50%;height:2px;margin-top:-1px;background:var(--pink);box-shadow:0 0 8px var(--pink)}
 
 /* the win line: spoken by screen readers on a phone, shown as well on a computer */
@@ -109,19 +143,29 @@ button:disabled{cursor:default}
 .hold,.nudge{border-radius:8px;border:1px solid var(--amber);background:#3a2a08;color:var(--amber-hi);font-weight:700;letter-spacing:.12em;box-shadow:0 0 12px rgba(255,200,87,.5);transition:background .3s,border-color .3s,color .3s,box-shadow .3s}
 .hold{height:44px;font-size:13px}
 .hold:disabled,.nudge:disabled{border-color:var(--rule);background:#1a1430;color:#8a82ab;box-shadow:none}
+.hold.lit,.nudge.lit{animation:litbreathe 2.6s ease-in-out infinite}
+.hold.held{background:var(--amber);color:#2b1d0c;border-color:var(--amber-hi);animation:none;box-shadow:0 0 16px rgba(255,200,87,.8)}
+.nudge.lit{border-color:var(--cyan);color:var(--cyan);background:#082a33;box-shadow:0 0 12px rgba(139,233,255,.5)}
 
 /* credits, SPIN, NUDGE */
 .controls{display:flex;align-items:stretch;gap:8px}
 .credits{background:#0a0a0a;border:1px solid #3b3b55;border-radius:10px;padding:4px 10px;display:flex;flex-direction:column;justify-content:center;min-width:84px}
 .credits .k{font-size:9px;line-height:1.2;letter-spacing:.2em;color:var(--dim)}
 .credits .num{font:400 38px/1 var(--led);color:#ff5a5a;text-shadow:0 0 8px #ff2d2d}
+.odo{display:inline-flex;height:1em;overflow:hidden;vertical-align:top}
+.odo .col{display:block;height:1em;overflow:hidden;width:.5em}
+.odo .digits{display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.3,1.25,.6,1)}
+.odo .digits span{display:block;height:1em;line-height:1;text-align:center}
+.odo.still .digits{transition:none}
 .spin{
   flex:1;min-height:60px;border-radius:14px;border:2px solid #ff9ccf;
   background:linear-gradient(180deg,var(--pink),#c3166d);color:#fff;font-weight:700;font-size:24px;line-height:1;letter-spacing:.18em;
   box-shadow:0 0 20px rgba(255,79,163,.6),inset 0 -6px 0 rgba(0,0,0,.25);
   transition:background .3s,border-color .3s,color .3s,box-shadow .3s;
 }
-.spin:disabled{background:linear-gradient(180deg,#6e3a57,#42142d);border-color:#7d5a6c;color:#dcc6d2;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.spin:disabled,.spin.resting{background:linear-gradient(180deg,#6e3a57,#42142d);border-color:#7d5a6c;color:#dcc6d2;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.spinning .spin{filter:brightness(.8)}
+.spin:active{transform:translateY(2px)}
 .nudge{width:62px;border-radius:14px;font-size:11px;line-height:1.2;letter-spacing:.08em}
 .lever{display:none}
 
@@ -140,6 +184,24 @@ button:disabled{cursor:default}
 /* the foot */
 .foot{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;font-size:12px;line-height:1}
 .foot a{padding:6px 0}
+
+/* ---------- the 18+ door: the first time only ---------- */
+.door{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(120% 80% at 50% 25%,var(--plum) 0%,var(--night-2) 55%,var(--night) 100%)}
+.door-open .door{display:none}
+.doorsheet{
+  width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 20px;text-align:center;border-radius:18px;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));border:2px solid var(--amber);
+  box-shadow:0 0 0 4px #3a1d10,0 0 26px rgba(255,200,87,.35);color:var(--soft);font-size:15px;line-height:1.5;
+}
+.doorsign{font:400 clamp(26px,9vw,40px)/1.05 var(--sign);color:var(--pink-hi);text-shadow:0 0 4px var(--pink),0 0 14px #ff2d87,0 0 32px #b0125f;white-space:nowrap}
+.doorsheet h2{font:700 20px/1.2 var(--card);color:var(--amber-hi)}
+.enter{
+  width:100%;min-height:56px;border-radius:14px;border:2px solid #ff9ccf;background:linear-gradient(180deg,var(--pink),#c3166d);color:#fff;
+  font-weight:700;font-size:17px;letter-spacing:.04em;box-shadow:0 0 20px rgba(255,79,163,.6),inset 0 -5px 0 rgba(0,0,0,.25);
+}
+.under{background:none;border:0;color:var(--cyan);text-decoration:underline;padding:6px 10px;font-size:14px}
+.doorline:empty{display:none}
+.doorline{color:var(--amber-hi)}
 
 /* ---------- the panels: open from the foot, close with one tap, no scripts needed ---------- */
 .panel{display:none;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;padding:16px}
@@ -229,6 +291,14 @@ button:disabled{cursor:default}
   .lever .knob{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9ccf,#c3166d);box-shadow:0 0 16px var(--pink)}
   .lever .arm{width:8px;flex:1;background:linear-gradient(90deg,#9a9aa8,#e8e8f0,#9a9aa8);border-radius:4px}
   .lever .base{width:26px;height:40px;border-radius:6px;background:#3a2a08;border:1px solid var(--amber)}
+  .lever{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;--pull:0}
+  .lever.held-down{cursor:grabbing}
+  .lever .knob{position:relative;z-index:1;transform:translateY(calc(var(--pull) * 128px))}
+  .lever .arm{transform-origin:50% 100%;transform:scaleY(calc(1 - var(--pull) * .82))}
+  .lever.spring .knob,.lever.spring .arm{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+  .lever[hidden]{display:none}
+  .winline{display:none}
+  .result{min-height:2.1em;display:flex;align-items:center;justify-content:center;text-transform:uppercase;text-wrap:balance;font-size:21px;line-height:1.05}
 
   .slot{
     grid-column:3;grid-row:2;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:0;overflow:hidden;
@@ -251,6 +321,7 @@ button:disabled{cursor:default}
 @keyframes breathe{50%{text-shadow:0 0 3px var(--pink),0 0 9px #ff2d87,0 0 20px #b0125f}}
 @keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes litbreathe{0%,100%{box-shadow:0 0 6px rgba(255,200,87,.35)}50%{box-shadow:0 0 18px rgba(255,200,87,.85)}}
 
 /* ---------- Less motion: it stands still ---------- */
 @media (prefers-reduced-motion:reduce){
@@ -258,4 +329,9 @@ button:disabled{cursor:default}
   .bulbs i{opacity:.85}
   .run{padding-left:8px}
   .hold,.nudge,.spin{transition:none}
+  .hold.lit,.nudge.lit{animation:none}
+  .reel .cell .sym,.winline{transition:opacity .3s ease}
+  .reel .cell.mid .sym{transform:scale(1.45)}
+  .lever.spring .knob,.lever.spring .arm{transition:transform .3s ease}
+  .odo .digits{transition:none}
 }
