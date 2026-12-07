@@ -1,0 +1,65 @@
+WHO DOES THIS HELP?
+Someone who wants a song that means something, without scrolling for it. They pull a lever and win one, chosen by people who say why it helped them. And the artists with something to say, who get heard.
+
+# Qrious Fruity: the rules every session reads first
+
+## What this is
+One page at qriousfruity.com: a retro neon fruit machine from the Department of Qrious Threads that pays out in message-led songs, never money. Pull the lever, the reels land on a tarot genre, a song plays in the cabinet's own screen, then a tarot card pops out with a message from the person who sent the song in. The plan is `docs/PLAN.md`. The relay is `docs/RELAY.md`.
+
+## Who I am
+Clive. I am not a coder. Explain every step in plain words, explain any jargon the first time, and give me exact things to paste or click. I type fast: correct my typos and spelling in anything that goes on the site, and never carry them over.
+
+## The mode
+GO FAST: a save to `main` goes straight onto the live site. THE SAFETY GATE IS HELD TO SAFE RULES inside that: the gate (`public/gate.js` and `public/api/gate.php`), the safety card and the tests in `tools/` are never weakened, moved or gone round, and a change a person in danger would notice waits for my yes.
+
+## Rules, no exceptions
+- No passwords, keys or tokens in any file, any saved change or the chat. The server's login is in GitHub's locked settings and nowhere else. The server's address and login name are not written in any file either. The admin lock is set by me at the host; a session never asks for it and never tries to go inside.
+- THIS PROJECT IS PUBLIC: anyone can read every file and every note. Nothing private goes in it.
+- No em dashes anywhere. Commas, full stops, hyphens.
+- IT CANNOT TAKE ANYTHING. Credits are earned, never bought: no payment, no shop, no "buy credits", no prize worth money, ever. Every spin wins something. No staged near misses (no "almost won" lines shown on purpose). When credits run out the machine rests; it never pushes. This is what lets a fruit machine sit on qriouscoding.com, whose pledge says no gambling apps.
+- 18+: a one-tap door before the machine, and nothing about the site aimed at children.
+- THE SAFETY GATE COMES FIRST for every word a person types that another person may read (the card message and the nickname). It runs in the browser and again on the server. A message that sounds like danger is never shown to anyone else: the sender gets the safety card, and it waits in my queue marked. Phrases are only ever added to the gate, never taken away.
+- I APPROVE EVERY SUBMISSION before it can play or be shown. Nothing a visitor sends goes live by itself.
+- Kept on the server, and only this: each submission (the link, the genre, the message, the nickname), counts (reactions, likes, plays) against a song, and anonymous codes for credits. No email addresses, no accounts, no raw IP addresses (a rate limit may keep a salted hash for a day), no analytics, no cookies. The privacy note on the site says exactly this.
+- Videos play in YouTube's own player in privacy mode (youtube-nocookie.com), click to play, never covered, never cut. The site never promises "no ads": YouTube may show them on some songs.
+- No artist's name, face or logo is used to promote the machine. A song shows its artist as a credit, which is fact. A label like "Powered by Ren" waits until his team says yes.
+- No AI is called by the site, ever. "Would you burn a tree for this?"
+- Nothing flashes. Neon breathes: smooth changes over 300 ms or more. Under Less motion it stands nearly still.
+- It works for everyone: one page that fits the screen with no scrolling, by keyboard alone, with a screen reader (the win and the card are announced), on a phone held upright (390 by 664) and on a computer (1280 by 800). With scripts off it shows the cabinet, a plain list of the songs as links, and the privacy note.
+- Light: the first load stays under 500 kilobytes, not counting YouTube's player and the painted back panel (that picture under 300 kilobytes).
+- Original look: no real brand's machine, casino or arcade character is copied. Code-drawn neon, plus my own Ideogram painting.
+- Copied code is named: anything taken from fly-by-words, qrious-wish-machine or qrious-therapy gets a line in `docs/SOURCES.md` (where from, the commit, what was changed).
+- Retire, do not delete: what is replaced moves to `retired/` with a line saying why.
+- Nothing is built that is not in `docs/PLAN.md` or a brief in `docs/steps/`. A new idea costs one line in `IDEAS.md` first.
+
+## How a change reaches the live site
+A save to `main` is live within a few minutes: GitHub runs `bash tools/check.sh`, then uploads the folder `public/` to the server (`.github/workflows/publish.yml`). Run the quick round yourself first. After the save, open https://qriousfruity.com/ and look. A green tick on GitHub is not proof, and a red cross is not proof either.
+
+The uploader only removes files it uploaded itself, so what the server makes (the database in `public/data/`) is never touched by an upload. Never put a database file in the repo.
+
+## Every session
+- Starts by reading `STATUS.md` and `DECISIONS.md`, and reads `DECISIONS.md` before asking me anything.
+- When I decide something, adds one line to `DECISIONS.md`: the date and my words in quotes. Choices made without me go under their own heading there, each easy to undo.
+- Writes each piece of work as a brief in `docs/steps/` first, copied from `docs/BRIEF.md`.
+- Ends by bringing `STATUS.md` up to date and giving the report in the shape of `docs/REPORT.md`.
+
+## Where things are
+| File | What it is |
+|---|---|
+| `CLAUDE.md` | These rules |
+| `STATUS.md` | Now, next, what waits for me, known issues |
+| `DECISIONS.md` | One line per decision, in my words |
+| `IDEAS.md` | Parked ideas |
+| `docs/PLAN.md` | The plan |
+| `docs/RELAY.md` | How a leg runs, the legs, the baton |
+| `docs/ART.md` | The Ideogram prompts and where the painting goes |
+| `docs/SOURCES.md` | What was copied from my other projects (from leg 1) |
+| `docs/steps/` | One brief for each leg |
+| `docs/diary/` | The project's own diary |
+| `docs/BRIEF.md`, `docs/REPORT.md` | The blank brief, and the shape of every report |
+| `public/` | The live site |
+| `public/api/` | The small server scripts (from leg 5) |
+| `public/admin/` | My approval desk, behind the host's lock (from leg 5) |
+| `retired/` | What was replaced |
+| `tools/check.sh` | The quick round |
+| `.github/workflows/publish.yml` | What GitHub does on every save to `main` |
