@@ -49,3 +49,17 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 2: five real stand-in songs from Clive's Qrious Therapy list, named but not played until leg 3.
 - Leg 2: Space and Enter spin only when nothing else has the focus; the keys stay reachable while the reels turn.
 - Leg 2: the page asks for its files with ?v=2 on the end, so a returning visitor's browser fetches the new ones. Each leg that changes a file bumps the number.
+- Leg 3: 39 starter songs from Clive's own list (Sun 8, Star 8, Moon 8, Lovers 8, Strength 7), listed with reasons in `tools/library/PICKS.md` for his yes or no at the stop.
+- Leg 3: strong language judged from the relay's knowledge, not by listening; 14 songs marked LISTEN FIRST. Doubtful songs left out (the Inpatient album, Hi Ren, Genesis, the Money Game songs).
+- Leg 3: the jackpot pool is 8 Ren songs, none Dark, so a jackpot never opens on a content note. Ren's covers on his own channel count.
+- Leg 3: every Moon song is Dark (content note, free respin, Samaritans line); no other song is.
+- Leg 3: five of Clive's Subject Zero songs, one per card, from the Wish Machine's golden list; a spoken poem (Lucas Jones) in The Star.
+- Leg 3: BPM estimated by the relay; every start time 0 until someone listens for dead air.
+- Leg 3: the starter card messages are the relay's own words, signed "The Department". Leg 5 runs every one through the gate.
+- Leg 3: no script is fetched from youtube.com; the page talks to the privacy-mode player by messages.
+- Leg 3: the curtains come down about 1.5 seconds after a win and stay closed at least 1.2 seconds ("WARMING THE VALVES..."); the song plays only when the visitor presses YouTube's play.
+- Leg 3: when the NUDGE is lit, the song waits for "Play it", so the free nudge is not lost.
+- Leg 3: while a song or its card is out, SPIN waits and takes no credit; the song bar (name and Skip) takes the HOLD keys' place.
+- Leg 3: a song that will not play brings the curtains back with a free respin or its card.
+- Leg 3: Like, React and Share show on the card, dim, with "being wired in, nothing is counted yet"; no numbers. No "Spin again" when the credits are out.
+- Leg 3: the last card at the foot is a key that reopens the card; 116 123 is a phone link; the privacy note says YouTube's own terms cover its player once you press play.

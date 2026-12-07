@@ -11,5 +11,11 @@ window.QF_SWITCHES = {
 	holds: true,          // the HOLD keys light now and then
 	nudge: true,          // the NUDGE key lights now and then
 	phone_winline: true,  // on a phone, the win written across the foot of the reels
-	standin_songs: true   // the stand-in list of five names the song a win pays (leg 3 replaces it)
+	// leg 3 (brief 03): the library, the player and the card
+	library: true,        // a win pays a song from the library (public/library.js)
+	player: true,         // the song plays in the cabinet's screen (off: the card comes straight after the win)
+	curtains: true,       // the curtains open onto the player (off: it appears with a fade)
+	dark_note: true,      // the content note before a Dark song, with a free respin. Part of the promise: leave it on.
+	card: true,           // the tarot card pops out after the song, and the last card opens again from the foot
+	card_flip: true       // the card flips over in 3D (off: it fades in, as under Less motion)
 };

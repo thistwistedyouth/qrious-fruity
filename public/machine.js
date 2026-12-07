@@ -13,7 +13,8 @@
      qf:win      the reels settled, or a nudge changed the line (out, song, nudged)
      qf:credits  the credits changed (credits, change, why)
      qf:rest     the credits are out and someone tried to spin
-   And window.QF: QF.machine.spin({ free: true }), QF.credits.add(n, why), QF.pickSong (replace it in leg 3). */
+   And window.QF: QF.machine.spin({ free: true }), QF.machine.pause(on), QF.machine.last(), QF.credits.add(n, why),
+   QF.pickSong(out) (leg 3: the real library, public/library.js). The player and the card are public/player.js. */
 (function () {
 'use strict';
 
@@ -86,16 +87,22 @@ function judge(faces) {
 	return out;
 }
 
-// Which song a win pays. Leg 3 replaces this with the real library.
+// Which song a win pays, from the library (public/library.js, leg 3): a jackpot from the Ren pool,
+// a genre win from that genre, a wildcard from any. Fair at random, but never one of the last few
+// this visit, so the same song does not come round twice in a row.
+var recent = [];
 function pickSong(out) {
-	var list = (on('standin_songs') && window.QF_SONGS) || [];
+	var list = (on('library') && window.QF_LIBRARY) || [];
 	if (!list.length) return null;
-	if (out.kind === 'jackpot') return list.filter(function (s) { return s.jackpot; })[0] || pick(list);
-	if (out.kind === 'genre') {
-		var same = list.filter(function (s) { return s.genre === out.genre; });
-		if (same.length) return pick(same);
-	}
-	return pick(list);
+	var pool = null;
+	if (out.kind === 'jackpot') pool = list.filter(function (s) { return s.jackpot; });
+	else if (out.kind === 'genre') pool = list.filter(function (s) { return s.genre === out.genre; });
+	if (!pool || !pool.length) pool = list;
+	var fresh = pool.filter(function (s) { return recent.indexOf(s.id) < 0; });
+	var song = pick(fresh.length ? fresh : pool);
+	recent.unshift(song.id);
+	recent = recent.slice(0, Math.min(12, Math.floor(list.length / 3)));
+	return song;
 }
 
 // The words for a win, in plain sentence case (the screen shows them in capitals).
@@ -317,20 +324,36 @@ function creditWords() {
 function setLast(out, song) {
 	var face = out.kind === 'jackpot' ? 'gold' : out.kind === 'genre' ? out.genre : 'wild';
 	var label = out.kind === 'jackpot' ? 'the jackpot' : out.kind === 'genre' ? NAMES[out.genre] : 'a wildcard';
-	state.last = { face: face, label: label, title: song ? song.title : '', artist: song ? song.artist : '' };
+	state.last = { face: face, label: label, title: song ? song.title : '', artist: song ? song.artist : '', id: song ? song.id : '', kind: out.kind };
 	save();
 	drawLast();
+}
+// The last card peeks at the foot of the machine. When its song is in the library, a tap opens the card again (player.js).
+function lastSong() {
+	var l = state.last, list = window.QF_LIBRARY || [];
+	if (!l || !l.id) return null;
+	for (var i = 0; i < list.length; i++) if (list[i].id === l.id) return list[i];
+	return null;
 }
 function drawLast() {
 	var l = state.last, line = $('lastline'), card = $('lastcard');
 	if (!l || !line) return;
-	line.textContent = 'Last dealt: ' + l.label + (l.title ? '. ' + l.title + ', by ' + l.artist + '.' : '.');
+	var again = !!lastSong() && on('card');
+	line.textContent = 'Last dealt: ' + l.label + (l.title ? '. ' + l.title + ', by ' + l.artist + '.' : '.') + (again ? ' Tap the card to see it again.' : '');
 	var use = card && card.querySelector('use');
 	if (use && /^[a-z]+$/.test(l.face)) use.setAttribute('href', '#s-' + l.face);
+	if (card) {
+		card.disabled = !again;
+		card.className = 'lastcard f-' + l.face;
+		card.setAttribute('aria-label', again ? 'See your last card again: ' + l.label + ', ' + l.title + '.' : 'No card to see yet.');
+	}
 }
 
 /* ---------------------------------------------------------------- holds and the nudge */
 var lit = null, held = [false, false, false], nudgeReel = -1, busy = false;
+// While a song is on the screen or its card is out, the reels wait (player.js says when). Never a lost credit.
+var paused = false;
+function pause(flag) { paused = !!flag; cabinet.classList.toggle('paused', paused); }
 
 function unlight() {
 	lit = null;
@@ -388,6 +411,7 @@ function toggleHold(i) {
 
 function nudge() {
 	if (lit !== 'nudge' || busy || nudgeReel < 0) return;
+	if (paused && document.querySelector('.cabinet.staged')) return; // the song already has the screen
 	var i = nudgeReel;
 	busy = true;
 	unlight();
@@ -412,6 +436,7 @@ var DURATIONS = [1050, 1500, 1950];
 function spin(opts) {
 	opts = opts || {};
 	if (busy || !doorOpen()) return false;
+	if (paused) { say('Your song has the screen. Skip is free, then spin again.'); return false; }
 	var free = !!opts.free;
 	if (!free && on('credits')) {
 		if (state.credits < 1) { showRest(); return false; }
@@ -534,7 +559,7 @@ document.addEventListener('keydown', function (e) {
 	if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
 	var t = e.target;
 	if (t && t !== document.body && t !== document.documentElement && t !== cabinet && t.closest && t.closest('a,button,input,textarea,select,summary,[contenteditable],[tabindex]')) return;
-	if (!doorOpen() || document.querySelector('.panel:target')) return;
+	if (!doorOpen() || document.querySelector('.panel:target') || document.querySelector('.deal:not([hidden])')) return;
 	e.preventDefault();
 	spin();
 });
@@ -571,7 +596,16 @@ if (door) {
 /* ---------------------------------------------------------------- switch it on */
 window.QF = window.QF || {};
 QF.pickSong = pickSong;
-QF.machine = { spin: spin, judge: judge, draw: choose, odds: ODDS, isBusy: function () { return busy; }, view: function () { return view.map(function (v) { return v.slice(); }); } };
+QF.machine = {
+	spin: spin, judge: judge, draw: choose, odds: ODDS, pause: pause, say: say,
+	dim: function () { if (lit === 'nudge') unlight(); }, // the song took the screen: a lit nudge goes out (the holds stay lit for the next spin)
+	isBusy: function () { return busy; },
+	isPaused: function () { return paused; },
+	view: function () { return view.map(function (v) { return v.slice(); }); },
+	last: function () { return state.last ? { kind: state.last.kind || 'genre', song: lastSong() } : null; },
+	canSpin: function () { return !on('credits') || state.credits >= 1; },
+	creditWords: creditWords
+};
 QF.credits = {
 	get: function () { return state.credits; },
 	add: function (n, why) { setCredits(state.credits + Math.max(0, Math.floor(n) || 0), why || 'gift'); return state.credits; },

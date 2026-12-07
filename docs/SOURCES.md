@@ -10,7 +10,9 @@ The rule (`CLAUDE.md`): anything taken from fly-by-words, qrious-wish-machine or
 |---|---|---|---|
 | `.github/scripts/ftp-seed-state.sh` | qrious-wish-machine, `.github/scripts/ftp-seed-state.sh` | copied 7 Dec 2026, before this table existed | The opening comment only |
 | `public/fonts/inter-latin-wght.woff2` | twd-site-kit, `assets/fonts/inter-latin-wght-normal.woff2` | `83dfb27` | Renamed, nothing else |
-| `public/songs-standin.js` (the five stand-in songs) | qrious-wish-machine, `tools/shelf/qt_videos.json` (five entries: the YouTube IDs) | `e5aa778` | Titles and artists written out plainly; a card, a Dark flag and the jackpot mark added. Leg 3 replaces it with the real library |
+| `retired/songs-standin.js` (the five stand-in songs, retired in leg 3) | qrious-wish-machine, `tools/shelf/qt_videos.json` (five entries: the YouTube IDs) | `e5aa778` | Titles and artists written out plainly; a card, a Dark flag and the jackpot mark added |
+| `public/library.js` and `tools/library/PICKS.md` (the starter library, 39 songs) | qrious-wish-machine, `tools/shelf/qt_videos.json` (read by `tools/library/build.py`, not copied: the YouTube IDs and the sensitive marks) | `b1e576c` (the file's last change; repo at `e5aa778`) | Titles and artists written out plainly; genre, BPM, start, Dark, jackpot and a card message added by the relay (`tools/library/spec.py`) |
+| The list of Clive's own Subject Zero songs in `tools/library/spec.py` (five of them) | qrious-wish-machine, `tools/shelf/build_spec.py` (its `SONGS` golden list) | `e5aa778` | Five picked, one per card; credited "Subject Zero" as there |
 
 ## From outside (open licences)
 
