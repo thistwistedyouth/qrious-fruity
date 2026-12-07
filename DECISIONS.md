@@ -16,6 +16,11 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 2026-12-07: Reactions for version one: the four core buttons, Oh Yeah and Let's Go, hot moments; the full sound board later: "ok".
 - 2026-12-07: The jackpot: "it would be powered by Ren" (see below: the label).
 - 2026-12-07: The relay picks the message-led songs for the starter library.
+- 2026-12-07: The mock: "I like it but lots of blank space"; add lights and elements of the win screen; "nuggets of wisdom scrolling in displays encouraging them to gamble for inspiration, to win a stimulus that could create life changing responses. Let's go psychological and humorous."
+- 2026-12-07: Pearls copied from LineSwiper, with credits, around the screen rather than on top, and quiet during songs by default.
+- 2026-12-07: The submit show: look-up, the card building live, wax seal, the slot, the ticket.
+- 2026-12-07: All the polish items.
+- 2026-12-07: All ten ways to come back and share except "listen together"; the relay drafts the first 100 nuggets for Clive to approve at the stop.
 
 ## Made for him in the planning chat (each easy to undo)
 - The card message and "why it works for you" are ONE field: "Why does this one work for you? (This goes on the tarot card)".

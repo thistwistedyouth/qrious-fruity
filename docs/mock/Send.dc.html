@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Qrious Fruity, sending a song in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&amp;family=VT323&amp;family=Cinzel:wght@600;700&amp;family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05040f}
+a{color:#8be9ff}a:hover{color:#ffffff}
+.ic{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes qfscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tk{display:inline-block;white-space:nowrap;animation:qfscroll 30s linear infinite}
+.tk2{display:inline-block;white-space:nowrap;animation:qfscroll 38s linear infinite}
+@keyframes qfglow{0%,100%{opacity:.3}50%{opacity:1}}
+.b{width:8px;height:8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 7px #ffc857;animation:qfglow 2.4s ease-in-out infinite}
+.b:nth-child(even){animation-delay:-1.2s;background:#ff9ccf;box-shadow:0 0 7px #ff4fa3}
+@keyframes qfwrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wr{animation:qfwrite 3s steps(40) infinite alternate}
+@media (prefers-reduced-motion:reduce){.tk,.tk2,.b,.wr{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: radial-gradient(120% 70% at 50% 18%, #2a0f4a 0%, #0b0820 55%, #05040f 100%); font-family: Inter, sans-serif; color: #f4e9d8; display: flex; flex-direction: column; align-items: center; padding: 14px 14px 12px; gap: 10px; position: relative; overflow: hidden">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<symbol id="s-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></symbol>
+<symbol id="s-star" viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 9.5l-5.4 4.3 1.9 7.2L12 17l-5.5 4 1.9-7.2L3 9.5l6.8-.7z"></path></symbol>
+<symbol id="s-moon" viewBox="0 0 24 24"><path d="M16 3.5a8.5 8.5 0 1 0 4.5 13.4A7 7 0 0 1 16 3.5z"></path></symbol>
+<symbol id="s-lovers" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"></circle><circle cx="15" cy="12" r="5.5"></circle></symbol>
+<symbol id="s-strength" viewBox="0 0 24 24"><path d="M3 12c0-2.8 3-4.6 5.3-2.6L15.7 15c2.3 2 5.3.2 5.3-3s-3-4.6-5.3-2.6L8.3 15C6 17 3 15.2 3 12z"></path></symbol>
+<symbol id="s-wild" viewBox="0 0 24 24"><path d="M12 2c.8 5.2 4.8 9.2 10 10-5.2.8-9.2 4.8-10 10-.8-5.2-4.8-9.2-10-10 5.2-.8 9.2-4.8 10-10z"></path></symbol>
+</svg>
+
+<header style="width: 100%; display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-family: Monoton, sans-serif; font-weight: 400; font-size: 24px; line-height: 1.1; color: #ff6fb7; text-shadow: 0 0 4px #ff4fa3, 0 0 14px #ff2d87">QRIOUS FRUITY</h1>
+<div style="display: flex; align-items: center; gap: 6px; font: 600 11px/1 Inter, sans-serif; color: #ffd98a"><div aria-hidden="true" style="width: 6px; height: 26px; border-radius: 3px; background: #000; border: 2px solid #ffc857; box-shadow: 0 0 10px #ffc857"></div>THE SLOT IS OPEN</div>
+</header>
+<label style="width: 100%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #c9b8ff">Paste a YouTube link<input type="url" value="https://youtu.be/[a song that helped you]" style="height: 42px; border-radius: 10px; border: 1px solid #ffc857; background: #0b0820; color: #f4e9d8; padding: 0 12px; font: 14px/1 Inter, sans-serif; box-shadow: 0 0 10px rgba(255,200,87,0.35)"></label>
+<section aria-label="The song found" style="width: 100%; box-sizing: border-box; border-radius: 14px; padding: 10px; background: #120c26; border: 2px solid #8be9ff; box-shadow: 0 0 18px rgba(139,233,255,0.35); display: flex; gap: 10px; align-items: center">
+<div aria-hidden="true" style="width: 112px; height: 63px; border-radius: 6px; flex: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 4px), linear-gradient(135deg,#2b3a7a,#0a0b2a); display: flex; align-items: center; justify-content: center; color: #8be9ff; font: 10px/1.2 Inter, sans-serif; text-align: center">Thumbnail</div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<div style="font-family: VT323, monospace; font-size: 18px; line-height: 1; color: #7dffa8; text-shadow: 0 0 6px #2bff7a">FOUND IT. IS THIS THE ONE?</div>
+<div style="font-size: 13px; font-weight: 600; color: #f4e9d8">[Song title]</div>
+<div style="font-size: 11px; color: #9a93b8">[Channel name]</div>
+</div>
+</section>
+<div style="width: 100%; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; color: #c9b8ff">Which card does it belong to?</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px"><button type="button" aria-label="The Sun" aria-pressed="false" style="height: 48px; border-radius: 10px; border: 1px solid #4a3d6e; background: #0b0820; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #ffc857; font: 600 9px/1 Inter, sans-serif"><svg class="ic" width="20" height="20" style="stroke: #ffc857" aria-hidden="true"><use href="#s-sun"></use></svg>SUN</button><button type="button" aria-label="The Star" aria-pressed="false" style="height: 48px; border-radius: 10px; border: 1px solid #4a3d6e; background: #0b0820; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #8be9ff; font: 600 9px/1 Inter, sans-serif"><svg class="ic" width="20" height="20" style="stroke: #8be9ff" aria-hidden="true"><use href="#s-star"></use></svg>STAR</button><button type="button" aria-label="The Moon" aria-pressed="true" style="height: 48px; border-radius: 10px; border: 2px solid #b9c8ff; background: #1c2a6b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #dfe6ff; font: 600 9px/1 Inter, sans-serif"><svg class="ic" width="20" height="20" style="stroke: #dfe6ff" aria-hidden="true"><use href="#s-moon"></use></svg>MOON</button><button type="button" aria-label="The Lovers" aria-pressed="false" style="height: 48px; border-radius: 10px; border: 1px solid #4a3d6e; background: #0b0820; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #ff9ccf; font: 600 9px/1 Inter, sans-serif"><svg class="ic" width="20" height="20" style="stroke: #ff9ccf" aria-hidden="true"><use href="#s-lovers"></use></svg>LOVERS</button><button type="button" aria-label="Strength" aria-pressed="false" style="height: 48px; border-radius: 10px; border: 1px solid #4a3d6e; background: #0b0820; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #ff8a6a; font: 600 9px/1 Inter, sans-serif"><svg class="ic" width="20" height="20" style="stroke: #ff8a6a" aria-hidden="true"><use href="#s-strength"></use></svg>STRENGTH</button></div>
+</div>
+<label style="width: 100%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #c9b8ff">Why does this one work for you? It goes on the tarot card.<textarea rows="2" style="border-radius: 10px; border: 1px solid #4a3d6e; background: #0b0820; color: #f4e9d8; padding: 8px 10px; resize: none; font: 13px/1.4 Inter, sans-serif">It found me at 3am and told me I wasn't the only one awake with it.</textarea></label>
+<label style="width: 100%; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #c9b8ff">Nickname, or leave blank for Anonymous<input type="text" value="Moth" style="height: 40px; border-radius: 10px; border: 1px solid #4a3d6e; background: #0b0820; color: #f4e9d8; padding: 0 12px"></label>
+<article aria-label="Your card, as others will see it" style="width: 200px; box-sizing: border-box; border-radius: 12px; padding: 10px 12px; background: linear-gradient(180deg,#fbf3e2,#efe1c4); border: 2px solid #c9a24a; box-shadow: 0 0 0 4px #1a1640, 0 0 0 5px #c9a24a, 0 12px 26px rgba(0,0,0,0.55); transform: rotate(2deg); display: flex; flex-direction: column; align-items: center; gap: 4px; color: #2a2140; text-align: center">
+<div style="font-size: 9px; letter-spacing: 0.2em; color: #8a6a1f">YOUR CARD, LIVE</div>
+<div style="font-family: Cinzel, serif; font-weight: 700; font-size: 14px">THE MOON</div>
+<p class="wr" style="margin: 0; font-family: Cinzel, serif; font-size: 11px; line-height: 1.45; color: #3d3358">"It found me at 3am and told me I wasn't the only one awake with it."</p>
+<div style="font-size: 10px; color: #6b5f86">Moth</div>
+</article>
+<button type="button" style="width: 100%; min-height: 52px; margin-top: auto; border-radius: 14px; border: 2px solid #ffd98a; background: linear-gradient(180deg,#c9a24a,#8a6a1f); color: #1a1408; font: 700 16px/1 Inter, sans-serif; letter-spacing: 0.06em; box-shadow: 0 0 18px rgba(255,200,87,0.5)">File it with the Department, +2</button>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
