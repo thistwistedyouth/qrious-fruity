@@ -4,7 +4,8 @@
    QF.keepsake.card({ song, name, gold, jackpot }) -> a story-sized picture (1080 by 1920) of the prize card: the card
    with its symbol, name, message and signature, the song, and "Won at qriousfruity.com". The message is read by the
    safety gate once more first, and left off if the gate would hold it today.
-   QF.keepsake.cert({ date, gold }) -> the Certificate of Curiosity, Grade One (1080 by 1350). */
+   QF.keepsake.cert({ date, gold }) -> the Certificate of Curiosity, Grade One (1080 by 1350).
+   QF.keepsake.ticket({ ref, card, from }) -> the send-in ticket (1080 by 1350), leg 7. */
 (function () {
 'use strict';
 var QF = window.QF = window.QF || {};
@@ -117,5 +118,42 @@ function cert(info) {
 	});
 }
 
-QF.keepsake = { card: card, cert: cert };
+// Leg 7: the send-in ticket (1080 by 1350): the Department's receipt for a song filed. Its reference, card, nickname and
+// +2; never the message (Clive has not read it yet).
+function ticket(info) {
+	return fonts().then(function () {
+		var W = 1080, H = 1350, c = canvas(W, H), x = c.getContext('2d');
+		x.fillStyle = '#05040f'; x.fillRect(0, 0, W, H);
+		var g = x.createRadialGradient(W / 2, 300, 50, W / 2, 400, 900); g.addColorStop(0, '#3a2a08'); g.addColorStop(1, '#05040f');
+		x.fillStyle = g; x.fillRect(0, 0, W, H);
+		// the paper, with a torn foot
+		var L = 170, R = W - 170, T = 150, B = 1130;
+		x.beginPath(); x.moveTo(L, T); x.lineTo(R, T); x.lineTo(R, B);
+		for (var i = 0; i <= 12; i++) x.lineTo(R - (R - L) * i / 12, B + (i % 2 ? 28 : 0));
+		x.closePath(); x.fillStyle = '#fffdf6'; x.fill();
+		x.textAlign = 'center'; x.fillStyle = '#1b1b1b';
+		x.font = '400 78px VT323, monospace'; x.fillText('QRIOUS FRUITY', W / 2, 270);
+		x.font = '400 40px VT323, monospace'; x.fillText('THE DEPARTMENT OF QRIOUS THREADS', W / 2, 330);
+		x.setLineDash([14, 10]); x.lineWidth = 4; x.beginPath(); x.moveTo(L + 40, 380); x.lineTo(R - 40, 380); x.stroke();
+		x.textAlign = 'left'; x.font = '400 58px VT323, monospace';
+		x.fillText('FILED: STIMULUS RECEIVED', L + 50, 460);
+		var rows = [['REF', info.ref || ''], ['CARD', String(info.card || '').toUpperCase()], ['FROM', String(info.from || 'Anonymous').toUpperCase().slice(0, 24)], ['CREDITS', '+2']];
+		rows.forEach(function (r, k) {
+			var y = 560 + k * 90;
+			x.textAlign = 'left'; x.fillText(r[0], L + 50, y);
+			x.textAlign = 'right'; x.fillText(r[1], R - 50, y);
+			var a = L + 60 + x.measureText(r[0]).width + 20, b = R - 60 - x.measureText(r[1]).width - 20;
+			x.textAlign = 'left';
+			for (var d = a; d < b; d += 22) x.fillRect(d, y - 6, 6, 6);
+		});
+		x.beginPath(); x.moveTo(L + 40, 900); x.lineTo(R - 40, 900); x.stroke(); x.setLineDash([]);
+		x.textAlign = 'center'; x.font = '400 46px VT323, monospace';
+		lines(x, 'The Department will review your stimulus. Approval pays +10.', W / 2, 980, R - L - 120, 54);
+		x.fillStyle = '#ffc857'; x.font = '400 52px VT323, monospace'; x.fillText('QRIOUSFRUITY.COM', W / 2, 1240);
+		x.fillStyle = '#c9b8ff'; x.font = '400 30px Inter, sans-serif'; x.fillText('A fruit machine that pays out in songs, never money. 18+.', W / 2, 1300);
+		return c;
+	});
+}
+
+QF.keepsake = { card: card, cert: cert, ticket: ticket };
 })();

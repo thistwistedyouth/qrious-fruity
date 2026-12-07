@@ -49,5 +49,10 @@ window.QF_SWITCHES = {
 	ticker_feed: true,    // the ticker reads approved card messages from the feed (off: the Department's own lines)
 	set_five: true,       // collect the five: the set, the certificate and its free jackpot spin
 	gold_cards: true,     // about 1 card in 20 comes with a gold edge
-	chart: true           // the weekly chart of Hit My Core
+	chart: true,          // the weekly chart of Hit My Core
+	// leg 7 (brief 07): the send-in show, the pearls. (The nuggets and the odds board use nuggets and odds_board above.)
+	// The safety gate still has no switch: with the show off, the gate's cards work exactly the same.
+	send_show: true,      // the look-up tunes in, the seal, the slot, the reels and the ticket move (off: they appear with fades, as under Less motion)
+	pearls: true,         // lines from Clive's LineSwiper microbooks on the curtains, the card, the glass and the advisory
+	pearls_glass: true    // a pearl drifting on the glass (the back panel on a computer; the reels in attract mode on a phone)
 };

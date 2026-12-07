@@ -374,7 +374,7 @@ function loadKeepsake() {
 	if (keepsake) return keepsake;
 	keepsake = new Promise(function (ok, no) {
 		var s = document.createElement('script');
-		s.src = 'keepsake.js?v=6';
+		s.src = 'keepsake.js?v=7';
 		s.onload = function () { if (QF.keepsake) ok(QF.keepsake); else no(new Error('keepsake')); };
 		s.onerror = function () { keepsake = null; no(new Error('keepsake')); };
 		document.head.appendChild(s);
@@ -403,6 +403,8 @@ function save(blob, name, node) {
 	setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
 	tell(node, 'The picture is saved to your downloads.');
 }
+// Leg 7: the send-in show's ticket uses these (Share: the machine's link, never a message; Save ticket: a picture).
+QF.crowd = { share: share, sharePicture: sharePicture };
 if (picKey) picKey.addEventListener('click', function () {
 	var song = cardSong();
 	if (!song) return;

@@ -690,3 +690,146 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .sw{animation:sw-fade 1.4s ease forwards}
   .rk.bump{animation:none}
 }
+
+/* ---------- leg 7 (brief 07): the send-in show, the pearls, and the mends ---------- */
+/* THE MUST FIX: on a phone, while a song is up, the last card's row gives way so the player has room (it is back as soon
+   as the card is dealt). At 390 by 664 the player is then well over YouTube's 200 by 200. */
+@media (max-width:899px){
+  .songon .last{display:none}
+  .advisory.lit{height:30px}
+}
+/* the certificate: no empty band above Close while nothing is being said */
+.certsheet .cstatus:empty{min-height:0;margin:-5px 0}
+/* the slot on a computer glows, slowly */
+.coinslot span{animation:slotglow 3.2s ease-in-out infinite}
+@keyframes slotglow{0%,100%{box-shadow:inset 0 2px 4px #000,0 0 4px rgba(255,200,87,.25)}50%{box-shadow:inset 0 2px 4px #000,0 0 16px rgba(255,200,87,.85)}}
+
+/* THE SEND-IN SHOW: the head, the slot lit */
+.sendhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.slotlit{display:flex;align-items:center;gap:7px;flex:none;font:600 11px/1 var(--text);letter-spacing:.06em;color:var(--amber-hi)}
+.slotglow{width:6px;height:26px;border-radius:3px;background:#000;border:2px solid var(--amber);animation:slotlit 3.2s ease-in-out infinite}
+@keyframes slotlit{0%,100%{box-shadow:0 0 4px rgba(255,200,87,.35)}50%{box-shadow:0 0 14px rgba(255,200,87,.95)}}
+.sfstep{display:flex;flex-direction:column;gap:7px}
+.sfstep[hidden]{display:none}
+.sendform input[type=url]{border-color:var(--amber);box-shadow:0 0 10px rgba(255,200,87,.3)}
+/* the look-up: an old television, its picture opening from a line of light (send.js) */
+.sftv{position:relative;min-height:86px;border-radius:14px;padding:10px 12px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 2px,transparent 2px 4px),radial-gradient(120% 120% at 50% 40%,#15183a,#07071a);border:2px solid #3b3f6e;display:flex;align-items:center;overflow:hidden;transition:border-color .5s ease,box-shadow .5s ease}
+.sftv.ok{border-color:var(--cyan);box-shadow:0 0 18px rgba(139,233,255,.35)}
+.sftv.off{border-color:#7a5a6c}
+.tvpic{width:100%;display:flex;flex-direction:column;gap:3px;transform-origin:50% 50%}
+.tvsay{font:400 18px/1.05 var(--led);color:#8f8bb5;letter-spacing:.03em}
+.sftv.ok .tvsay{color:#7dffa8;text-shadow:0 0 6px #2bff7a}
+.sftv.off .tvsay{font:400 13px/1.35 var(--text);color:#ffd6ec}
+.sftv.wait .tvsay{color:var(--amber);text-shadow:0 0 6px #ff9d00}
+.tvtitle{font-weight:600;font-size:14px;line-height:1.25;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tvchan{font-size:12px;color:var(--dim)}
+.tvtitle:empty,.tvchan:empty{display:none}
+.sfnext{min-height:46px;border-radius:12px;border:2px solid #8fa8ff;background:#26307a;color:#fff;font-weight:700;font-size:15px}
+.sfback{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--dim);min-width:0}
+.sfchosen{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sflink{background:none;border:0;padding:4px 0;color:var(--cyan);text-decoration:underline;font-size:13px;flex:none}
+.sfcards legend:focus{outline:none}
+.k-sun .ic{color:#ffb84d}.k-star .ic{color:#7fd8ef}.k-moon .ic{color:#b9c8ff}.k-lovers .ic{color:#ff8fbf}.k-strength .ic{color:#ff8a70}
+/* the card, building live */
+.sfbuild{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:start}
+.sffields{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sendform textarea{height:4.6em}
+.livecard{position:relative;height:178px;perspective:700px;transform:rotate(2deg);margin-top:4px}
+.lcflip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.45,.05,.3,1)}
+.livecard.turned .lcflip{transform:rotateY(180deg)}
+.lcface{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.lcback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 42%,#3a1d6a 0%,#1a1036 60%,#0b0820 100%);border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 0 3px #1a1640,0 0 0 4px var(--gold)}
+.lcback .ic{width:54%;height:auto;aspect-ratio:1;transition:color .5s ease}
+.lcback span{font:400 10px/1 var(--sign);color:#ff9ccf;text-shadow:0 0 6px var(--pink)}
+.lcfront{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 8px 6px;text-align:center;color:#2a2140;background:linear-gradient(180deg,var(--cream),#efe1c4);border:2px solid var(--gold);box-shadow:0 0 0 3px #1a1640,0 0 0 4px var(--gold)}
+.lctag{font-size:7.5px;letter-spacing:.2em;color:#8a6a1f}
+.lcsym{width:22px;height:22px;flex:none}
+.lcname{font:700 11px/1.1 var(--card);letter-spacing:.06em}
+.lcmsg{font:600 10px/1.38 var(--card);color:#3d3358;overflow-wrap:anywhere;flex:1;min-height:0;overflow:hidden}
+.lcsig{font-size:9.5px;font-style:italic;color:#5b4f78;overflow-wrap:anywhere}
+.livecard.g-sun .lcback .ic,.livecard.g-sun .lcsym{color:var(--sun)}.livecard.g-star .lcback .ic,.livecard.g-star .lcsym{color:#2bb3d6}
+.livecard.g-moon .lcback .ic{color:#b9c8ff}.livecard.g-moon .lcsym{color:var(--moon)}
+.livecard.g-lovers .lcback .ic,.livecard.g-lovers .lcsym{color:var(--lovers)}.livecard.g-strength .lcback .ic,.livecard.g-strength .lcsym{color:var(--strength)}
+.sendsheet .sfgo{background:linear-gradient(180deg,#c9a24a,#8a6a1f);border-color:#ffd98a;color:#1a1408;box-shadow:0 0 18px rgba(255,200,87,.45)}
+
+/* the show: the seal, the slot, the reels, the ticket (only for a song the server has filed) */
+.fileshow{display:flex;flex-direction:column;align-items:center;gap:8px}
+.fsstage{position:relative;width:100%;display:flex;flex-direction:column;align-items:center}
+.fswin{position:relative;width:200px;height:104px;overflow:hidden}
+.fscard{position:absolute;left:50%;bottom:0;width:112px;height:100px;margin-left:-56px;border-radius:10px 10px 0 0;background:linear-gradient(180deg,var(--cream),#efe1c4);border:2px solid var(--gold);border-bottom:0;display:flex;flex-direction:column;align-items:center;padding-top:9px;gap:4px;color:#2a2140;transition:transform .95s cubic-bezier(.55,0,.75,.4),opacity .5s ease}
+.fsname{font:700 11px/1 var(--card);letter-spacing:.06em}
+.fssym{width:24px;height:24px}
+.fscard.g-sun .fssym{color:var(--sun)}.fscard.g-star .fssym{color:var(--star)}.fscard.g-moon .fssym{color:var(--moon)}.fscard.g-lovers .fssym{color:var(--lovers)}.fscard.g-strength .fssym{color:var(--strength)}
+.seal{position:absolute;left:50%;top:44px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e0414d,#8e1520 70%);box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 -3px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:#ffd6d6;opacity:0;transform:scale(1.7);transition:opacity .35s ease,transform .45s cubic-bezier(.3,1.4,.6,1)}
+.seal .ic{width:22px;height:22px}
+.sealed .seal{opacity:1;transform:scale(1)}
+.gone .fscard{transform:translateY(110%)}
+.fsslot{position:relative;z-index:2;width:220px;height:14px;border-radius:7px;background:#000;border:3px solid var(--amber);box-shadow:0 0 16px rgba(255,200,87,.8),inset 0 4px 8px rgba(0,0,0,.9)}
+.fsreels{position:absolute;inset:6px 18px 4px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;opacity:0;transition:opacity .5s ease}
+.fsreel{position:relative;overflow:hidden;border-radius:6px;background:linear-gradient(180deg,#d9cdb8,#fff8ea 35%,#fff8ea 65%,#d9cdb8);box-shadow:inset 0 6px 10px rgba(0,0,0,.35),inset 0 -6px 10px rgba(0,0,0,.35)}
+.fsstrip{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;transform:translateY(0);transition:transform 1.7s cubic-bezier(.4,0,.2,1)}
+.fsstrip .ic{flex:none;width:34px;height:94px;padding:30px 0;color:#6b5f86}
+.fsreel:nth-child(2) .fsstrip{transition-delay:.15s}.fsreel:nth-child(3) .fsstrip{transition-delay:.3s}
+.gone .fsreels{opacity:1;transition-delay:.7s}
+.spun .fsstrip{transform:translateY(-564px)}
+.fscap{margin-top:4px;font-size:11px;line-height:1.3;color:#c9b8ff;opacity:0;transition:opacity .5s ease}
+.spun .fscap{opacity:1}
+.tkpaper{width:252px;max-width:100%;clip-path:inset(0 0 100% 0);transform:translateY(-24px);transition:clip-path 1.3s ease-out,transform 1.3s ease-out}
+.printed .tkpaper{clip-path:inset(0 0 -40px 0);transform:none}
+.ticket{padding:12px 16px 18px;background:#fffdf6;color:#1b1b1b;font:400 17px/1.12 var(--led);box-shadow:0 14px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:3px;transform:rotate(-1.5deg);
+  clip-path:polygon(0 0,100% 0,100% 96%,92% 100%,84% 96%,76% 100%,68% 96%,60% 100%,52% 96%,44% 100%,36% 96%,28% 100%,20% 96%,12% 100%,4% 96%,0 100%)}
+.tkhead{text-align:center;font-size:21px;letter-spacing:.1em}
+.tkdept{text-align:center;font-size:13px;padding-bottom:5px;border-bottom:2px dashed #1b1b1b;margin-bottom:2px}
+.tkfiled{font:400 17px/1.12 var(--led);margin:0;color:#1b1b1b}
+.tkfiled:focus{outline:2px solid var(--cyan);outline-offset:2px}
+.tkrow{display:flex;align-items:baseline;gap:4px}
+.tkrow i{flex:1;border-bottom:2px dotted #1b1b1b;transform:translateY(-4px)}
+.tkrow .tv2{max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkwords{margin-top:3px;padding-top:5px;border-top:2px dashed #1b1b1b;font-size:15px;line-height:1.2}
+.tkkeys{width:100%;display:grid;gap:8px;opacity:0;transition:opacity .5s ease}
+.done .tkkeys,.done .tkagain{opacity:1}
+.tkkeys button{min-height:44px;border-radius:12px;font-weight:700;font-size:13px}
+.tksave{border:1px solid var(--rule);background:#1a1430;color:var(--soft)}
+.tkshare{border:1px solid #8fa8ff;background:#26307a;color:#fff}
+.tkspin{border:2px solid #ff9ccf;background:linear-gradient(180deg,var(--pink),#c3166d);color:#fff}
+.tkagain{opacity:0;transition:opacity .5s ease}
+.fileshow .cstatus:empty{min-height:0}
+/* Less motion: the show is a few fades */
+.fileshow.still .fscard,.fileshow.still .fsstrip,.fileshow.still .tkpaper,.fileshow.still .seal{transition:none}
+.fileshow.still .gone .fscard,.fileshow.still.gone .fscard{transform:none;opacity:0}
+.fileshow.still .fsstrip{transform:translateY(-564px)}
+.fileshow.still .fsreels{transition-delay:0s}
+.fileshow.still .tkpaper{clip-path:none;transform:none;animation:fsfade .4s ease}
+@keyframes fsfade{from{opacity:0}to{opacity:1}}
+@media (max-height:700px){
+  .sendsheet .sftv{min-height:74px}
+  .livecard{height:158px}
+}
+
+/* THE PEARLS: on the curtains, on the card, on the glass, and the How it works switch */
+.cpearl{display:flex;flex-direction:column;gap:3px;max-width:420px}
+.cpearl[hidden]{display:none}
+.cpearl .cpt{font:700 14px/1.35 var(--card);color:#ffe9b0;text-shadow:0 0 10px rgba(255,200,87,.7),0 2px 4px #000;text-wrap:balance}
+.cpearl .cpb{font-size:10.5px;line-height:1.3;color:#ffd6a0;text-shadow:0 1px 3px #000}
+@media (max-width:899px){.cwords:has(.cnote:not([hidden])) .cpearl{display:none}}
+.cpearl.kp{gap:2px;margin-top:2px;padding-top:5px;border-top:1px solid rgba(201,162,74,.5);max-width:none}
+.cpearl.kp .cpt{font:600 11px/1.38 var(--card);color:#5b4f78;text-shadow:none}
+.cpearl.kp .cpb{font-size:10px;color:#6b5f86;text-shadow:none}
+.cpearl.kp a{color:#7a1f5c;font-weight:700}
+.glasspearl{position:absolute;left:12px;right:12px;bottom:14px;z-index:1;pointer-events:none;padding:10px 12px;border-radius:10px;background:rgba(5,4,15,.62);text-align:center;opacity:0;transition:opacity 1.4s ease}
+.glasspearl.in{opacity:1}
+.glasspearl.drift{animation:pearldrift 14s ease-in-out forwards}
+@keyframes pearldrift{from{transform:translateY(6px)}to{transform:translateY(-8px)}}
+.glasspearl .gpt{font:700 14px/1.4 var(--card);color:#ffe9b0;text-shadow:0 0 8px rgba(255,200,87,.6)}
+.glasspearl .gpb{margin-top:4px;font-size:10.5px;color:#ffd6a0}
+.glasspearl.onreels{left:6px;right:6px;top:auto;bottom:8px;z-index:2;padding:6px 8px}
+.glasspearl.onreels .gpt{font-size:12.5px}
+.pearlrow[hidden]{display:none}
+.pearlrow label{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--soft);cursor:pointer}
+.pearlrow input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--amber)}
+@media (prefers-reduced-motion:reduce){
+  .coinslot span,.slotglow{animation:none}
+  .lcflip{transition:opacity .3s ease}
+  .livecard.turned .lcflip{transition:transform 0s}
+  .glasspearl.drift{animation:none}
+}

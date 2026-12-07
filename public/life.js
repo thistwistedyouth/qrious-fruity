@@ -306,8 +306,10 @@ if (panel && on('fx')) {
 /* ---------------------------------------------------------------- the LED displays: the ticker and the advisory */
 var LED = LVM.pieces.words && LVM.pieces.words.ledticker, PACE = 24;
 var LED_O = LED ? LED.options.reduce(function (o, d) { o[d.key] = d.def; return o; }, {}) : null;
-function Board(box, colour) {
+function Board(box, colour, opts) {
 	var b = { box: box, colour: colour, cur: null, prev: null, end: 0, list: [], i: 0, c: null, x: null, w: 0, h: 0, sr: null, words: '' };
+	var O = LED_O;
+	if (opts) { O = {}; Object.keys(LED_O).forEach(function (k) { O[k] = LED_O[k]; }); Object.keys(opts).forEach(function (k) { O[k] = opts[k]; }); }
 	box.classList.add('lit');
 	b.c = document.createElement('canvas');
 	b.c.setAttribute('aria-hidden', 'true');
@@ -352,7 +354,7 @@ function Board(box, colour) {
 		x.setTransform(1, 0, 0, 1, 0, 0);
 		x.clearRect(0, 0, b.w, b.h);
 		var f = { t: t, reduce: still(), band: true, group: { cur: b.cur, prev: b.prev } };
-		try { LED.draw.call({}, x, b.w, b.h, f, LED_O, { colour: b.colour }); } catch (e) { /* skipped */ }
+		try { LED.draw.call({}, x, b.w, b.h, f, O, { colour: b.colour }); } catch (e) { /* skipped */ }
 	};
 	return b;
 }
@@ -372,33 +374,60 @@ function setTicker(lines) {
 		if (run.children[1]) run.children[1].textContent = words;
 	}
 }
-var NUGGETS = {
-	idle: ['GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL.', 'JACKPOTS ARE PAID IN GOOSEBUMPS.', 'DEPARTMENT ADVISORY: EVERY PULL WINS A SONG. SKIP IS FREE.'],
-	spin: ['STIMULUS IN. RESPONSE PENDING.'],
-	song: ['DEPARTMENT ADVISORY: PRESS PLAY ON THE SCREEN. SKIP IS FREE.', 'STIMULUS IN. RESPONSE PENDING.'],
-	many: ['SUNK COST FALLACY NOT ACCEPTED: EVERY SPIN FORGETS THE LAST.', 'CONFIRMATION BIAS DETECTED. SPIN TO DISRUPT.', 'JACKPOTS ARE PAID IN GOOSEBUMPS.'],
-	dark: ['EMOTIONAL WEATHER: OVERCAST. VISIBILITY: IMPROVING.', 'GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL.'],
+// Leg 7: the nuggets come from public/nuggets.js (about 100, each tagged with its moment). This small set stands in
+// only if that file did not load.
+var NUGGETS = window.QF_NUGGETS || {
+	idle: ['GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL.', 'JACKPOTS ARE PAID IN GOOSEBUMPS.', 'EVERY PULL WINS A SONG. SKIP IS FREE.'],
+	pull: ['STIMULUS IN. RESPONSE PENDING.'],
+	win: ['STIMULUS DELIVERED. PRESS PLAY ON THE SCREEN.', 'SKIP IS FREE. LISTENING IS FREER.'],
+	many: ['SUNK COST FALLACY NOT ACCEPTED: EVERY SPIN FORGETS THE LAST.'],
+	dark: ['EMOTIONAL WEATHER: OVERCAST. VISIBILITY: IMPROVING.'],
 	low: ['GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL.'],
-	resting: ['THE MACHINE IS RESTING. SO SHOULD YOU. GO AND LIVE IT.']
+	rest: ['THE MACHINE IS RESTING. SO SHOULD YOU. GO AND LIVE IT.'],
+	night: ['NIGHT SHIFT: THE DEPARTMENT IS ON DUTY, QUIETLY.']
 };
+// A few lines for the moment, in a fresh order, chosen once each time the moment changes (so the tape is not restarted
+// by every small event). Now and then, when the machine is idle, a pearl from Clive's microbooks joins them (pearls.js).
+var pickedFor = '', picked = [];
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function nuggetsFor(m) {
+	if (m === pickedFor && picked.length) return picked;
+	var list = NUGGETS[m] || NUGGETS.idle;
+	picked = shuffle(list).slice(0, 4);
+	if ((m === 'idle' || m === 'many' || m === 'night') && window.QF && QF.pearls && Math.random() < 0.5) {
+		var p = QF.pearls.ledLine();
+		if (p) picked.splice(1 + Math.floor(Math.random() * picked.length), 0, p);
+	}
+	pickedFor = m;
+	return picked;
+}
 if (LED && on('led_ticker')) {
 	var tb = $('ticker'), ab = $('advisory');
 	if (tb) { ticker = Board(tb, '#8be9ff'); ticker.say(TICKER_LINES); }
-	if (ab) { advisory = Board(ab, '#ffc857'); advisory.say(NUGGETS.idle); }
+	// Leg 7: the advisory is drawn a little brighter and in square lights, which read more clearly on a phone (brief 07).
+	if (ab) { advisory = Board(ab, '#ffd98a', { lights: 'Square' }); advisory.say(nuggetsFor('idle')); }
 	job(function (t) { if (ticker) ticker.draw(t); if (advisory) advisory.draw(t); }, 30);
 }
 
 /* ---------------------------------------------------------------- what is happening: the moment, the advisory, the odds board */
 var spins = 0, won = false, songOn = false, spinning = false, afterDark = false;
 function credits() { return QF.credits && on('credits') ? QF.credits.get() : 30; }
+// Leg 7: the moments are the tags in public/nuggets.js. Resting and low credits come first, so nothing that asks for
+// another pull can show when the credits are low or out. The night shift is midnight to 06:00 on the visitor's clock.
+function night() { var h = new Date().getHours(); return h < 6; }
 function moment() {
-	if (credits() < 1) return 'resting';
-	if (spinning) return 'spin';
-	if (songOn || cabinet.classList.contains('songon')) return 'song';
+	if (credits() < 1) return 'rest';
+	if (spinning) return 'pull';
+	if (songOn || cabinet.classList.contains('songon')) return 'win';
 	if (afterDark) return 'dark';
 	if (credits() <= 2) return 'low';
+	if (night()) return 'night';
 	if (spins >= 4) return 'many';
 	return 'idle';
+}
+var dealtNow = false; // a card was dealt since the last spin: the odds board shows the set's count
+function setCount() {
+	try { var s = JSON.parse(window.localStorage.getItem('qf.set')) || {}, c = s.cards || {}; return ['sun', 'star', 'moon', 'lovers', 'strength'].filter(function (g) { return c[g] && c[g].n > 0; }).length; } catch (e) { return 0; }
 }
 var tiles = Array.prototype.slice.call(document.querySelectorAll('#odds .tile'));
 function setTile(i, k, v, cls) {
@@ -414,14 +443,23 @@ function setTile(i, k, v, cls) {
 }
 function update() {
 	var m = moment();
-	if (advisory && on('nuggets')) advisory.say(NUGGETS[m] || NUGGETS.idle);
+	if (advisory && on('nuggets')) advisory.say(nuggetsFor(m));
 	if (!on('odds_board')) return;
-	setTile(0, 'ODDS OF AN EPIPHANY', songOn || cabinet.classList.contains('songon') ? 'IMMINENT' : won ? 'LIKELY' : 'IMPROVING', 'v-green');
+	// THE ODDS BOARD (PLAN section 16, leg 7): the first and third tiles change with what the player does. None of them
+	// grows with the number of spins: nothing here says the next pull is more likely to give anything.
+	var song = songOn || cabinet.classList.contains('songon');
+	if (song) setTile(0, 'ODDS OF AN EPIPHANY', 'IMMINENT', 'v-green');
+	else if (afterDark) setTile(0, 'EMOTIONAL WEATHER', 'OVERCAST', 'v-silver');
+	else if (m === 'night') setTile(0, 'NIGHT SHIFT', 'ON DUTY', 'v-silver');
+	else setTile(0, 'ODDS OF AN EPIPHANY', won ? 'LIKELY' : 'IMPROVING', 'v-green');
 	var c = credits();
-	if (c >= 1 && c <= 2) setTile(2, 'RESERVES OF CURIOSITY', 'LOW', 'v-amber');
+	if (c < 1) setTile(2, 'MACHINE STATUS', 'RESTING', 'v-amber');
+	else if (c <= 2) setTile(2, 'RESERVES OF CURIOSITY', 'LOW', 'v-amber');
+	else if (dealtNow && on('set_five')) setTile(2, 'STIMULUS RECEIVED', setCount() + ' OF 5', 'v-amber');
+	else if (m === 'many') setTile(2, 'SUNK COST', 'NOT ACCEPTED', 'v-amber');
 	else setTile(2, 'PAYOUT RATE', '100% TRUTH', 'v-amber');
 }
-document.addEventListener('qf:spin', function () { spins++; spinning = true; afterDark = false; songOn = false; leaveAttract(); update(); });
+document.addEventListener('qf:spin', function () { spins++; spinning = true; afterDark = false; songOn = false; dealtNow = false; leaveAttract(); update(); });
 document.addEventListener('qf:win', function (e) {
 	var d = e.detail || {}, out = d.out || {};
 	spinning = false; won = true;
@@ -438,7 +476,13 @@ document.addEventListener('qf:song', function (e) {
 });
 document.addEventListener('qf:credits', update);
 document.addEventListener('qf:rest', update);
-document.addEventListener('qf:card', function (e) { songOn = false; var d = e.detail || {}; if (d.song && d.song.dark && !d.again) afterDark = true; update(); cardWords(d); });
+document.addEventListener('qf:card', function (e) {
+	songOn = false; var d = e.detail || {};
+	if (d.song && d.song.dark && !d.again) afterDark = true;
+	if (!d.again && !d.gift) dealtNow = true;
+	setTimeout(update, 0); // after crowd.js has stamped the set
+	cardWords(d);
+});
 
 /* ---------------------------------------------------------------- attract mode (PLAN section 11) */
 // After 20 seconds with nothing pressed, and only while the machine could play (never while it rests, nothing pushes):
@@ -659,9 +703,35 @@ QF.life = {
 	clock: function () { return T; },
 	stopWords: stopNeon,
 	ticker: setTicker,
-	still: still
+	still: still,
+	pearlsInSongs: pearlsInSongs
 };
 document.addEventListener('qf:spin', stopNeon);
+
+/* ---------------------------------------------------------------- the pearls (leg 7, PLAN section 17) */
+// The pearls and the script that shows them are fetched only after the first pull (tools/late-load.txt): they are first
+// seen on the curtains, which come down after a pull. "Pearls during songs" (How it works) is off to begin with and is
+// remembered on the device (qf.pearlsongs).
+function pearlsInSongs() { try { return window.localStorage.getItem('qf.pearlsongs') === '1'; } catch (e) { return false; } }
+var pearlKey = $('pearl-songs');
+if (pearlKey && on('pearls')) {
+	pearlKey.checked = pearlsInSongs();
+	var row = pearlKey.closest('.pearlrow');
+	if (row) row.hidden = false;
+	pearlKey.addEventListener('change', function () {
+		try { window.localStorage.setItem('qf.pearlsongs', pearlKey.checked ? '1' : '0'); } catch (e) { /* kept for this visit only */ }
+	});
+}
+var pearlsAsked = false;
+function loadPearls() {
+	if (pearlsAsked || !on('pearls')) return;
+	pearlsAsked = true;
+	var a = document.createElement('script');
+	a.src = 'pearls.js?v=7';
+	a.onload = function () { var b = document.createElement('script'); b.src = 'pearl-show.js?v=7'; document.head.appendChild(b); };
+	document.head.appendChild(a);
+}
+document.addEventListener('qf:spin', loadPearls, { once: true });
 update();
 start();
 })();

@@ -324,10 +324,23 @@ function creditWords() {
 function setLast(out, song) {
 	var face = out.kind === 'jackpot' ? 'gold' : out.kind === 'genre' ? out.genre : 'wild';
 	var label = out.kind === 'jackpot' ? 'the jackpot' : out.kind === 'genre' ? NAMES[out.genre] : 'a wildcard';
-	state.last = { face: face, label: label, title: song ? song.title : '', artist: song ? song.artist : '', id: song ? song.id : '', kind: out.kind };
+	var l = { face: face, label: label, title: song ? song.title : '', artist: song ? song.artist : '', id: song ? song.id : '', kind: out.kind };
+	// Leg 7: "Last dealt" changes only when the card is dealt (after its song), not while the song is still to play.
+	// Without the player or the card, nothing will be dealt, so it changes at once as before.
+	if (song && on('card') && window.QF && QF.player) { pendingLast = l; return; }
+	state.last = l;
 	save();
 	drawLast();
 }
+var pendingLast = null;
+document.addEventListener('qf:card', function (e) {
+	var d = e.detail || {};
+	if (!pendingLast || d.again || d.gift || !d.song || d.song.id !== pendingLast.id) return;
+	state.last = pendingLast;
+	pendingLast = null;
+	save();
+	drawLast();
+});
 // The last card peeks at the foot of the machine. When its song is in the library, a tap opens the card again (player.js).
 function lastSong() {
 	var l = state.last, list = window.QF_LIBRARY || [];

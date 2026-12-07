@@ -9,3 +9,5 @@
 og/            # the five preview pictures: fetched by social sites, never by the machine
 won/           # the five share pages: opened from a shared link, then they hand on to the machine
 keepsake.js    # the picture maker: fetched when Share picture or the certificate is pressed
+pearls.js      # the pearls (leg 7): fetched by life.js after the first pull (qf:spin), first shown on the curtains that pull brings down
+pearl-show.js  # what shows the pearls (leg 7): fetched right after pearls.js, so also only after the first pull

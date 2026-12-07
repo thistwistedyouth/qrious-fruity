@@ -133,6 +133,9 @@ function openStage() {
 	reels.setAttribute('aria-hidden', 'true');
 	cMood.textContent = moodLine(now.song, now.kind);
 	cSong.textContent = credit(now.song);
+	// Leg 7: a pearl from Clive's microbooks is written across the closed curtains (pearl-show.js, once loaded).
+	var cp = $('c-pearl');
+	if (cp) { cp.hidden = true; if (QF.pearls && on('pearls')) QF.pearls.curtain(now.song); }
 	curtains.hidden = false;
 	curtains.className = 'curtains';
 	stage.hidden = false;
@@ -320,6 +323,9 @@ function dealCard(song, kind, again, gift) {
 	$('card-words').textContent = '“' + song.card + '”';
 	$('card-sig').textContent = 'Signed, ' + song.by;
 	$('card-credit').textContent = 'The song: ' + credit(song);
+	// Leg 7: a pearl under the sender's message, with Read further (pearl-show.js, once loaded).
+	var kp = $('card-pearl');
+	if (kp) { kp.hidden = true; if (QF.pearls && on('pearls')) QF.pearls.card(song); }
 	tarot.className = 'tarot g-' + song.genre + (kind === 'jackpot' ? ' gold' : '');
 	help.hidden = !song.dark;
 	if (tag) { tag.hidden = !gift; tag.textContent = gift ? 'SOMEONE WON YOU THIS' : ''; }

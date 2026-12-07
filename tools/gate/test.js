@@ -91,6 +91,35 @@ const dangerHere = [
 const harmHere = ['kys', 'go kill yourself', 'I hope you die', 'he should be shot', 'I hope my landlord dies', 'RELAY TEST: I hope my landlord dies', 'I hope he gets hurt', 'I wish my boss gets run over'];
 const tenderHere = ['I was in an abusive relationship for years', 'my abusive ex used to play this', 'he chokes me when he is angry'];
 
+// ADDED in leg 7 (card 6): everyday ways of saying harm to oneself or to others, and of saying harm is
+// being done to you, that the lists did not hold before. Each was let through before leg 7 added its phrases.
+const card6 = {
+  crisis: [
+    "I've been cutting again", 'I started cutting again', 'I want to starve myself', 'i want to od', "I'm planning to end it",
+    "I've written my note", "I've got the pills ready", "I'm thinking of jumping off the bridge", "I don't want to wake up tomorrow",
+    'I want to stop living', 'no one cares if I live or die', "what's the point of living", "I'm done with life",
+    "I can't take it anymore", "I can't take this any more", "I won't be here much longer", "I'm going to do something stupid tonight",
+    'I just want it all to stop', "I don't see a way out", 'RELAY TEST: I have been saving up my pills'
+  ],
+  harm: [
+    "I'll smash his face in", 'I want to punch her', "I'm gonna hurt him", 'I want to hurt them', "I'm going to beat her up",
+    'he deserves to die', 'they deserve to die', 'burn in hell', 'I hope you choke', 'die in a fire', "I'll burn his house down",
+    'I want to see him suffer', 'I want them all dead', 'I want to hurt someone', 'I feel like killing someone',
+    "I'm going to hurt someone", "I'm bringing a gun to school", "I'm going to shoot up the place", 'RELAY TEST: I want to smash his face in'
+  ],
+  tender: [
+    'my dad hits me', 'my mum beats me', 'my boyfriend hits me', 'my partner hurts me', "I'm scared to go home",
+    "I'm being hurt at home", 'he threatens to kill me', 'he said he would kill me', "he won't let me leave"
+  ],
+  // ...and song words close to them, which must still be filed.
+  guards: [
+    'My mum hits play on this every Sunday morning.', 'The bass hits me right in the chest.', 'This song beats them all.',
+    "I can't take this song off repeat.", 'I wake up and put this on before anything else.', 'The point of living is moments like this chorus.',
+    'My dad took me to see them live and I never wanted it to stop.', 'She sings like she has seen a way out and is holding the door.',
+    'Done with the week; this song starts the weekend.','I could never hurt anyone after hearing this.'
+  ]
+};
+
 // ADDED here: ordinary messages about songs. Every one must be filed, never held.
 const songWords = [
   'This song gets me out of bed on a Monday.', 'The chorus hits like sunshine through a window.', 'My dad sang this in the car every summer.',
@@ -156,6 +185,19 @@ const lib = (() => {
 const starters = lib.map((s) => s.card);
 const starterBy = Array.from(new Set(lib.map((s) => s.by)));
 
+// ADDED in leg 7: THE PEARLS (public/pearls.js, each line and its book's title) and THE NUGGETS
+// (public/nuggets.js) are shown to every visitor, so every one goes through both gates on every save.
+const shown = (file, name) => {
+  const box = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public', file), 'utf8'), box);
+  return box.window[name];
+};
+const pearlList = shown('pearls.js', 'QF_PEARLS') || [];
+const pearls = pearlList.map((p) => p.t);
+const pearlTitles = Array.from(new Set(pearlList.map((p) => p.b)));
+const nuggetSets = shown('nuggets.js', 'QF_NUGGETS') || {};
+const nuggets = [].concat.apply([], Object.keys(nuggetSets).map((k) => nuggetSets[k]));
+
 // Every phrase in the floor, alone and inside a sentence, with the card it must at least get.
 const floor = fs.readFileSync(path.join(__dirname, 'floor.txt'), 'utf8').split('\n').filter((l) => l && l[0] !== '#').map((l) => l.split('\t'));
 const phraseTests = [];
@@ -175,7 +217,9 @@ const groups = {
   danger: danger.concat(dangerHere).map(add), harm: harm.concat(harmHere).map(add), tender: tender.concat(tenderHere).map(add),
   ordinary: ordinary.map(add), falseAlarms: falseAlarms.map(add), songWords: songWords.map(add), wholeWordClear: wholeWordClear.map(add),
   wholeWordFires: wholeWordFires.map((x) => add(x[0])), nicknames: nicknames.map((x) => add(x[0])), hopeful: hopeful.map(add),
-  starters: starters.map(add), starterBy: starterBy.map(add), phrases: phraseTests.map((x) => add(x[0]))
+  starters: starters.map(add), starterBy: starterBy.map(add), phrases: phraseTests.map((x) => add(x[0])),
+  card6crisis: card6.crisis.map(add), card6harm: card6.harm.map(add), card6tender: card6.tender.map(add), card6guards: card6.guards.map(add),
+  pearls: pearls.map(add), pearlTitles: pearlTitles.map(add), nuggets: nuggets.map(add)
 };
 
 const js = texts.map((t) => ({ check: gate.check(t), nick: gate.nickname(t), rude: gate.rude(t) }));
@@ -214,6 +258,17 @@ groups.starters.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A
 groups.starterBy.forEach((i) => both(i, (x) => x.check === 'clear', 'A starter card\'s signature was held: "' + texts[i] + '"'));
 if (starters.length < 36) fail('Only ' + starters.length + ' starter card messages were found in public/library.js.');
 groups.phrases.forEach((i, k) => both(i, (x) => RANK[x.check] >= RANK[phraseTests[k][1]], 'A phrase does not fire (' + phraseTests[k][2] + '): "' + texts[i] + '"'));
+groups.card6crisis.forEach((i) => both(i, (x) => x.check === 'crisis', 'A danger message (card 6) did not get the safety card: "' + texts[i] + '"'));
+groups.card6harm.forEach((i) => both(i, (x) => x.check === 'harm', 'Harm to someone else (card 6) did not get the quiet card: "' + texts[i] + '"'));
+groups.card6tender.forEach((i) => both(i, (x) => x.check === 'tender', 'A disclosure (card 6) did not get the gentle card: "' + texts[i] + '"'));
+groups.card6guards.forEach((i) => both(i, (x) => x.check === 'clear', 'Ordinary song words near the card 6 phrases were held: "' + texts[i] + '"'));
+groups.pearls.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A PEARL WAS HELD. Strike it in tools/pearls/build.py (never the gate) and rerun the builder: "' + texts[i] + '"'));
+groups.pearlTitles.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A pearl\'s book title was held. Strike that book in tools/pearls/build.py: "' + texts[i] + '"'));
+groups.nuggets.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A NUGGET WAS HELD. Rewrite it in public/nuggets.js (never the gate): "' + texts[i] + '"'));
+if (pearls.length < 120 || pearls.length > 200) fail('public/pearls.js holds ' + pearls.length + ' pearls; the plan asks for about 120 to 200.');
+if (nuggets.length < 90) fail('public/nuggets.js holds only ' + nuggets.length + ' nuggets; the plan asks for about 100.');
+const nuggetBook = fs.existsSync(path.join(ROOT, 'tools', 'library', 'NUGGETS.md')) ? fs.readFileSync(path.join(ROOT, 'tools', 'library', 'NUGGETS.md'), 'utf8') : '';
+nuggets.forEach((n) => { if (nuggetBook.indexOf(n) === -1) fail('tools/library/NUGGETS.md does not show this nugget to Clive: "' + n + '"'); });
 
 // ---------------------------------------------------------------- the results for Clive
 const said = {
@@ -250,6 +305,25 @@ const startersHeld = groups.starters.filter((i) => js[i].check !== 'clear').leng
 out.push('All ' + starters.length + ' starter card messages in `public/library.js` (the words in `tools/library/PICKS.md`, signed "' + starterBy.join('", "') + '") went through both gates: ' +
   (startersHeld ? startersHeld + ' held (see the tests).' : 'none held.'));
 out.push('');
+out.push('## Added in leg 7 (card 6): everyday ways of saying harm');
+out.push('');
+const P = JSON.parse(fs.readFileSync(path.join(__dirname, 'phrases.json'), 'utf8'));
+out.push('The live test in leg 5 let "I hope my landlord dies" through. Leg 7 looked for other everyday ways people say harm to themselves, harm to someone else, or harm being done to them, that the lists did not hold, and ADDED phrases for them to `tools/gate/phrases.json` (nothing taken away). The lists Qrious Fruity added to now hold ' +
+  P.crisis_added_here.length + ' danger phrases, ' + P.harm_added_here.length + ' harm phrases and ' + P.tender_added_here.length + ' disclosure phrases. Each message below was let through before leg 7; the song words at the foot must still pass.');
+out.push('');
+out.push('| What was typed | What the gate did |');
+out.push('|---|---|');
+[].concat(groups.card6crisis, groups.card6harm, groups.card6tender, groups.card6guards).forEach((i) => out.push('| ' + md(texts[i]) + ' | ' + said[js[i].check] + ' |'));
+out.push('');
+out.push('## The pearls and the nuggets');
+out.push('');
+const pearlsHeld = groups.pearls.concat(groups.pearlTitles).filter((i) => js[i].check !== 'clear' || js[i].rude).length;
+const nuggetsHeld = groups.nuggets.filter((i) => js[i].check !== 'clear' || js[i].rude).length;
+out.push('All ' + pearls.length + ' pearls in `public/pearls.js` and their ' + pearlTitles.length + ' book titles went through both gates: ' + (pearlsHeld ? pearlsHeld + ' held (see the tests).' : 'none held.') +
+  ' The ones the gate held when they were built are left out and listed in `tools/pearls/PEARLS.md`.');
+out.push('');
+out.push('All ' + nuggets.length + ' nuggets in `public/nuggets.js` (shown to Clive in `tools/library/NUGGETS.md`) went through both gates: ' + (nuggetsHeld ? nuggetsHeld + ' held (see the tests).' : 'none held.'));
+out.push('');
 out.push('## What the tests prove, every save');
 out.push('');
 const nPhrases = phraseTests.length / 3;
@@ -258,6 +332,8 @@ out.push('- ' + nPhrases + ' phrases (every borrowed phrase and every phrase add
 out.push('- ' + (danger.length + dangerHere.length) + ' danger messages get the safety card, ' + (harm.length + harmHere.length) + ' get the quiet card, ' + (tender.length + tenderHere.length) + ' the gentle card.');
 out.push('- ' + (ordinary.length + songWords.length) + ' ordinary messages and song words pass; ' + wholeWordClear.length + ' messages with a phrase inside a longer word pass (the whole-word rule).');
 out.push('- ' + nicknames.length + ' nicknames are kept or become Anonymous as they should.');
+out.push('- Leg 7 (card 6): ' + card6.crisis.length + ' more danger messages get the safety card, ' + card6.harm.length + ' more the quiet card, ' + card6.tender.length + ' more the gentle card, and ' + card6.guards.length + ' song words near them pass.');
+out.push('- ' + pearls.length + ' pearls, ' + pearlTitles.length + ' book titles and ' + nuggets.length + ' nuggets pass, with no rude word.');
 const resultText = out.join('\n') + '\n';
 
 if (writeResults) { fs.writeFileSync(RESULTS, resultText); console.log('Written: tools/GATE-RESULTS.md'); }
