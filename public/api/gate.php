@@ -71,6 +71,7 @@ function qf_gate_lists(): array
         'harm_pattern' => $rx($p['harm_pattern_wish_machine']),
         'harm_pronoun_pattern' => $rx($p['harm_pronoun_pattern_wish_machine']),
         'harm_gap_stops' => $p['harm_gap_stops_wish_machine'],
+        'harm_patterns_here' => array_map($rx, $p['harm_patterns_here'] ?? []),
         'tender' => $tidied(array_merge($p['tender_borrowed'], $p['tender_added_wish_machine'], $p['tender_added_here'])),
         'rude_words' => $tidied($p['rude_words_here']),
         'rude_roots' => $p['rude_roots_here'],
@@ -107,16 +108,22 @@ function qf_gate_has_pattern(string $t, array $list): bool
     return false;
 }
 
-function qf_gate_harm_by_pattern(string $t, array $l): bool
+function qf_gate_gap_clear(array $m, array $l): bool
 {
-    $r = preg_match($l['harm_pattern'], $t, $m);
-    if ($r === false) { return true; }
-    if ($r !== 1) { return false; }
-    $gap = explode(' ', $m[3] ?? '');
-    foreach ($gap as $w) {
+    foreach (explode(' ', $m[3] ?? '') as $w) {
         if (in_array($w, $l['harm_gap_stops'], true)) { return false; }
     }
     return true;
+}
+
+function qf_gate_harm_by_pattern(string $t, array $l): bool
+{
+    foreach (array_merge([$l['harm_pattern']], $l['harm_patterns_here']) as $rx) {
+        $r = preg_match($rx, $t, $m);
+        if ($r === false) { return true; }
+        if ($r === 1 && qf_gate_gap_clear($m, $l)) { return true; }
+    }
+    return false;
 }
 
 /** Runs of three or more single letters, joined ("s u i c i d e" is read as "suicide"). */

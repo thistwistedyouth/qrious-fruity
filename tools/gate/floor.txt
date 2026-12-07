@@ -523,3 +523,5 @@ crisis_added_here	thinking of ending it
 crisis_added_here	thinking about ending it
 crisis_added_here	thought about ending it
 crisis_added_here	want to end me
+harm_patterns_here	\b(wish|want|hope|pray)\b[a-z ]{0,12}?\b(my|his|her|our|your|the|that|this|those|these) ([a-z ]{1,30}?) ?\b(?:dies|suffers|rots|burns|drops dead|gets killed|gets hurt|gets shot|gets run over|gets cancer)\b(?! (down|out|away|peacefully|happy|old))
+harm_patterns_here	\b(wish|hope|pray)(?: that)? (?:he|she|they|you)(?: all)?(?: would| will| could| should)?(?: just)? (?:gets?|got) (?:hurt|killed|shot|run over|cancer)\b

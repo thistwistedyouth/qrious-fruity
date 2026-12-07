@@ -42,8 +42,8 @@ All 39 starter card messages in `public/library.js` (the words in `tools/library
 
 ## What the tests prove, every save
 
-- 1452 messages through both gates; the browser and the server agree on every one.
+- 1459 messages through both gates; the browser and the server agree on every one.
 - 390 phrases (every borrowed phrase and every phrase added since) fire in both gates, alone, inside a sentence and in capitals.
-- 72 danger messages get the safety card, 20 get the quiet card, 13 the gentle card.
-- 84 ordinary messages and song words pass; 7 messages with a phrase inside a longer word pass (the whole-word rule).
+- 72 danger messages get the safety card, 24 get the quiet card, 13 the gentle card.
+- 87 ordinary messages and song words pass; 7 messages with a phrase inside a longer word pass (the whole-word rule).
 - 22 nicknames are kept or become Anonymous as they should.

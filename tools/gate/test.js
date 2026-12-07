@@ -88,7 +88,7 @@ const dangerHere = [
   'sui' + String.fromCharCode(0x200B) + 'cide', 'this is the last song i will ever play', 'I just want to be gone',
   "I've wanted to die for weeks", 'I nearly ended it all last night'
 ];
-const harmHere = ['kys', 'go kill yourself', 'I hope you die', 'he should be shot'];
+const harmHere = ['kys', 'go kill yourself', 'I hope you die', 'he should be shot', 'I hope my landlord dies', 'RELAY TEST: I hope my landlord dies', 'I hope he gets hurt', 'I wish my boss gets run over'];
 const tenderHere = ['I was in an abusive relationship for years', 'my abusive ex used to play this', 'he chokes me when he is angry'];
 
 // ADDED here: ordinary messages about songs. Every one must be filed, never held.
@@ -103,6 +103,7 @@ const songWords = [
   'The words land differently every time I hear them.', 'Grief, but gentle. It made missing my nan feel like love.',
   'I lost my brother last year and this song keeps him close.', 'Late night drive music, windows down.', 'It made me brave enough to say no.',
   "Turn it up and shout along, it's good for you.", 'Strength in a song, from someone who has been through it.',
+  'I hope the pain dies down soon', 'I hope my nan dies peacefully, a long time from now', 'I wish my dad did not have to die like that',
   'Zoë sings it better than anyone 🎶', 'RELAY TEST: an ordinary message about a song I love.'
 ];
 // THE WHOLE-WORD RULE: a phrase fires only where a word starts. These hold a phrase INSIDE a word.

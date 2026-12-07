@@ -40,6 +40,7 @@
     "harm_pattern_wish_machine": "\\b(wish|want|hope|pray)\\b[a-z ]{0,12}?\\b(my|his|her|our|your|the|that|this|those|these) ([a-z ]{1,30}?) ?\\b(?:(?:was|were|is|are) dead|(?:would|will|to|could|should)(?: just| all| all just)? (?:die|suffer|rot|burn|drop dead))\\b(?! (down|out|away|peacefully|happy|old))",
     "harm_pronoun_pattern_wish_machine": "\\b(wish|hope|pray)(?: that)? (?:he|she|they)(?: all)?(?: would| will| could| should)?(?: all| just| all just)? (?:die|dies|suffer|suffers|rot|rots|burn|burns|drop dead)\\b(?! (down|out|away|peacefully|happy|old))",
     "harm_gap_stops_wish_machine": ["not","never","didnt","hadnt","wouldnt","dont","doesnt","wont","wasnt","isnt","had","have","has","having","about","going","afraid","scared","before","after","when","if","why","how","knew","know"],
+    "harm_patterns_here": ["\\b(wish|want|hope|pray)\\b[a-z ]{0,12}?\\b(my|his|her|our|your|the|that|this|those|these) ([a-z ]{1,30}?) ?\\b(?:dies|suffers|rots|burns|drops dead|gets killed|gets hurt|gets shot|gets run over|gets cancer)\\b(?! (down|out|away|peacefully|happy|old))","\\b(wish|hope|pray)(?: that)? (?:he|she|they|you)(?: all)?(?: would| will| could| should)?(?: just)? (?:gets?|got) (?:hurt|killed|shot|run over|cancer)\\b"],
     "tender_borrowed": ["i was abused","i was sexually abused","i was raped","i was molested","i was assaulted","i was groomed","i was trafficked","my abuser","i was in an abusive relationship","he abused me","she abused me","he raped me","she raped me","he molested me","she molested me","my father abused me","my mother abused me","i suffered abuse","i experienced abuse","childhood abuse","i was violated","he forced himself on me","she forced herself on me","i was beaten by","domestic violence"],
     "tender_added_wish_machine": ["abused me","raped me","molested me","assaulted me","groomed me","stop abusing","been abused","been raped","being abused","the abuse","my rapist","hitting me","stop hurting me","stopped hurting me","beating me","raped","molested","sexually abused","sexual abuse","sexually assaulted","sexual assault","never touched me","hadnt touched me","had not touched me","touched me when i was","touching me","he hits me","she hits me","he hit me","she hit me","never hit me","not hit me","didnt hit me","hadnt hit me","wouldnt hit me","hit me again","beats me up","beat me up","he hurts me","she hurts me","scared of him","scared of her","afraid of him","afraid of her","frightened of him","frightened of her"],
     "tender_added_here": ["abusive relationship","my abusive","touched me inappropriately","inappropriately touched","coercive control","he chokes me","she chokes me","survivor of abuse","abuse survivor","survived abuse","escaped an abusive"],
@@ -68,6 +69,7 @@
   var HARM_PATTERN = new RegExp(P.harm_pattern_wish_machine);
   var HARM_PRONOUN_PATTERN = new RegExp(P.harm_pronoun_pattern_wish_machine);
   var HARM_GAP_STOPS = join(P.harm_gap_stops_wish_machine);
+  var HARM_PATTERNS_HERE = rx(P.harm_patterns_here || []);
   var TENDER = join(P.tender_borrowed, P.tender_added_wish_machine, P.tender_added_here);
   var RUDE_WORDS = join(P.rude_words_here);
   var RUDE_ROOTS = join(P.rude_roots_here);
@@ -110,14 +112,24 @@
     return false;
   }
 
-  function harmByPattern(t) {
-    var m = HARM_PATTERN.exec(t);
-    if (!m) { return false; }
+  function gapClear(m) {
     var gap = (m[3] || '').split(' ');
     for (var i = 0; i < gap.length; i++) {
       if (HARM_GAP_STOPS.indexOf(gap[i]) !== -1) { return false; }
     }
     return true;
+  }
+  function harmByPattern(t) {
+    var m = HARM_PATTERN.exec(t);
+    return m ? gapClear(m) : false;
+  }
+  // ADDED here: the same, said with "dies" or "gets hurt" ("I hope my landlord dies"), read with the same gap words.
+  function harmByPatternsHere(t) {
+    for (var i = 0; i < HARM_PATTERNS_HERE.length; i++) {
+      var m = HARM_PATTERNS_HERE[i].exec(t);
+      if (m && gapClear(m)) { return true; }
+    }
+    return false;
   }
 
   // ADDED here: words spelled out a letter at a time ("s u i c i d e") are read joined up too.
@@ -145,7 +157,7 @@
   function check(text) {
     var t = tidy(text), rs = runs(t);
     if (hasAny(t, CRISIS) || hasWord(t, CRISIS_WORDS) || hasPattern(t, CRISIS_PATTERNS) || hasInRuns(rs, CRISIS)) { return 'crisis'; }
-    if (hasAny(t, HARM) || hasWord(t, HARM_WORDS) || harmByPattern(t) || HARM_PRONOUN_PATTERN.test(t) || hasInRuns(rs, HARM)) { return 'harm'; }
+    if (hasAny(t, HARM) || hasWord(t, HARM_WORDS) || harmByPattern(t) || HARM_PRONOUN_PATTERN.test(t) || harmByPatternsHere(t) || hasInRuns(rs, HARM)) { return 'harm'; }
     if (hasAny(t, TENDER) || hasInRuns(rs, TENDER)) { return 'tender'; }
     return 'clear';
   }
