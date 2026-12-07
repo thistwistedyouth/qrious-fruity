@@ -123,10 +123,69 @@ $b = $db->query("SELECT bucket FROM counts WHERE what = 'react:core'")->fetchCol
 [$st] = qf_count(['song' => 'ZZZZZZZZZZZ'], 'like'); ok($st === 404, 'a count on an unknown song is refused');
 [$st] = qf_count(['song' => 'VwtAjv04pt8', 'kind' => 'money', 'at' => 1], 'react'); ok($st === 400, 'a reaction that does not exist is refused');
 
+// LEG 6 (brief 06): the database steps up from version 1 to 2 without touching a row.
+$old = new PDO('sqlite:' . $dir . '/version-1.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+qf_schema($old);
+$old->exec("INSERT INTO submissions (made, video, genre, message, nickname, gate, gate_message, gate_nick, state, ticket) VALUES (1, 'AAAAAAAAAAA', 'sun', 'kept as it was', 'Kept', 'clear', 'clear', 'clear', 'waiting', 'x')");
+$old->exec("INSERT INTO songs (submission, video, title, artist, genre, message, nickname, added) VALUES (1, 'AAAAAAAAAAA', 't', 'a', 'sun', 'kept as it was', 'Kept', 1)");
+$before = json_encode($old->query('SELECT * FROM submissions')->fetchAll()) . json_encode($old->query('SELECT * FROM songs')->fetchAll());
+ok((int) $old->query('PRAGMA user_version')->fetchColumn() === 1, 'the copy starts at version 1');
+qf_schema_2($old);
+qf_schema_2($old); // a second visitor at the same moment finds it done
+$after = $old->query('SELECT * FROM submissions')->fetch();
+ok((int) $old->query('PRAGMA user_version')->fetchColumn() === 2, 'the database steps up to version 2');
+ok($after['message'] === 'kept as it was' && (int) $after['likes_paid'] === 0 && (int) $old->query('SELECT likes FROM songs')->fetchColumn() === 0, 'the old rows are kept, with the new numbers at 0');
+ok((int) $old->query('SELECT COUNT(*) FROM submissions')->fetchColumn() === 1 && (int) $old->query('SELECT COUNT(*) FROM weekly')->fetchColumn() === 0, 'nothing is added or taken away by the step');
+$old = null;
+ok((int) $db->query('PRAGMA user_version')->fetchColumn() === 2, 'a new database is made at version 2');
+
+// Reactions on the card (after the song) are counted, but never part of a moment.
+[$st] = qf_count(['song' => 'VwtAjv04pt8', 'kind' => 'heart', 'at' => -1], 'react'); ok($st === 200, 'a reaction on the card is counted');
+[$st] = qf_count(['song' => 'VwtAjv04pt8', 'kind' => 'heart', 'at' => -2], 'react'); ok($st === 400, 'a reaction at a time below -1 is refused');
+[$st] = qf_count(['song' => 'VwtAjv04pt8', 'kind' => 'heart', 'at' => 7201], 'react'); ok($st === 400, 'a reaction past two hours is refused');
+[, $h] = qf_heat(['song' => 'VwtAjv04pt8']);
+ok($h['hot'] === null && $h['kinds']['core'] === 1 && $h['kinds']['heart'] === 1, 'one press in a slot is not a hot moment; the totals add up');
+foreach (['laugh', 'thanks', 'ohyeah'] as $k) { qf_count(['song' => 'VwtAjv04pt8', 'kind' => $k, 'at' => 93], 'react'); }
+qf_count(['song' => 'VwtAjv04pt8', 'kind' => 'heart', 'at' => -1], 'react');
+[, $h] = qf_heat(['song' => 'VwtAjv04pt8']);
+ok(is_array($h['hot']) && $h['hot']['at'] === 90 && $h['hot']['n'] === 3, 'three reactions in the slot from 90 seconds make the hot moment (the card\'s do not count)');
+[$st] = qf_heat(['song' => 'not a song']); ok($st === 400, 'the heat of a made-up song name is refused');
+[, $c] = qf_chart(); ok(($c['songs'][0]['id'] ?? '') === 'VwtAjv04pt8' && $c['songs'][0]['n'] === 1, 'the weekly chart counts Hit My Core');
+
+// Likes: one a day per song from one address; ten on an approved card pay its sender +5 through the ticket.
+$db->prepare("UPDATE submissions SET state = 'approved' WHERE id = ?")->execute([$id]);
+$db->prepare('UPDATE songs SET likes = 0 WHERE submission = ?')->execute([$id]);
+[$st, $a] = qf_count(['song' => 'AAAAAAAAAAA'], 'like', $who); ok($a['counted'] === true, 'a like is counted');
+[$st, $a] = qf_count(['song' => 'AAAAAAAAAAA'], 'like', $who); ok($a['counted'] === false, 'a second like from the same address the same day is not');
+for ($i = 1; $i <= 10; $i++) { $_SERVER['REMOTE_ADDR'] = '198.51.100.' . $i; qf_count(['song' => 'AAAAAAAAAAA'], 'like', qf_who()); }
+$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+ok((int) $db->query("SELECT likes FROM songs WHERE submission = $id")->fetchColumn() === 11, 'an approved card counts its likes');
+[, $c] = qf_claim(['tickets' => [$ticket]], $who);
+ok($c['credits'] === 5 && $c['likes'] === 5 && !in_array($ticket, $c['done'], true), '10 likes pay +5 once, and the device keeps the ticket');
+[, $c] = qf_claim(['tickets' => [$ticket]], $who);
+ok($c['credits'] === 0, 'the same ten likes pay once only');
+$db->prepare('UPDATE songs SET likes = 200 WHERE submission = ?')->execute([$id]);
+[, $c] = qf_claim(['tickets' => [$ticket]], $who);
+ok($c['likes'] === 15, 'one address collects at most 20 likes credits a day, found ' . ($c['likes'] + 5));
+
+// Friends: a new player through a share link; the code's owner collects with the secret, at most 3 a day.
+$me = str_repeat('ab', 20);
+$code = qf_share_code($me);
+ok(strlen($code) === 16 && strpos($me, $code) === false, 'the share code does not give away the secret');
+[$st] = qf_arrive(['from' => 'not a code'], $who); ok($st === 400, 'a made-up share code is refused');
+for ($i = 1; $i <= 5; $i++) { $_SERVER['REMOTE_ADDR'] = '203.0.113.' . $i; qf_arrive(['from' => $code], qf_who()); qf_arrive(['from' => $code], qf_who()); }
+$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+ok((int) $db->query('SELECT COUNT(*) FROM friends')->fetchColumn() === 3, 'one arrival a day from one address, and at most 3 a day for one code');
+[, $c] = qf_claim(['me' => $me], $who);
+ok($c['friends'] === 15 && $c['credits'] === 15, 'the owner of the code collects +5 for each');
+[, $c] = qf_claim(['me' => $me], $who);
+ok($c['friends'] === 0, 'each friend pays once only');
+[$st] = qf_claim(['me' => 'nope'], $who); ok($st === 400, 'a made-up secret is refused');
+
 // Nothing about the address is kept but the hash.
 $all = '';
-foreach (['submissions', 'rate', 'codes', 'counts', 'meta'] as $t) { foreach ($db->query("SELECT * FROM $t") as $r) { $all .= json_encode($r); } }
-ok(strpos($all, '192.0.2') === false, 'the raw address must never be kept');
+foreach (['submissions', 'rate', 'codes', 'counts', 'meta', 'weekly', 'friends'] as $t) { foreach ($db->query("SELECT * FROM $t") as $r) { $all .= json_encode($r); } }
+ok(strpos($all, "192.0.2") === false && strpos($all, "198.51.100") === false && strpos($all, "203.0.113") === false, 'the raw address must never be kept');
 
 if ($failed) { echo "The server's test FAILED: $failed wrong.\n"; exit(1); }
 echo "PASS  The server's own test: $passed checks (the server holds danger by itself; held and unapproved messages never reach the feed; the trap, foreign links and a sixth send are refused; each code pays once).\n";

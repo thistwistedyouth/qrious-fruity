@@ -38,5 +38,16 @@ window.QF_SWITCHES = {
 	// leg 5 (brief 05): the server. The safety gate itself has no switch: it is never turned off.
 	send: true,           // the Send a song in panel (off: the panel says the slot needs scripts, and nothing can be typed)
 	server: true,         // the page talks to the server: filing songs, and collecting the +2 and +10 free credits
-	feed: true            // songs Clive has approved join the machine, and songs he hid leave it
+	feed: true,           // songs Clive has approved join the machine, and songs he hid leave it
+	// leg 6 (brief 06): the crowd and the share
+	reactions: true,      // the four core reactions, Oh Yeah! and Let's Go!, under the screen and on the card, counted against the song
+	hot_moments: true,    // confetti and stars around the player when it reaches the song's most reacted moment
+	likes: true,          // Like on the card (and the likes reward for an approved card's sender, collected through its ticket)
+	share: true,          // Share on the card: the phone's share menu, or the link copied on a computer
+	share_picture: true,  // the card (and the certificate) as a picture made on the device
+	referral: true,       // share links carry an anonymous code: a new player's first spin pays the sharer +5
+	ticker_feed: true,    // the ticker reads approved card messages from the feed (off: the Department's own lines)
+	set_five: true,       // collect the five: the set, the certificate and its free jackpot spin
+	gold_cards: true,     // about 1 card in 20 comes with a gold edge
+	chart: true           // the weekly chart of Hit My Core
 };

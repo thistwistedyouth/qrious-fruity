@@ -18,7 +18,9 @@
                leg 4: the neon breathes to song.bpm while state is 'playing'
      qf:card   a card popped out (song, kind, again: true when reopened from the foot)
    Leg 4 (life.js) draws the card's words in neon on qf:card, and closeCard() asks QF.life.dust(tarot) for the dust exit.
-   Like, React and Share on the card are wired in leg 6 (they say so, and count nothing yet). */
+   Leg 6 (crowd.js) wires the reactions, Like and Share on the card, and reads the player's own clock:
+     QF.player.song(), .phase(), .time() (seconds into the song, -1 when not known), .deal(song, kind, { gift })
+   The time comes from the player's own messages (infoDelivery currentTime), never from a script of YouTube's. */
 (function () {
 'use strict';
 
@@ -41,14 +43,13 @@ var CARDS = {
 var DARK_WORDS = 'This one sits with something heavy. Play it, or spin again for free.';
 var HELP_WORDS = 'If this stirred something, Samaritans are there day or night on 116 123 (UK). This machine is not a support service.';
 var TILT = 'rotate(-1.5deg)'; // the card sits a little crooked, as in the mock (style.css .tarot)
-var SOON_WORDS = 'Like, React and Share are being wired in. Nothing is counted yet.';
 
 var cabinet = $('machine'), reels = $('reels'), winline = $('winline'), rest = $('rest'), spinKey = $('spin'), nudgeKey = $('nudge');
 var stage = $('stage'), tv = $('tv'), curtains = $('curtains');
 var cMood = $('c-mood'), cSong = $('c-song'), cWait = $('c-wait'), cNote = $('c-note'), cNoteWords = $('c-note-words'), cOpen = $('c-open'), cRespin = $('c-respin');
 var songbar = $('songbar'), songname = $('songname'), playit = $('playit'), skipKey = $('skip');
 var deal = $('deal'), dealbox = $('dealbox'), tarot = $('tarot'), flip = $('flip'), lastKey = $('lastcard');
-var againKey = $('card-again'), keepKey = $('card-keep'), help = $('card-help'), soon = $('card-soon');
+var againKey = $('card-again'), keepKey = $('card-keep'), help = $('card-help'), tag = $('card-tag');
 if (!cabinet || !stage || !tv || !deal) return;
 
 // A quiet voice for the player, so the win words stay on the machine's own line.
@@ -69,6 +70,12 @@ function moodLine(song, kind) {
 /* ---------------------------------------------------------------- what is happening now */
 // now = { song, kind, phase: 'waiting' | 'curtains' | 'playing' | 'card', failed }
 var now = null, timer = 0, loadTimer = 0, listenTimer = 0, frame = null, heard = false, opened = false, playing = false;
+// The player's own clock: { at: seconds, when: Date.now() } from its last message (leg 6, hot moments).
+var clock = null;
+function songTime() {
+	if (!clock || !now || now.phase !== 'playing') return -1;
+	return clock.at + (playing ? (Date.now() - clock.when) / 1000 : 0);
+}
 
 function clearTimers() { clearTimeout(timer); clearTimeout(loadTimer); clearInterval(listenTimer); }
 
@@ -76,7 +83,7 @@ function clearTimers() { clearTimeout(timer); clearTimeout(loadTimer); clearInte
 function tearDown() {
 	clearTimers();
 	if (frame) { try { frame.src = 'about:blank'; } catch (e) { /* already gone */ } frame.remove(); }
-	frame = null; heard = false; opened = false; playing = false;
+	frame = null; heard = false; opened = false; playing = false; clock = null;
 	tv.textContent = '';
 	stage.hidden = true;
 	curtains.hidden = false;
@@ -222,6 +229,7 @@ window.addEventListener('message', function (e) {
 	if (d.event === 'onReady' || d.event === 'initialDelivery') { if (!opened) openSoon(); }
 	else if (d.event === 'onStateChange') changed(d.info);
 	else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') changed(d.info.playerState);
+	if (d.event === 'infoDelivery' && d.info && typeof d.info.currentTime === 'number' && isFinite(d.info.currentTime)) clock = { at: Math.max(0, d.info.currentTime), when: Date.now() };
 	else if (d.event === 'onError') failed(d.info);
 });
 
@@ -230,9 +238,11 @@ function changed(state) {
 	if (!now || (now.phase !== 'playing' && now.phase !== 'curtains')) return;
 	if (state === 1 && !playing) {
 		playing = true;
+		if (clock) clock.when = Date.now();
 		if (!opened) openCurtains();
 		emit('qf:song', { song: now.song, state: 'playing' });
 	} else if (state === 2 && playing) {
+		if (clock) clock = { at: songTime(), when: Date.now() };
 		playing = false;
 		emit('qf:song', { song: now.song, state: 'paused' });
 	} else if (state === 0 && opened) {
@@ -298,9 +308,9 @@ function finish() {
 }
 
 /* ---------------------------------------------------------------- the card */
-function dealCard(song, kind, again) {
+function dealCard(song, kind, again, gift) {
 	var c = CARDS[song.genre] || CARDS.sun;
-	now = { song: song, kind: kind, phase: 'card' };
+	now = { song: song, kind: kind, phase: 'card', gift: !!gift };
 	QF.machine.pause(true);
 	$('card-num').textContent = c.num;
 	$('card-use').setAttribute('href', '#s-' + song.genre);
@@ -312,19 +322,19 @@ function dealCard(song, kind, again) {
 	$('card-credit').textContent = 'The song: ' + credit(song);
 	tarot.className = 'tarot g-' + song.genre + (kind === 'jackpot' ? ' gold' : '');
 	help.hidden = !song.dark;
-	soon.textContent = SOON_WORDS;
+	if (tag) { tag.hidden = !gift; tag.textContent = gift ? 'SOMEONE WON YOU THIS' : ''; }
 	var canSpin = QF.machine.canSpin();
 	againKey.hidden = !canSpin;
 	keepKey.textContent = canSpin ? 'Keep the card' : 'Keep the card. The machine rests until 06:00 UK time.';
-	$('card-said').textContent = (again ? 'Your last card. ' : 'A card pops out. ') + c.name + '.' + (kind === 'jackpot' ? ' Jackpot: a Ren song.' : '') +
+	$('card-said').textContent = (gift ? 'Someone won you this. ' : again ? 'Your last card. ' : 'A card pops out. ') + c.name + '.' + (kind === 'jackpot' ? ' Jackpot: a Ren song.' : '') +
 		' ' + song.card + ' Signed, ' + song.by + '. The song: ' + credit(song) + '.' + (song.dark ? ' ' + HELP_WORDS : '');
-	QF.machine.say((again ? 'Your last card: ' : 'A card pops out: ') + c.name + '.');
+	QF.machine.say((gift ? 'Someone won you this: ' : again ? 'Your last card: ' : 'A card pops out: ') + c.name + '.');
 
 	deal.hidden = false;
 	deal.classList.remove('in');
 	requestAnimationFrame(function () { requestAnimationFrame(function () { deal.classList.add('in'); }); });
 	flip.style.transform = '';
-	if (reduced() || again) {
+	if (reduced() || (again && !gift)) {
 		tarot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced() ? 350 : 450, easing: 'ease' });
 	} else {
 		tarot.animate([
@@ -337,7 +347,7 @@ function dealCard(song, kind, again) {
 		}
 	}
 	dealbox.focus();
-	emit('qf:card', { song: song, kind: kind, again: !!again });
+	emit('qf:card', { song: song, kind: kind, again: !!again, gift: !!gift });
 }
 
 function closeCard(then) {
@@ -368,13 +378,6 @@ function closeCard(then) {
 againKey.addEventListener('click', function () { closeCard('spin'); });
 keepKey.addEventListener('click', function () { closeCard(); });
 deal.querySelector('.dealshade').addEventListener('click', function () { closeCard(); });
-Array.prototype.forEach.call(deal.querySelectorAll('.ck'), function (k) {
-	k.addEventListener('click', function () {
-		// Wired in leg 6. Until then they say so, and count nothing.
-		soon.textContent = '';
-		setTimeout(function () { soon.textContent = 'Not yet. ' + SOON_WORDS; }, 60);
-	});
-});
 
 // Escape closes the card; Tab stays inside it while it is out.
 document.addEventListener('keydown', function (e) {
@@ -394,4 +397,17 @@ if (lastKey) lastKey.addEventListener('click', function () {
 	var l = QF.machine.last();
 	if (l && l.song) dealCard(l.song, l.kind, true);
 });
+
+// For leg 6 (crowd.js): what is on the screen, the player's clock, and a card dealt from a shared link.
+QF.player = {
+	song: function () { return now ? now.song : null; },
+	phase: function () { return now ? now.phase : ''; },
+	time: songTime,
+	isGift: function () { return !!(now && now.gift); },
+	deal: function (song, kind, o) {
+		if (!song || now || QF.machine.isBusy() || !on('card')) return false;
+		dealCard(song, kind || 'genre', !!(o && o.gift), !!(o && o.gift));
+		return true;
+	}
+};
 })();

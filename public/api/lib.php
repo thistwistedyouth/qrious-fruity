@@ -33,6 +33,14 @@ const QF_DB_MAX_BYTES = 50 * 1024 * 1024;
 const QF_SEND_CREDITS = 2;
 const QF_APPROVE_CREDITS = 10;
 const QF_CODE_DAYS = 30;
+// leg 6 (brief 06): the crowd and the share
+const QF_HOT_MIN = 3;           // a 5 second slot needs this many reactions to be a hot moment
+const QF_LIKES_PER_REWARD = 10; // every 10 likes on an approved card ...
+const QF_LIKES_CREDITS = 5;     // ... pays its sender 5 free credits
+const QF_LIKES_PAID_A_DAY = 4;  // at most 4 of those (20 credits) collected a day from one address
+const QF_FRIEND_CREDITS = 5;    // a new player arrives through your link and spins once
+const QF_FRIENDS_A_DAY = 3;     // at most 3 of those paid a day to one share code
+const QF_FRIEND_DAYS = 30;      // a +5 note waits this long, then goes
 
 /* ---------------------------------------------------------------- answers */
 
@@ -52,19 +60,20 @@ function qf_api_start(): void
     });
 }
 
-function qf_headers(): void
+function qf_headers(int $cache = 0): void
 {
     header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store, max-age=0');
+    // Counts anyone may read (hot moments, the chart) may be kept a few seconds; everything else never.
+    header($cache > 0 ? 'Cache-Control: public, max-age=' . min(300, $cache) : 'Cache-Control: no-store, max-age=0');
     header('X-Content-Type-Options: nosniff');
     header('X-Robots-Tag: noindex');
     header('Referrer-Policy: no-referrer');
 }
 
 /** @return never */
-function qf_out(array $data, int $status = 200): void
+function qf_out(array $data, int $status = 200, int $cache = 0): void
 {
-    qf_headers();
+    qf_headers($status === 200 ? $cache : 0);
     http_response_code($status);
     echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
@@ -150,7 +159,42 @@ function qf_db(): PDO
     $db->exec('PRAGMA foreign_keys = ON');
     $v = (int) $db->query('PRAGMA user_version')->fetchColumn();
     if ($v < 1) { qf_schema($db); }
+    if ($v < 2) { qf_schema_2($db); }
     return $db;
+}
+
+/** Version 2 (leg 6, brief 06): ONE ADDITIVE STEP. New tables and two new numbers with a default of 0;
+    nothing renamed, nothing removed, no row changed. Run once, in one go, and safe if two visitors
+    arrive at the same moment (the second finds it done). */
+function qf_schema_2(PDO $db): void
+{
+    $db->exec('BEGIN IMMEDIATE');
+    try {
+        if ((int) $db->query('PRAGMA user_version')->fetchColumn() >= 2) { $db->exec('COMMIT'); return; }
+        $has = function (string $table, string $col) use ($db): bool {
+            foreach ($db->query('PRAGMA table_info(' . $table . ')') as $c) { if ($c['name'] === $col) { return true; } }
+            return false;
+        };
+        // Hit My Core by week, for the weekly chart: a number against a song and a week, nothing else.
+        $db->exec("CREATE TABLE IF NOT EXISTS weekly (song TEXT NOT NULL, what TEXT NOT NULL, week INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (song, what, week)) WITHOUT ROWID");
+        // A +5 waiting for a share code (a new player came through that link and spun once). Gone after 30 days.
+        $db->exec("CREATE TABLE IF NOT EXISTS friends (code TEXT NOT NULL, made INTEGER NOT NULL, paid INTEGER)");
+        $db->exec("CREATE INDEX IF NOT EXISTS friends_code ON friends (code, paid)");
+        // Likes on an approved card since it was approved, and how many tens of them have paid their sender.
+        if (!$has('songs', 'likes')) { $db->exec('ALTER TABLE songs ADD COLUMN likes INTEGER NOT NULL DEFAULT 0'); }
+        if (!$has('submissions', 'likes_paid')) { $db->exec('ALTER TABLE submissions ADD COLUMN likes_paid INTEGER NOT NULL DEFAULT 0'); }
+        $db->exec('PRAGMA user_version = 2');
+        $db->exec('COMMIT');
+    } catch (Throwable $e) {
+        $db->exec('ROLLBACK');
+        throw $e;
+    }
+}
+
+/** This week's number: weeks start on Monday 00:00 UTC (UK winter time). */
+function qf_week(?int $at = null): int
+{
+    return intdiv(($at ?? time()) + 3 * 86400, 7 * 86400);
 }
 
 /** Made on first use (PLAN, leg 5). */
@@ -461,14 +505,18 @@ function qf_submit(array $in, string $who): array
     ]];
 }
 
-/** Codes and tickets turned into free credits, each once. */
-function qf_claim(array $in): array
+/** Codes and tickets turned into free credits, each once. Leg 6: a ticket for an approved card is kept
+    by the device after its +10, and collects +5 for every 10 likes; { me } collects the +5 notes against
+    the device's share code. $who (the salted hash) caps what one address collects in a day. */
+function qf_claim(array $in, string $who = ''): array
 {
     $db = qf_db();
     $now = time();
     $credits = 0;
     $approved = [];
     $done = [];
+    $likes = 0;
+    $friends = 0;
     $code = $in['code'] ?? null;
     if ($code !== null) {
         if (!qf_secret_ok($code)) { return [400, ['ok' => false, 'error' => 'code']]; }
@@ -485,20 +533,118 @@ function qf_claim(array $in): array
     foreach (array_values($tickets) as $t) {
         if (!qf_secret_ok($t)) { $done[] = is_string($t) ? substr($t, 0, 40) : ''; continue; }
         $h = hash('sha256', $t);
-        $q = $db->prepare('SELECT id, state, paid FROM submissions WHERE ticket = ?');
+        $q = $db->prepare('SELECT id, state, paid, likes_paid FROM submissions WHERE ticket = ?');
         $q->execute([$h]);
         $row = $q->fetch();
-        if (!$row || $row['state'] === 'rejected' || $row['state'] === 'held' || (int) $row['paid'] === 1) { $done[] = $t; continue; }
-        if ($row['state'] === 'approved') {
+        if (!$row || $row['state'] === 'rejected' || $row['state'] === 'held') { $done[] = $t; continue; }
+        if ($row['state'] !== 'approved') { continue; } // still waiting for Clive: the device keeps it
+        if ((int) $row['paid'] === 0) {
             $u = $db->prepare('UPDATE submissions SET paid = 1 WHERE id = ? AND paid = 0');
             $u->execute([$row['id']]);
             if ($u->rowCount() === 1) { $credits += QF_APPROVE_CREDITS; $approved[] = 'QF-' . $row['id']; }
-            $done[] = $t;
+        }
+        // THE LIKES REWARD: +5 for every 10 likes the approved card has had, each ten paid once.
+        $l = $db->prepare('SELECT COALESCE(MAX(likes), 0) FROM songs WHERE submission = ?');
+        $l->execute([$row['id']]);
+        $due = intdiv((int) $l->fetchColumn(), QF_LIKES_PER_REWARD) - (int) $row['likes_paid'];
+        if ($due > 0 && $who !== '') {
+            $room = QF_LIKES_PAID_A_DAY - qf_rate_count($who, 'likes');
+            $pay = min($due, max(0, $room));
+            if ($pay > 0) {
+                $u = $db->prepare('UPDATE submissions SET likes_paid = likes_paid + ? WHERE id = ? AND likes_paid = ?');
+                $u->execute([$pay, $row['id'], (int) $row['likes_paid']]);
+                if ($u->rowCount() === 1) {
+                    for ($i = 0; $i < $pay; $i++) { qf_rate_add($who, 'likes'); }
+                    $likes += $pay * QF_LIKES_CREDITS;
+                }
+            }
+        }
+    }
+    // THE FRIENDS: the device proves it holds the secret behind its share code; the +5 notes are paid once.
+    $me = $in['me'] ?? null;
+    if ($me !== null) {
+        if (!qf_secret_ok($me)) { return [400, ['ok' => false, 'error' => 'me']]; }
+        $code = qf_share_code($me);
+        $db->prepare('DELETE FROM friends WHERE made < ?')->execute([$now - QF_FRIEND_DAYS * 86400]);
+        $p = $db->prepare('SELECT COUNT(*) FROM friends WHERE code = ? AND paid >= ?');
+        $p->execute([$code, $now - 86400]);
+        $room = QF_FRIENDS_A_DAY - (int) $p->fetchColumn();
+        if ($room > 0) {
+            $q = $db->prepare('SELECT rowid FROM friends WHERE code = ? AND paid IS NULL ORDER BY made LIMIT ' . (int) $room);
+            $q->execute([$code]);
+            $u = $db->prepare('UPDATE friends SET paid = ? WHERE rowid = ? AND paid IS NULL');
+            foreach ($q->fetchAll() as $f) {
+                $u->execute([$now, $f['rowid']]);
+                if ($u->rowCount() === 1) { $friends += QF_FRIEND_CREDITS; }
+            }
         }
     }
     // Old codes go: used or not, after 30 days nothing is kept.
     $db->prepare('DELETE FROM codes WHERE made < ?')->execute([$now - QF_CODE_DAYS * 86400]);
-    return [200, ['ok' => true, 'credits' => $credits, 'approved' => $approved, 'done' => $done]];
+    return [200, ['ok' => true, 'credits' => $credits + $likes + $friends, 'approved' => $approved, 'done' => $done, 'likes' => $likes, 'friends' => $friends]];
+}
+
+/** The public share code for a device's secret: 16 letters that cannot be turned back into the secret. */
+function qf_share_code(string $me): string
+{
+    return substr(hash('sha256', 'qf-share|' . $me), 0, 16);
+}
+
+/** A new player came through a share link and spun once: a +5 note against the code. Quiet whatever
+    happens (the page never needs to know): one a day from one address, at most 3 a day to one code. */
+function qf_arrive(array $in, string $who): array
+{
+    $code = $in['from'] ?? '';
+    if (!is_string($code) || !preg_match('/^[a-f0-9]{16}$/', $code)) { return [400, ['ok' => false, 'error' => 'from']]; }
+    if (!qf_room() || qf_rate_count($who, 'arrive') >= 1) { return [200, ['ok' => true]]; }
+    qf_rate_add($who, 'arrive');
+    $db = qf_db();
+    $q = $db->prepare('SELECT COUNT(*) FROM friends WHERE code = ? AND made >= ?');
+    $q->execute([$code, time() - 86400]);
+    if ((int) $q->fetchColumn() >= QF_FRIENDS_A_DAY) { return [200, ['ok' => true]]; }
+    $db->prepare('INSERT INTO friends (code, made) VALUES (?, ?)')->execute([$code, time()]);
+    return [200, ['ok' => true]];
+}
+
+/** A song's counts, for anyone: each reaction's total, its likes, and its hottest 5 second slot (if it has
+    at least 3 reactions). Read only. */
+function qf_heat(array $in): array
+{
+    $song = $in['song'] ?? '';
+    if (!is_string($song) || !preg_match('/^[A-Za-z0-9_-]{11}$/', $song)) { return [400, ['ok' => false, 'error' => 'song']]; }
+    $db = qf_db();
+    $kinds = ['core' => 0, 'laugh' => 0, 'heart' => 0, 'thanks' => 0, 'ohyeah' => 0, 'letsgo' => 0];
+    $likes = 0;
+    $q = $db->prepare('SELECT what, SUM(n) AS n FROM counts WHERE song = ? GROUP BY what');
+    $q->execute([$song]);
+    foreach ($q as $r) {
+        if ($r['what'] === 'like') { $likes = (int) $r['n']; }
+        elseif (strpos($r['what'], 'react:') === 0 && isset($kinds[substr($r['what'], 6)])) { $kinds[substr($r['what'], 6)] = (int) $r['n']; }
+    }
+    $h = $db->prepare("SELECT bucket, SUM(n) AS n FROM counts WHERE song = ? AND what LIKE 'react:%' AND bucket >= 0 GROUP BY bucket ORDER BY n DESC, bucket ASC LIMIT 1");
+    $h->execute([$song]);
+    $top = $h->fetch();
+    $hot = $top && (int) $top['n'] >= QF_HOT_MIN ? ['at' => (int) $top['bucket'] * 5, 'n' => (int) $top['n']] : null;
+    return [200, ['ok' => true, 'song' => $song, 'kinds' => $kinds, 'likes' => $likes, 'hot' => $hot]];
+}
+
+/** The weekly chart: the five songs with the most Hit My Core since Monday, only songs the machine plays. */
+function qf_chart(): array
+{
+    $db = qf_db();
+    $known = qf_known_songs();
+    $hidden = [];
+    foreach ($db->query('SELECT video FROM hidden') as $r) { $hidden[$r['video']] = true; }
+    $db->prepare('DELETE FROM weekly WHERE week < ?')->execute([qf_week() - 8]); // only the last two months are kept
+    $q = $db->prepare("SELECT song, n FROM weekly WHERE what = 'react:core' AND week = ? ORDER BY n DESC, song ASC LIMIT 40");
+    $q->execute([qf_week()]);
+    $out = [];
+    foreach ($q as $r) {
+        if (!isset($known[$r['song']]) || isset($hidden[$r['song']])) { continue; }
+        $out[] = ['id' => $r['song'], 'n' => (int) $r['n']];
+        if (count($out) === 5) { break; }
+    }
+    return [200, ['ok' => true, 'week' => qf_week(), 'songs' => $out]];
 }
 
 /** The songs Clive approved, still clean by today's gate, and the songs taken off. */
@@ -526,8 +672,11 @@ function qf_feed(): array
     return [200, ['ok' => true, 'songs' => $songs, 'hidden' => $hidden]];
 }
 
-/** One count against a song: a play, a like, or a reaction in its 5 second slot. */
-function qf_count(array $in, string $what): array
+/** One count against a song: a play, a like, or a reaction in its 5 second slot (at: -1 is a reaction
+    on the card, after the song: counted, but not part of any moment). Leg 6: Hit My Core is also counted
+    by week (the chart); a like counts once a day per song from one address, and adds to an approved
+    card's likes (its sender's reward). Nothing about who pressed is kept. */
+function qf_count(array $in, string $what, string $who = ''): array
 {
     $song = $in['song'] ?? '';
     if (!is_string($song) || !preg_match('/^[A-Za-z0-9_-]{11}$/', $song)) { return [400, ['ok' => false, 'error' => 'song']]; }
@@ -540,13 +689,26 @@ function qf_count(array $in, string $what): array
         if (!is_string($k) || !in_array($k, $kinds, true)) { return [400, ['ok' => false, 'error' => 'kind']]; }
         $at = $in['at'] ?? 0;
         if (!is_int($at) && !(is_string($at) && ctype_digit($at)) && !is_float($at)) { return [400, ['ok' => false, 'error' => 'at']]; }
+        $onCard = $at === -1 || $at === '-1';
         $at = (int) $at;
-        if ($at < 0 || $at > 7200) { return [400, ['ok' => false, 'error' => 'at']]; }
-        $bucket = intdiv($at, 5);
+        if (!$onCard && ($at < 0 || $at > 7200)) { return [400, ['ok' => false, 'error' => 'at']]; }
+        $bucket = $onCard ? -1 : intdiv($at, 5);
         $kind = 'react:' . $k;
     }
     if (!qf_room()) { return [503, ['ok' => false, 'error' => 'full']]; }
-    qf_db()->prepare('INSERT INTO counts (song, what, bucket, n) VALUES (?, ?, ?, 1) ON CONFLICT (song, what, bucket) DO UPDATE SET n = n + 1')
+    $db = qf_db();
+    if ($what === 'like' && $who !== '') {
+        if (qf_rate_count($who, 'like:' . $song) >= 1) { return [200, ['ok' => true, 'counted' => false]]; }
+        qf_rate_add($who, 'like:' . $song);
+    }
+    $db->prepare('INSERT INTO counts (song, what, bucket, n) VALUES (?, ?, ?, 1) ON CONFLICT (song, what, bucket) DO UPDATE SET n = n + 1')
         ->execute([$song, $kind, $bucket]);
-    return [200, ['ok' => true]];
+    if ($kind === 'react:core') {
+        $db->prepare('INSERT INTO weekly (song, what, week, n) VALUES (?, ?, ?, 1) ON CONFLICT (song, what, week) DO UPDATE SET n = n + 1')
+            ->execute([$song, $kind, qf_week()]);
+    }
+    if ($what === 'like') {
+        $db->prepare('UPDATE songs SET likes = likes + 1 WHERE video = ?')->execute([$song]);
+    }
+    return [200, ['ok' => true, 'counted' => true]];
 }

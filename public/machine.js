@@ -13,7 +13,7 @@
      qf:win      the reels settled, or a nudge changed the line (out, song, nudged)
      qf:credits  the credits changed (credits, change, why)
      qf:rest     the credits are out and someone tried to spin
-   And window.QF: QF.machine.spin({ free: true }), QF.machine.pause(on), QF.machine.last(), QF.credits.add(n, why),
+   And window.QF: QF.machine.spin({ free: true }) (leg 6: { free: true, jackpot: true } is the set of five's gift), QF.machine.pause(on), QF.machine.last(), QF.credits.add(n, why),
    QF.pickSong(out) (leg 3: the real library, public/library.js). The player and the card are public/player.js. */
 (function () {
 'use strict';
@@ -451,7 +451,8 @@ function spin(opts) {
 	var keep = held.slice();
 	unlight();
 	if (holding) keep.forEach(function (h, i) { if (h) reels[i].classList.add('held'); });
-	var out = choose(holding);
+	// The free jackpot spin of a full set of five (leg 6, crowd.js): a gift said out loud first, never a tease.
+	var out = opts.jackpot ? judge(['gold', 'gold', 'gold']) : choose(holding);
 	var song = QF.pickSong(out);
 	reelsBox.setAttribute('aria-label', 'Three reels turning');
 	say('The reels are turning.');
@@ -559,7 +560,7 @@ document.addEventListener('keydown', function (e) {
 	if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
 	var t = e.target;
 	if (t && t !== document.body && t !== document.documentElement && t !== cabinet && t.closest && t.closest('a,button,input,textarea,select,summary,[contenteditable],[tabindex]')) return;
-	if (!doorOpen() || document.querySelector('.panel:target') || document.querySelector('.deal:not([hidden])')) return;
+	if (!doorOpen() || document.querySelector('.panel:target, .set:target, .chart:target') || document.querySelector('.deal:not([hidden])')) return;
 	e.preventDefault();
 	spin();
 });

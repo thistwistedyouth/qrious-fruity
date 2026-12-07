@@ -357,9 +357,21 @@ function Board(box, colour) {
 	return b;
 }
 var ticker = null, advisory = null;
-var TICKER_LINES = ['LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING', 'IT PAYS OUT IN SONGS, NEVER MONEY', 'EVERY PULL WINS SOMETHING', 'THE SONG PLAYS RIGHT HERE, THEN A CARD POPS OUT'];
+var HOUSE_LINES = ['LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING', 'IT PAYS OUT IN SONGS, NEVER MONEY', 'EVERY PULL WINS SOMETHING', 'THE SONG PLAYS RIGHT HERE, THEN A CARD POPS OUT'];
 // THE NUGGETS, a stand-in set until leg 7: only the examples in PLAN section 16, and the Department's own plain advice.
 // Never a promise of a real outcome, and nothing urges another pull when the credits are low or out.
+var TICKER_LINES = HOUSE_LINES;
+// Leg 6: approved card messages from the feed (crowd.js reads each through the gate again first). None: the house lines.
+function setTicker(lines) {
+	TICKER_LINES = lines && lines.length ? lines : HOUSE_LINES;
+	if (ticker && !attract) ticker.say(TICKER_LINES);
+	var run = !ticker && $('ticker') && $('ticker').querySelector('.run');
+	if (run) {
+		var words = TICKER_LINES.join(' ◆ ') + ' ◆ ';
+		run.children[0].textContent = words;
+		if (run.children[1]) run.children[1].textContent = words;
+	}
+}
 var NUGGETS = {
 	idle: ['GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL.', 'JACKPOTS ARE PAID IN GOOSEBUMPS.', 'DEPARTMENT ADVISORY: EVERY PULL WINS A SONG. SKIP IS FREE.'],
 	spin: ['STIMULUS IN. RESPONSE PENDING.'],
@@ -645,7 +657,9 @@ QF.life = {
 	beat: function () { return { on: beat.on, bpm: beat.bpm, period: beat.on ? beatPeriod(beat.bpm) : 4 }; },
 	attract: function () { return attract; },
 	clock: function () { return T; },
-	stopWords: stopNeon
+	stopWords: stopNeon,
+	ticker: setTicker,
+	still: still
 };
 document.addEventListener('qf:spin', stopNeon);
 update();

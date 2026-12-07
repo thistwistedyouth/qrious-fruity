@@ -589,3 +589,104 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .sendsheet .close{min-height:40px;margin-top:0}
 }
 .gatecard .help{text-align:left;margin:0}
+
+/* ---------- the crowd and the share (leg 6, brief 06): reactions, the card's Like and Share, gold, the set, the chart ---------- */
+/* THE REACTIONS: under the screen while a song is up (in the advisory's place on a phone), and on the card */
+.reacts{display:flex;flex-direction:column;gap:3px}
+.reacts[hidden]{display:none}
+.rkeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,minmax(0,1.3fr));gap:5px}
+.rk{position:relative;min-height:40px;padding:2px;border-radius:10px;border:1px solid #4b5299;background:#141a3d;color:#eef0ff;display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.1;transition:background .3s ease,border-color .3s ease}
+.rk .re{font-size:19px;line-height:1}
+.rk:not(.word) .rw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rk.word{font-weight:700;color:var(--amber-hi);border-color:#7a5a14;background:#2b2210;white-space:nowrap}
+.rk .rn{font:400 15px/1 var(--led);color:var(--cyan)}
+.rk .rn:empty{display:none}
+.rk.bump{animation:bump .45s ease}
+.rline{font-size:10.5px;line-height:1.2;color:var(--dim);text-align:center}
+@keyframes bump{40%{transform:scale(1.12)}}
+@media (max-width:899px){.reacting .advisory{display:none}}
+
+/* the card: a tag over it, the reactions, Like and Share in their own row, a line that says what happened */
+.ctag{font:400 20px/1 var(--led);color:var(--amber);text-shadow:0 0 6px #ff9d00;letter-spacing:.06em;text-align:center}
+.ctag[hidden]{display:none}
+.cardkeys{display:block}
+.cardshare{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cardshare .ck,.certsheet .ck{border-style:solid;border-color:#4b5299;background:#141a3d;color:#eef0ff;cursor:pointer;transition:background .3s ease,border-color .3s ease,color .3s ease}
+.ck[hidden]{display:none}
+.ck.like[aria-pressed="true"]{border-color:#ff8fbf;background:#3a0f2a;color:#ffd6ec}
+.cstatus{min-height:1.35em;font-size:12px;line-height:1.35;color:var(--cyan);text-align:center;overflow-wrap:anywhere}
+.deal.going .ctag,.deal.going .cardshare,.deal.going .cstatus{opacity:0}
+.deal .ctag,.deal .cardshare,.deal .cstatus{transition:opacity .35s ease}
+/* a rare gold card: a gold edge, kept in the set */
+.tarot.rare .front{background:linear-gradient(180deg,#fff6dc,#f1dca8);border:3px solid #e5b93c;box-shadow:0 0 0 5px #3a2a08,0 0 0 8px #e5b93c,0 18px 40px rgba(0,0,0,.6),0 0 50px rgba(255,200,87,.6)}
+
+/* Oh Yeah! and Let's Go! spin out (adapted from qrioustherapy.com, docs/SOURCES.md); the effects layer */
+.spinwords{position:fixed;left:0;right:0;top:0;bottom:0;z-index:27;pointer-events:none;overflow:hidden}
+.sw{position:absolute;font:400 34px/1 var(--sign);color:var(--amber-hi);text-shadow:0 0 6px #ff9d00,0 0 18px #ff6a00;white-space:nowrap;opacity:0;transform:translate(-50%,-50%);animation:sw-spin 1.5s cubic-bezier(.5,0,.4,1) forwards}
+.sw.still{animation:sw-fade 1.4s ease forwards}
+@keyframes sw-spin{0%{opacity:0;transform:translate(-50%,-50%) scale(.05) rotate(0deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(200deg)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(360deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(620deg)}}
+@keyframes sw-fade{0%,100%{opacity:0;transform:translate(-50%,-50%)}30%,70%{opacity:1;transform:translate(-50%,-50%)}}
+.fxlayer{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:27;pointer-events:none}
+.fxlayer[hidden]{display:none}
+
+/* the set of five: its cards everywhere, a gold one glowing; on a phone a small key beside the plate opens it */
+.cap{font:400 11px/1.2 var(--text);letter-spacing:.2em;color:var(--amber)}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.five li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:8px;border:1px dashed var(--rule);color:#8a82ab;font-size:10px}
+.five li.won{border:1px solid var(--amber);background:#2b2210;color:var(--amber-hi)}
+.five li.gold{border-color:#ffd98a;box-shadow:0 0 10px rgba(255,200,87,.55)}
+.five .ic{width:26px;height:26px}
+.setcert[hidden]{display:none}
+.setkey{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 7px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--amber);text-decoration:none;font:400 15px/1 var(--led);letter-spacing:.04em}
+.setkey[hidden]{display:none}
+.pips{display:flex;gap:3px}
+.pips i{width:8px;height:8px;border-radius:50%;border:1px solid #6b5f86}
+.pips i.won{background:var(--amber);border-color:var(--amber)}
+.pips i.gold{background:#ffd98a;border-color:#ffd98a;box-shadow:0 0 5px #e5b93c}
+.setclose,.chartclose{display:none}
+
+/* the weekly chart */
+.chart{display:none;flex-direction:column;gap:6px}
+.chart[hidden]{display:none!important}
+.chartlist{list-style:decimal;padding-left:20px;display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.3;color:var(--soft)}
+.chartlist li{padding-left:2px}
+.chartlist .cs{display:inline}
+.chartlist .cn{float:right;margin-left:8px;font:400 16px/1.1 var(--led);color:var(--amber)}
+.chartlist .empty{list-style:none;margin-left:-20px;color:var(--dim)}
+.odds{position:relative}
+.oddskey{position:absolute;inset:0;z-index:1;border-radius:6px}
+.oddskey[hidden]{display:none}
+
+/* the certificate, the resting notice's Share */
+.certsheet{align-items:center;text-align:center}
+.certfive{display:flex;gap:12px;justify-content:center;color:var(--amber)}
+.certfive .ic{width:30px;height:30px}
+.certsheet .sfgo,.certsheet .ck{align-self:stretch;min-height:44px;border-radius:12px;font-weight:700}
+.certsheet .sfgo[hidden],.certsheet .ck[hidden]{display:none}
+.restshare{background:none;border:0;padding:0;color:var(--cyan);text-decoration:underline;font-size:13px}
+.restshare[hidden]{display:none}
+
+/* a phone: the set and the chart open over the cabinet and close with one tap */
+@media (max-width:899px){
+  #set:target,#chart:target{
+    display:flex;position:fixed;left:14px;right:14px;top:50%;transform:translateY(-50%);z-index:21;flex-direction:column;gap:10px;
+    padding:16px;border-radius:16px;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:2px solid var(--amber);
+    box-shadow:0 0 0 4px #3a1d10,0 0 0 100vmax rgba(5,4,15,.88);font-size:13px;color:var(--soft)
+  }
+  #set:target .setclose,#chart:target .chartclose{display:flex}
+  .chartlist{font-size:14px}
+}
+@media (min-width:900px){
+  .setkey,.oddskey{display:none}
+  .left{position:relative}
+  .chart{display:flex;position:absolute;left:14px;right:14px;top:14px;z-index:2;padding:10px 12px;border-radius:10px;background:rgba(5,4,15,.74);border:1px solid rgba(255,200,87,.4)}
+  .rk .rw{font-size:11px}
+  .rk:not(.word){flex-direction:column;gap:1px;min-height:52px}
+  .rk:not(.word) .rw{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;text-align:center}
+  .rk .re{font-size:18px}
+  .sw{font-size:46px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sw{animation:sw-fade 1.4s ease forwards}
+  .rk.bump{animation:none}
+}

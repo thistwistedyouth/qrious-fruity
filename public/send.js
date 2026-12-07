@@ -9,7 +9,9 @@
    - Ordinary: filed for Clive; +2 free credits through a one-time code; a ticket kept on this device
      collects +10 if Clive approves it. Five a day from one device (and from one address, on the server).
    THE FEED: songs Clive approved join the library (each read by the gate again here); songs he hid leave.
-   Kept on this device: qf.sent (the tickets), qf.codes (a +2 code not yet collected), qf.sends (today's count). */
+   Kept on this device: qf.sent (the tickets), qf.codes (a +2 code not yet collected), qf.sends (today's count).
+   Leg 6: the feed also says 'qf:feed' { songs } on document (the ticker and shared cards in crowd.js), and an approved
+   song's ticket is kept after its +10, so it can collect +5 for every 10 likes on its card. */
 (function () {
 'use strict';
 
@@ -37,29 +39,34 @@ function addCredits(n, why) { if (n > 0 && window.QF && QF.credits) QF.credits.a
 function machineSays(text) { if (window.QF && QF.machine && QF.machine.say) QF.machine.say(text); }
 
 /* ---------------------------------------------------------------- the feed */
+// Leg 6: the ticker and a shared song's card wait for this ('qf:feed' { songs }: the approved songs that joined, each read by the gate above).
+var toldYet = false;
+function told(list) { if (toldYet) return; toldYet = true; document.dispatchEvent(new CustomEvent('qf:feed', { detail: { songs: list } })); }
 function feed() {
-	if (!on('feed') || !window.fetch) return;
+	if (!on('feed') || !window.fetch) { told([]); return; }
 	window.fetch(API + 'feed.php', { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
 		var lib = window.QF_LIBRARY;
-		if (!d || !d.ok || !Array.isArray(lib)) return;
+		if (!d || !d.ok || !Array.isArray(lib)) { told([]); return; }
 		var hidden = Array.isArray(d.hidden) ? d.hidden : [];
 		for (var i = lib.length - 1; i >= 0; i--) {
 			if (hidden.indexOf(lib[i].id) !== -1 && lib.length > 12) lib.splice(i, 1);
 		}
-		var have = {};
+		var have = {}, fresh = [];
 		lib.forEach(function (s) { if (s.ref) have[s.ref] = true; });
 		(Array.isArray(d.songs) ? d.songs : []).forEach(function (s) {
 			if (!s || typeof s.id !== 'string' || !/^[A-Za-z0-9_-]{11}$/.test(s.id) || !NAMES[s.genre] || have[s.ref]) return;
 			var card = String(s.card || ''), by = String(s.by || 'Anonymous');
 			// The gate reads every visitor's words again before this page shows them.
 			if (!G || G.check(card) !== 'clear' || G.nickname(by).kind !== 'clear') return;
-			lib.push({
+			fresh.push({
 				id: s.id, title: String(s.title || 'A song sent in').slice(0, 150), artist: String(s.artist || 'YouTube').slice(0, 80),
 				genre: s.genre, bpm: Math.max(40, Math.min(220, Number(s.bpm) || 100)), start: Math.max(0, Number(s.start) || 0),
 				dark: !!s.dark || s.genre === 'moon', jackpot: false, card: card.slice(0, MAX), by: G.nickname(by).shown, ref: String(s.ref || '')
 			});
 		});
-	}).catch(function () { /* no server today: the starter library plays on */ });
+		fresh.forEach(function (s) { lib.push(s); });
+		told(fresh);
+	}).catch(function () { told([]); /* no server today: the starter library plays on */ });
 }
 
 /* ---------------------------------------------------------------- free credits: the +2 codes and the +10 tickets */
@@ -83,10 +90,12 @@ function collect() {
 	post('claim.php', { tickets: tickets }).then(function (d) {
 		if (!d.ok) return;
 		var done = Array.isArray(d.done) ? d.done : [];
+		// Leg 6: an approved song's ticket stays on the device after its +10, to collect its likes reward.
 		keep('qf.sent', load('qf.sent', []).filter(function (s) { return done.indexOf(s.ticket) === -1; }));
 		if (d.credits > 0) {
 			addCredits(d.credits, 'approved');
-			machineSays('The Department approved your song. ' + d.credits + ' credits added.');
+			var likes = Number(d.likes) || 0, ok = d.credits - likes;
+			machineSays((ok > 0 ? 'The Department approved your song. ' + ok + ' credits added. ' : '') + (likes > 0 ? 'Your card was liked: ' + likes + ' credits added.' : ''));
 		}
 	}).catch(function () { /* next visit */ });
 }
