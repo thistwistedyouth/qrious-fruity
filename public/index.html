@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#05040f">
 <link rel="preload" href="fonts/monoton-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/vt323-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
-<script src="switches.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script src="switches.js?v=5"></script>
 <script src="door.js?v=2"></script>
 <script src="library.js?v=3" defer></script>
 <script src="machine.js?v=3" defer></script>
@@ -29,6 +29,9 @@
 <script src="fx/exit-dust.js?v=4" defer></script>
 <script src="life.js?v=4" defer></script>
 <script src="sound.js?v=4" defer></script>
+<!-- the server (leg 5): the safety gate first, then the send panel, the free-credit codes and the feed -->
+<script src="gate.js?v=5" defer></script>
+<script src="send.js?v=5" defer></script>
 <!-- With scripts off the page may scroll, so the plain list under the cabinet can be reached. -->
 <noscript><style>html,body{height:auto;overflow:auto}.door{display:none!important}</style></noscript>
 </head>
@@ -161,8 +164,9 @@
 <aside class="slot" id="slot" aria-label="Send a song in">
 <h2>Send a song in, +2</h2>
 <div class="coinslot" aria-hidden="true"><span></span></div>
-<p class="note">THE SLOT IS NOT OPEN YET</p>
-<p class="small">Soon: paste a YouTube link, choose its card, and say why the song works for you. Clive reads every one.</p>
+<p class="note">THE SLOT IS OPEN</p>
+<p class="small">Paste a YouTube link, choose its card, and say why the song works for you. Clive reads every one.</p>
+<a class="slotgo" href="#send">Send a song in</a>
 <div class="pays" role="group" aria-label="What sending a song in earns">
 <p class="tile"><span class="k">SEND ONE IN</span> <span class="v v-green">+2 CREDITS</span></p>
 <p class="tile"><span class="k">IF APPROVED</span> <span class="v v-amber">+10 MORE</span></p>
@@ -191,11 +195,36 @@
 <!-- THE PANELS: they open over the cabinet from the foot and close with one tap. They work with scripts off. -->
 <section class="panel" id="send" aria-labelledby="send-h">
 <a class="shade" href="#machine" tabindex="-1" aria-hidden="true"></a>
-<div class="sheet">
+<div class="sheet sendsheet">
 <h2 id="send-h">Send a song in, +2</h2>
-<p class="note">THE SLOT IS NOT OPEN YET</p>
-<p>The Department is still installing the machine. When the slot opens you will be able to paste a YouTube link, choose its tarot card, and say why the song works for you. Your words go on the card.</p>
-<p>Clive reads every one before it can play. Sending a song in earns 2 credits, and 10 more if it is approved.</p>
+<p class="note" id="send-off">THE SLOT NEEDS SCRIPTS SWITCHED ON</p>
+<!-- THE SEND PANEL (PLAN section 8). send.js shows it; the safety gate reads the message and the nickname here and again on the server. -->
+<form class="sendform" id="sendform" action="#send" novalidate hidden>
+<p class="sfrow"><label for="sf-link">The YouTube link</label>
+<input id="sf-link" name="link" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://youtu.be/..." aria-describedby="sf-found"></p>
+<p class="sfhint" id="sf-found" aria-live="polite"></p>
+<fieldset class="sfcards">
+<legend>Its tarot card</legend>
+<div class="sfkeys">
+<label><input type="radio" name="genre" value="sun"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-sun"/></svg>Sun</span></label>
+<label><input type="radio" name="genre" value="star"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-star"/></svg>Star</span></label>
+<label><input type="radio" name="genre" value="moon"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-moon"/></svg>Moon</span></label>
+<label><input type="radio" name="genre" value="lovers"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-lovers"/></svg>Lovers</span></label>
+<label><input type="radio" name="genre" value="strength"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-strength"/></svg>Strength</span></label>
+</div>
+</fieldset>
+<p class="sfrow"><label for="sf-msg">Why does this one work for you? <span class="sfsub">(This goes on the tarot card)</span></label>
+<textarea id="sf-msg" name="message" rows="2" maxlength="125" aria-describedby="sf-count sf-msg-note"></textarea></p>
+<p class="sfhint"><span id="sf-count">0 of 125</span> <span id="sf-msg-note" aria-live="polite"></span></p>
+<p class="sfrow"><label for="sf-nick">Your nickname <span class="sfsub">(left blank, it says Anonymous)</span></label>
+<input id="sf-nick" name="nickname" type="text" maxlength="24" autocomplete="off" placeholder="Anonymous" aria-describedby="sf-nick-note"></p>
+<p class="sfhint" id="sf-nick-note" aria-live="polite"></p>
+<p class="sftrap" aria-hidden="true"><label for="sf-extra">Leave this empty</label><input id="sf-extra" name="extra" type="text" tabindex="-1" autocomplete="off"></p>
+<button type="submit" class="sfgo" id="sf-go">File it with the Department, +2</button>
+<p class="sferr" id="sf-error" role="alert"></p>
+<p class="small">Clive reads every one before it can play. If he approves it, 10 more credits. Five a day.</p>
+</form>
+<div class="sendout" id="sendout" hidden></div>
 <a class="close" href="#machine">Close</a>
 </div>
 </section>
@@ -214,6 +243,7 @@
 <li>Credits are free. You start with 10 and get 5 more each day. They are never sold, and nothing here is worth money.</li>
 <li>When the credits run out, the machine rests until dawn.</li>
 <li>The sound is made by the page itself and starts with your first pull. The speaker key beside the ticker turns it off, and your device remembers.</li>
+<li>Send a song in: paste its YouTube link, choose its card and say why it works for you. You get 2 credits at once, and 10 more if Clive approves it. He reads every one before it can play.</li>
 </ul>
 <p class="note">THE SONGS PLAY NOW. THE CARDS CARRY THE DEPARTMENT'S OWN WORDS UNTIL PEOPLE SEND SONGS IN.</p>
 <a class="close" href="#machine">Close</a>
@@ -225,8 +255,8 @@
 <div class="sheet">
 <h2 id="privacy-h">Privacy</h2>
 <p>No accounts. No email addresses. No cookies. No analytics.</p>
-<p>Today the server keeps nothing at all. Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off and that it has warmed up once, in its own storage (not a cookie). They are never sent anywhere. Clearing your browser's data clears them, and you start again with 10 free credits.</p>
-<p>When it is finished it will keep only this: the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays), and anonymous codes for credits. Your credits live on your own device. To slow robots down, the server may keep a scrambled form of an address for one day, never the address itself.</p>
+<p>The server keeps only this: the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays), and anonymous one-time codes for free credits. To slow robots down it keeps a scrambled form of your address for one day, never the address itself. Messages the safety gate holds are kept for Clive to read and are never shown to anyone else.</p>
+<p>Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off, that it has warmed up once, and the tickets for songs you sent in (so it can collect your credits if Clive approves one), in its own storage (not a cookie). Clearing your browser's data clears them, and you start again with 10 free credits.</p>
 <p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com), and only when you press play. Once you press play, YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>
 <a class="close" href="#machine">Close</a>
 </div>
@@ -339,7 +369,7 @@
 </ul>
 <!-- end of the song list -->
 <h3>Privacy</h3>
-<p>No accounts, no email addresses, no cookies, no analytics. Today the server keeps nothing at all; your own device keeps your credits and your 18+ answer. When the machine is finished it will keep only the songs people send in (the link, the card, the message and the nickname), counts against each song, and anonymous codes for credits.</p>
+<p>No accounts, no email addresses, no cookies, no analytics. The server keeps only the songs people send in (the link, the card, the message and the nickname), counts against each song, anonymous codes for free credits, and, for one day, a scrambled form of an address to slow robots down. Your own device keeps your credits and your 18+ answer.</p>
 <p>For adults, 18 or over. It pays out in songs, never money. Gambling help in the UK: <a href="https://www.gamcare.org.uk/" rel="noopener noreferrer">gamcare.org.uk</a>.</p>
 </section>
 </noscript>

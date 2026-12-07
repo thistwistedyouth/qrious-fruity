@@ -534,3 +534,58 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
 /* while the card turns to dust, its keys fade away with the shade */
 .deal .cardkeys,.deal .soon,.deal .cardmain,.deal .help{transition:opacity .35s ease}
 .deal.going .cardkeys,.deal.going .soon,.deal.going .cardmain,.deal.going .help{opacity:0}
+
+/* ---------- the send panel (leg 5, brief 05): PLAN section 8, plain; leg 7 makes it the show ---------- */
+.sendsheet{gap:6px;padding:14px 16px}
+.sendsheet h2{font-size:18px}
+.sendform{display:flex;flex-direction:column;gap:5px}
+.sendform[hidden],.sendout[hidden]{display:none}
+.sfrow{display:flex;flex-direction:column;gap:3px}
+.sfrow label,.sfcards legend{font-weight:600;font-size:13px;color:var(--amber-hi)}
+.sfsub{font-weight:400;color:var(--dim)}
+.sendform input[type=url],.sendform input[type=text],.sendform textarea{
+  width:100%;font:400 15px/1.35 var(--text);color:var(--ink);background:var(--night-2);
+  border:1px solid var(--rule);border-radius:8px;padding:7px 9px
+}
+.sendform textarea{resize:none;height:3.4em}
+.sendform input:focus,.sendform textarea:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 3px rgba(139,233,255,.3)}
+.sendform input::placeholder,.sendform textarea::placeholder{color:#6f6890}
+.sfhint{min-height:1.2em;font-size:12px;line-height:1.3;color:var(--dim)}
+.sfhint:empty{min-height:0}
+#sf-found{color:var(--cyan)}
+#sf-nick-note,#sf-msg-note{color:var(--amber-hi)}
+#sf-msg-note .help{display:inline}
+.sfcards{border:0;margin:0;padding:0;min-width:0}
+.sfcards legend{padding:0;margin-bottom:3px}
+.sfkeys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.sfcards label{position:relative;display:block}
+.sfcards input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sfcards span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);font-size:11px;color:var(--soft);transition:background .3s ease,border-color .3s ease}
+.sfcards .ic{width:22px;height:22px}
+.sfcards input:checked+span{border-color:var(--amber);background:#2b2210;color:var(--amber-hi);box-shadow:0 0 10px rgba(255,200,87,.35)}
+.sfcards input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
+.sftrap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sfgo{
+  min-height:46px;margin-top:2px;border-radius:12px;border:2px solid #ff9ccf;background:linear-gradient(180deg,var(--pink),#c3166d);color:#fff;
+  font-weight:700;font-size:15px;letter-spacing:.03em;box-shadow:0 0 14px rgba(255,79,163,.45),inset 0 -4px 0 rgba(0,0,0,.25)
+}
+.sfgo:disabled{opacity:.7}
+.sferr{font-size:13px;line-height:1.35;color:#ffb0b0}
+.sferr:empty{display:none}
+.sendout{display:flex;flex-direction:column}
+.gatecard{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.5}
+.gatecard h3{font:700 18px/1.25 var(--card);color:var(--amber-hi);margin:0}
+.gatecard.safety h3,.gatecard.gentle h3,.gatecard.quiet h3{font-family:var(--text);color:var(--cream)}
+.gatecard .lead{color:var(--amber-hi)}
+.gatecard .help a,#sf-msg-note a{color:var(--cyan);font-weight:700}
+.gatecard .aside{font-size:12px;color:var(--dim)}
+.gatecard .ref{font:400 18px/1.1 var(--led);color:var(--cyan)}
+.gatecard h3.note{font:400 24px/1.05 var(--led);color:var(--amber);text-shadow:0 0 6px #ff9d00;letter-spacing:.04em}
+.slotgo{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;border:1px solid var(--amber);background:#3a2a08;color:var(--amber-hi);font-weight:700;text-decoration:none;letter-spacing:.04em}
+.slotgo:hover{color:#fff}
+@media (max-height:700px){
+  .sendsheet{padding:12px 14px;gap:4px}
+  .sendsheet .small{font-size:10.5px}
+  .sendsheet .close{min-height:40px;margin-top:0}
+}
+.gatecard .help{text-align:left;margin:0}

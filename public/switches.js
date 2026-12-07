@@ -34,5 +34,9 @@ window.QF_SWITCHES = {
 	odds_board: true,     // the odds board's tiles change with what the player does
 	attract: true,        // attract mode after 20 seconds with nothing pressed (never while the machine rests)
 	sound: true,          // sound made in the page, from the first pull. Off: no sound and no mute key
-	buzz: true            // a short buzz as each reel lands, on phones that allow it
+	buzz: true,           // a short buzz as each reel lands, on phones that allow it
+	// leg 5 (brief 05): the server. The safety gate itself has no switch: it is never turned off.
+	send: true,           // the Send a song in panel (off: the panel says the slot needs scripts, and nothing can be typed)
+	server: true,         // the page talks to the server: filing songs, and collecting the +2 and +10 free credits
+	feed: true            // songs Clive has approved join the machine, and songs he hid leave it
 };

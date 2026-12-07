@@ -1,3 +1,14 @@
 .claude/
 node_modules/
+# The server's database: made by the server itself in public/data/ on the live site, never put in the repo.
+# (On a computer used for testing, QF_DATA_DIR points the scripts at a folder outside the project.)
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+public/data/*
+!public/data/.htaccess
+!public/data/README.md
 __pycache__/
