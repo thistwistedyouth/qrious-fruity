@@ -2,6 +2,8 @@
 
 AT THE ONE STOP (7 Dec 2026): leg 8 is done. The relay waits for Clive's reply to the stop checklist (`docs/RELAY.md`, leg 8) before leg 9.
 
+CLIVE'S ANSWERS SO FAR (8 Dec 2026, in `DECISIONS.md`): the jackpot's label stays "JACKPOT: a Ren song" (no change needed, it already says so); typed notes on a sealed spin stay OFF (card 12 answered); the lock on `/admin/` is "not yet", so the desk stays refused; Fly By Words songs are written up as brief `docs/steps/08b-fly-by-words-songs.md`, NOT BUILT until he has read it and said yes. STILL TO COME from him before leg 9: the songs (`tools/library/PICKS.md`), the nuggets and pearls, the gate's results on the hopeful messages, five minutes on his phone, the words on the three safety cards, the paintings.
+
 ## Now (7 Dec 2026)
 RELAY 1 IS AT THE ONE STOP. Legs 1 to 8 are done (brief 07b between 7 and 8). https://qriousfruity.com/ asks once if you are 18 or over; a pull of the lever wins a song (200 credits, never sold), the song plays in the cabinet's screen and a tarot card pops out after it. Since leg 8 the machine also:
 - REMEMBERS YOU, in your own browser only: "Welcome back. Last time it dealt you ..."; the deck key holds the last 30 cards won, each with a ticket (See it, Share, Ticket picture).

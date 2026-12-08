@@ -23,6 +23,10 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 2026-12-07: All ten ways to come back and share except "listen together"; the relay drafts the first 100 nuggets for Clive to approve at the stop.
 
 - 2026-12-07: More credits, and SPIN during a song: "Please could you also increase credits to 200 and pressing spin again while video is on brings the fruit machine back spinning." (This replaces "10 to start" above, the most held of 30 below, and leg 3's "SPIN waits while a song is out".)
+- 2026-12-08: At the stop, the jackpot's label: "JACKPOT: a Ren song". ("Powered by Ren" is not asked for now.)
+- 2026-12-08: At the stop, typed notes on a spin sent to a friend (card 12): "Leave them off".
+- 2026-12-08: Fly By Words songs: "Ok can we add songs from Fly By Words to play? Or can we copy them over or import them?" They are not on YouTube; his answer: "No, write up option 2" (play them from flybywords.com). Written up as brief 08b; nothing is built until he has read it.
+- 2026-12-08: At the stop, the lock on `/admin/` at 20i: "Not yet, I will do it later". The desk stays refused to everyone until then.
 
 ## Made for him with brief 07b, between legs 7 and 8 (each easy to undo; the why is in `docs/steps/07b-credits-200-spin-during-a-song.md`)
 - 200 is both the start and the most a device can hold; the 5 a day and every other way to earn are unchanged.
