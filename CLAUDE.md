@@ -54,6 +54,7 @@ The uploader only removes files it uploaded itself, so what the server makes (th
 | `docs/RELAY.md` | How a leg runs, the legs, the baton |
 | `docs/ART.md` | The Ideogram prompts and where the painting goes |
 | `docs/SOURCES.md` | What was copied from my other projects (from leg 1) |
+| `PARTS.md` | What this project offers other builds, one line each; the garage on qriouscoding.com reads it. Keep a part's line true when it changes |
 | `docs/steps/` | One brief for each leg |
 | `docs/diary/` | The project's own diary |
 | `docs/BRIEF.md`, `docs/REPORT.md` | The blank brief, and the shape of every report |

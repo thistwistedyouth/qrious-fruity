@@ -1,0 +1,56 @@
+# PARTS: what Qrious Fruity offers other builds
+
+Purpose: the parts of this project worth taking into another build, one line each | Read when: planning a new build that could borrow from here, or changing a part listed below (keep its line true) | Last true: 2026-12-08
+
+This file is read by the garage on qriouscoding.com (behind the members' door), which lists the parts of every project in one place and points back here. Keep the facts here, not there.
+
+HOW A PART IS TAKEN: copy the files into the new project (never load them from this site), then add one line to the new project's `docs/SOURCES.md`: the file, "qrious-fruity" and its path, the save it was copied at, and what was changed. This project's own `docs/SOURCES.md` is the model.
+
+TAKE FROM THE FIRST HOME. Many of the visuals here are copies (see `docs/SOURCES.md`): the Fly By Words effects in `public/fx/`, the Wish Machine's safety gate, the reaction words from Qrious Therapy. For those, copy from the project they came from, unless you want this project's changes too.
+
+THIS REPO IS PUBLIC, so anyone can read these files. A part made of Clive's own words or picks is his: ask him before it goes on a site that is not his.
+
+## Graphic and text effects (made here)
+
+| Part | What it does | Files | Needs | Watch for |
+|---|---|---|---|---|
+| The keepsakes | Story-sized pictures drawn on the device: a prize card, a certificate, a ticket. Nothing sent to make them | `public/keepsake.js` | The site's own fonts and symbols | Any typed words go through the safety gate again before they are drawn |
+| The life | The breathing neon, the bulbs, the glass, the colour mood of each win, a Fly By Words visual behind | `public/life.js` (with `public/fx/`) | `public/fx/lvm-lite.js`, the small stand-in for Fly By Words' engine | Nothing flashes; still under Less motion |
+| The spinning reaction words | "Oh Yeah!", "Let's Go!" spinning in with an amber glow, a plain fade for Less motion | `sw-spin` and `sw-fade` in `public/style.css` | Nothing | First made in Qrious Therapy (`docs/SOURCES.md`) |
+| The Department's nuggets | About 100 short advisory lines in the Department's voice, tagged by moment, for an LED display | `public/nuggets.js` (all shown in `tools/library/NUGGETS.md`) | Nothing | They play with gambling words: reword them for a site that is not a game of chance |
+
+## Sound
+
+| Part | What it does | Files | Needs | Watch for |
+|---|---|---|---|---|
+| Made sounds | Ticks, thunks, a coin, chimes, a buzz on phones that allow it, all made in the browser with no sound files; mute remembered on the device | `public/sound.js` | Nothing | Starts only after the visitor's first press, and goes quiet when the page is hidden |
+
+## Content (lists to reuse)
+
+| Part | What it does | Files | Needs | Watch for |
+|---|---|---|---|---|
+| The starter song library | 39 songs, each with a YouTube id checked to play when embedded, a genre (sun, star, moon, lover), speed, start point, Dark mark and a card message | `public/library.js` (made by `tools/library/build.py` from `tools/library/spec.py`; picks in `tools/library/PICKS.md`) | Nothing | Change `spec.py` and rebuild. Respect the Dark mark |
+| The pearls | 148 opening lines from Clive's LineSwiper microbooks, each with its title and link and a credit line | `public/pearls.js` (made by `tools/pearls/build.py`; all shown in `tools/pearls/PEARLS.md`) | Nothing | Books on hard subjects were left out on purpose: keep them out |
+
+## Play
+
+| Part | What it does | Files | Needs | Watch for |
+|---|---|---|---|---|
+| The YouTube player in privacy mode | A song plays in its own screen, never by itself, nothing laid over it; a Dark song asks first and ends with a support line | `public/player.js` | YouTube's nocookie player | YouTube's own player does set things on the device: say so in a site's promise |
+| The 18+ door | Asked once before the page paints, the answer kept on the device | `public/door.js` | Nothing | |
+| The Daily Draw and the deck | One free draw a day, the cards a device has won, a sealed spin to send a friend | `public/return.js`, `public/deck.js`, `public/notes.js` | Nothing on the server for the draw | A friend sees only the Department's notes, never typed words |
+
+## Safety and the server
+
+| Part | What it does | Files | Needs | Watch for |
+|---|---|---|---|---|
+| The safety gate, browser and server | The Wish Machine's gate grown: the same phrases written into both from one data file, plus a nickname check | `public/gate.js`, `public/api/gate.php`, `tools/gate/phrases.json`, `tools/gate/build.js` | PHP on the host for the server half | COPY IT WHOLE, WITH ITS TESTS (`tools/gate/test.js`, `tools/gate/server-test.php`). It has grown apart from the Wish Machine's copy |
+| Sending something in, held for a person | A visitor sends a song and a message; nothing is shown until Clive has read it at the admin desk | `public/send.js`, `public/api/submit.php`, `public/admin/` | PHP and a small database the server makes in `public/data/` | Never put a database file in the repo. The admin lock is set by Clive at the host |
+
+## Plumbing
+
+| Part | What it does | Files | Needs | Watch for |
+|---|---|---|---|---|
+| The upload on every save | As in the Wish Machine | `.github/workflows/publish.yml`, `.github/scripts/ftp-seed-state.sh` | The four upload secrets, typed by Clive | The uploader only removes files it uploaded itself, so the server's database is never touched |
+| A switch for every part | As in the Wish Machine | `public/switches.js` | Nothing | |
+| Loading late | Parts that load only when they are asked for, to keep the first load light | `tools/late-load.txt`, `public/return.js` | Nothing | |
