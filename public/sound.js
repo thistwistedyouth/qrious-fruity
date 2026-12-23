@@ -2,7 +2,7 @@
    Every sound is made here, in the browser (Web Audio): no sound files, nothing fetched. Reel ticks while the reels turn,
    a soft thunk as each reel stops, a coin dropping in as a credit is spent, a chime for the payout, a longer one for the jackpot.
    NOTHING IS MADE BEFORE THE FIRST PULL: the browser's sound engine is only started by a pull (a press of SPIN, the lever,
-   Space or Enter). The mute key beside the ticker is always there, and the device remembers it (its own storage, not a cookie).
+   Space or Enter). The Sound key is in the CHANGE THEME menu, and the device remembers it (its own storage, not a cookie).
    A short buzz as each reel lands, on phones that allow a page to buzz (Android does; iPhones do not). Mute stops the buzz too.
    Everything is quiet while the page is hidden: the sound engine is suspended until the page is seen again. */
 (function () {
@@ -21,6 +21,7 @@ function drawKey() {
 	if (!key) return;
 	key.hidden = false;
 	key.setAttribute('aria-pressed', muted ? 'true' : 'false');
+	var w = key.querySelector('.mw'); if (w) w.textContent = muted ? 'Sound is off' : 'Sound is on';
 	key.title = muted ? 'Sound is off. Press to turn it on.' : 'Sound is on. Press to turn it off.';
 }
 if (key) key.addEventListener('click', function () {

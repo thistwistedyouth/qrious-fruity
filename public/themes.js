@@ -1,31 +1,7 @@
-/* Qrious Fruity: the theme engine (relay 2, leg 1, brief 09; docs/RELAY-2.md).
-
-   A THEME IS DATA. It changes how the reels are drawn, what they are called on the reels, the jackpot's name, the
-   words on the displays, and which songs play. THE FIVE CARDS UNDERNEATH NEVER CHANGE (sun, star, moon, lovers,
-   strength, with wild and gold), so the deck, the set of five, share links, sealed spins, the chart and the database
-   go on working in every theme. The list below holds what the THEME panel needs; the rest of a theme arrives in
-   public/themes/<id>/theme.js, which calls QF.themes.add(id, {...}), fetched only when the theme is chosen. What a
-   theme may hold is written out in docs/steps/09-make-room-the-theme-engine-christmas-songs.md.
-
-   WHICH SONGS A THEME PLAYS: a song's `themes` list names the themes it is in. An empty list is the usual mix.
-   A theme never plays a song from outside itself, the usual mix never plays a STRONG one, and a STRONG song plays
-   only in a STRONG theme whose advisory the visitor has accepted this visit (QF.themes.accept).
-
-   THE ADVISORY (relay 2, leg 4, brief 12): a STRONG theme never opens before its advisory is accepted, however it was
-   asked for: the THEME panel, a theme link, the last choice on this device, a shared song, or a theme made at the desk.
-   There is ONE door to a STRONG theme, set() below, and it asks. Until the yes, the machine stays in the calm theme it
-   was in. If the advisory cannot be shown, the theme does not open. A yes lasts for this visit (this tab, qf.ok in its
-   session storage). The advisory itself is public/advisory.js, fetched only when it is needed.
-
-   WHICH THEME OPENS FIRST: a theme link (?t=christmas), then the visitor's last choice, then a theme in season, then
-   the usual mix. The choice is kept on this device only (qf.theme), never sent.
-
-   THE DESK (relay 2, leg 3, brief 11): what Clive changes at his desk arrives with the feed (send.js hands it to
-   QF.themes.desk) and is LAID OVER the files: songs added or edited, the bin, a theme switched off, its words, dates
-   and order, and themes made at the desk, which borrow the look of a theme from the files.
-
-   This file is in the page's head and runs before the page is drawn, so the theme that is to open can ask for its
-   own file in time for the reels to be drawn once, in the right look. */
+/* Qrious Fruity: the theme engine (relay 2). How it works, and what a theme may hold: docs/THEMES.md.
+   A theme is data: it changes the reels, the words and the songs, never the five cards underneath. There is ONE door to a
+   STRONG theme, set() below, and it always asks for the advisory first. It is in the page's head so the theme that is to
+   open can ask for its own file before the reels are drawn. */
 (function () {
 'use strict';
 
@@ -41,7 +17,7 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 /* ---------------------------------------------------------------- the themes */
 var THEMES = [
-	{ id: 'mix', name: 'The usual mix', banner: 'THE USUAL MIX', small: 'Every card. The songs the Department began with, and the ones players sent in.',
+	{ id: 'mix', name: 'The usual mix', title: 'The Qrious Song Machine', banner: 'THE USUAL MIX', small: 'Every card. The songs the Department began with, and the ones players sent in.',
 		share: 'A fruit machine from the Department of Qrious Threads. It pays out in songs, never money.',
 		jackpot: 'a Ren song', strong: false, show: ['sun', 'star', 'moon'], names: {}, symbols: {}, ready: true,
 		// for a song Clive adds at his desk without a message of its own (every word through both gates, tools/gate/test.js)
@@ -62,9 +38,9 @@ var THEMES = [
 				'Stand up slowly. Take the song with you. The Department is holding the door.',
 				'Filed under getting back up. The form has been filled in for you.']
 		} },
-	{ id: 'christmas', name: 'Christmas', banner: 'CHRISTMAS', small: 'The big ones, the daft ones and the honest ones. No strong language.',
+	{ id: 'christmas', name: 'Christmas', title: 'The X-mas Song Machine', banner: 'CHRISTMAS', small: 'The big ones, the daft ones and the honest ones. No strong language.',
 		share: 'The Department has decorated a fruit machine. It pays out in Christmas songs.', page: true, // its own small page and preview picture: public/christmas/
-		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 3, show: ['sun', 'star', 'gold'],
+		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 4, show: ['sun', 'star', 'gold'],
 		names: { sun: 'The Bauble', star: 'The Tree Star', moon: 'The Candle', lovers: 'The Mistletoe', strength: 'The Cracker', gold: 'The Sixpence' },
 		// the three the THEME panel shows; the other four are in themes/christmas/theme.js
 		symbols: {
@@ -73,7 +49,7 @@ var THEMES = [
 			gold: '<path d="M4.4 17a7.6 7.6 0 0 1 15.2 0z"/><path d="M5.3 13.4c1.1 1.5 2.3 1.5 3.3 0 1 1.6 2.3 1.6 3.4 0 1.1 1.6 2.4 1.6 3.4 0 1 1.5 2.2 1.5 3.3 0M2.6 19.6h18.8M12 9.4V6.8c-1.7-.1-2.9-.9-3.4-2.5 1.6-.4 2.9.4 3.4 2.5zM12 6.8c1.7-.1 2.9-.9 3.4-2.5-1.6-.4-2.9.4-3.4 2.5z"/><circle cx="12" cy="15.3" r="1.5"/>'
 		} },
 	// THE FOUR STRONG THEMES (relay 2, leg 4, brief 12). The three symbols here are for the THEME panel; the rest is in each theme's own file.
-	{ id: 'ren', name: 'Ren', banner: 'DEPARTMENT APPROVED: REN', small: 'A hospital corridor at 3am that has learned to sing.',
+	{ id: 'ren', name: 'Ren', title: 'The Ren Song Machine', banner: 'DEPARTMENT APPROVED: REN', small: 'A hospital corridor at 3am that has learned to sing.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
 		share: 'The Department has put the night lights on and filled a fruit machine with Ren songs. It pays out in songs, never money.', page: true,
 		jackpot: 'The Standing Ovation', strong: true, v: 3, show: ['sun', 'moon', 'gold'],
@@ -84,7 +60,7 @@ var THEMES = [
 			moon: '<rect x="4" y="2.6" width="16" height="18.8" rx="1.4"/><path d="M4 12h3.2M16.8 12H20M12 2.6v2.8M12 18.6v2.8M14.6 8a4.7 4.7 0 1 0 2 6.9 4 4 0 0 1-2-6.9z"/>',
 			gold: '<path d="M12 21.6L7 12.4h10zM9.6 17h4.8"/><circle cx="7.4" cy="8.6" r="2.9"/><circle cx="16.6" cy="8.6" r="2.9"/><circle cx="12" cy="5.4" r="2.9"/><path d="M12 8.3v4.1"/>'
 		} },
-	{ id: 'webby', name: 'Chris Webby', banner: 'DEPARTMENT APPROVED: CHRIS WEBBY', small: 'A late-night basement studio with the tape still running.',
+	{ id: 'webby', name: 'Chris Webby', title: 'The Webby Song Machine', banner: 'DEPARTMENT APPROVED: CHRIS WEBBY', small: 'A late-night basement studio with the tape still running.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
 		share: 'The Department has found a basement studio with the tape still running. This fruit machine pays out in Chris Webby songs, never money.', page: true,
 		jackpot: 'The Last Wednesday Tape', strong: true, v: 3, show: ['sun', 'star', 'gold'],
@@ -95,7 +71,7 @@ var THEMES = [
 			star: '<rect x="8.4" y="1.8" width="7.2" height="12" rx="3.6"/><path d="M8.4 6.4h7.2M8.4 9.6h7.2M5 10.6a7 7 0 0 0 14 0M12 17.6v4M8.2 21.8h7.6"/>',
 			gold: '<rect x="1.8" y="4.8" width="20.4" height="14.4" rx="1.8"/><circle cx="7.8" cy="11" r="2.4"/><circle cx="16.2" cy="11" r="2.4"/><path d="M10.2 11h3.6M6 19.2l1.4-3.4h9.2l1.4 3.4"/>'
 		} },
-	{ id: 'electric-six', name: 'Electric Six', banner: 'DEPARTMENT APPROVED: ELECTRIC SIX', small: 'A disco in a power station. Too much red. Nobody has complained.',
+	{ id: 'electric-six', name: 'Electric Six', title: 'The Electric Six Song Machine', banner: 'DEPARTMENT APPROVED: ELECTRIC SIX', small: 'A disco in a power station. Too much red. Nobody has complained.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
 		share: 'The Department has opened a disco in a power station. This fruit machine pays out in Electric Six songs, never money.', page: true,
 		jackpot: 'Danger, High Voltage Area', strong: true, v: 3, show: ['sun', 'lovers', 'gold'],
@@ -106,7 +82,7 @@ var THEMES = [
 			lovers: '<path d="M1.6 12h3.2M4.8 8v8h3.4a4 4 0 0 0 0-8zM12 10.2h-1M12 13.8h-1M22.4 12h-3.2M19.2 7.4h-4.4v9.2h4.4zM14.8 10.2h-1.6M14.8 13.8h-1.6"/>',
 			gold: '<path d="M12 2.4L22.4 20.8H1.6z"/><path d="M12.9 7.6l-3.4 6h4.6l-2.6 5"/>'
 		} },
-	{ id: 'comedy', name: 'Comedy', banner: 'DEPARTMENT APPROVED: COMEDY', small: 'A tiny stage, a brick wall, one microphone, one heckler.',
+	{ id: 'comedy', name: 'Comedy', title: 'The Comedy Song Machine', banner: 'DEPARTMENT APPROVED: COMEDY', small: 'A tiny stage, a brick wall, one microphone, one heckler.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artists.',
 		share: 'The Department has booked a tiny stage and one heckler. This fruit machine pays out in funny songs, never money.', page: true,
 		jackpot: 'The Fool', strong: true, v: 3, show: ['sun', 'moon', 'gold'],
@@ -166,6 +142,9 @@ function first() {
 	try {
 		var p = new URLSearchParams(window.location.search);
 		link = p.get('t');
+		// brief 16: the address as Clive types it opens the theme too: ?=christmas, or ?christmas
+		if (link === null && p.get('')) { link = p.get(''); p.delete(''); }
+		if (link === null) THEMES.forEach(function (t) { if (link === null && p.get(t.id) === '') { link = t.id; p.delete(t.id); } });
 		if (link !== null && window.history && history.replaceState) {
 			p.delete('t'); // read once, then tidied out of the address
 			var q = p.toString();
@@ -347,7 +326,7 @@ function desk(d, G) {
 			// A THEME MADE AT THE DESK borrows a look from the files: its reels, its words on the displays, its sounds.
 			if (!o.made || !o.name || look.look) return;
 			t = Object.create(look);
-			t.id = o.id; t.look = look.id; t.name = String(o.name).slice(0, 30); t.banner = t.name.toUpperCase();
+			t.id = o.id; t.look = look.id; t.name = String(o.name).slice(0, 30); t.banner = t.name.toUpperCase(); t.title = 'The ' + t.name.replace(/^the /i, '') + ' Song Machine';
 			t.page = false; t.share = ''; // a made theme has no page of its own: its Share key sends a ?t= link with plain words
 			t.curator = String(o.curator || '').slice(0, 30);
 			t.small = t.curator ? 'Songs chosen by ' + t.curator + '.' : 'A theme from the Department.';
@@ -415,11 +394,19 @@ function swap(t) {
 		return wait(380);
 	}).then(function () {
 		r.style.transition = ''; r.style.opacity = '';
-		say((t.id === 'mix' ? 'Back to the usual mix. ' : 'The machine is now in ' + t.name + '. ') + DEEP);
+		say((t.id === 'mix' ? 'Back to the usual mix. ' : 'This is ' + t.title.replace(/^The/, 'the') + '. ') + DEEP);
 		return true;
 	});
 }
 var swapping = null;
+// the reels are home: true if they landed a win
+function landed(M) {
+	return new Promise(function (ok) {
+		var won = false, w = function () { won = true; };
+		document.addEventListener('qf:win', w, { once: true });
+		var i = setInterval(function () { if (!M.isBusy()) { clearInterval(i); document.removeEventListener('qf:win', w); setTimeout(function () { ok(won); }, 0); } }, 60);
+	});
+}
 var lead = null; // the answer to the advisory of the theme that a link or the last choice asked for (crowd.js waits for it before a shared song)
 function set(id, opts) {
 	var t = known(id);
@@ -432,8 +419,18 @@ function set(id, opts) {
 		if (!opts.quiet) keep(t.id);
 		if (t === cur) { pending = null; draw(); return true; }
 		var M = QF.machine;
+		// STRAIGHT AWAY (brief 16, Clive: "When someone selects a theme can it load straight away"): chosen in the menu, it
+		// opens now. Turning reels are hurried home, and a song that is on makes way. A win nobody heard gives its credit back.
+		if (opts.now && M && M.isBusy()) {
+			M.stop();
+			return landed(M).then(function (won) {
+				if (won && QF.player.leave() && QF.credits) QF.credits.add(1, 'theme');
+				return set(id, opts);
+			});
+		}
+		if (opts.now && M && M.isPaused() && QF.player) QF.player.leave();
 		if (M && (M.isBusy() || M.isPaused())) {
-			// a song is never cut short: the change waits for it
+			// asked for by a link, not by a hand on the menu: a song is not cut short, the change waits for it
 			pending = t.id;
 			say(t.name + ' opens when this song and its card are done.');
 			draw();
@@ -471,8 +468,8 @@ function ask(t) {
 		if (yes === true) { accept(t.id); return true; }
 		var k = kept();
 		if (k && k.id === t.id) forget();         // it is not asked for again on the next visit
-		mellow = true;                            // "Something mellower, please": the panel of themes, the calm ones first
-		window.location.hash = 'themes';
+		mellow = true;                            // "Something mellower, please": the menu of themes, the calm ones first
+		menu(true);
 		return false;
 	}, function () {
 		asking = null;
@@ -490,7 +487,7 @@ document.addEventListener('qf:free', function () {
 	setTimeout(function () { set(id, { quiet: true }); }, 400);
 });
 
-/* ---------------------------------------------------------------- the THEME key, its panel, and the line on the sign */
+/* ---------------------------------------------------------------- CHANGE THEME, its drop-down menu, SHARE, and the line on the sign (brief 16) */
 function icon(href, face) {
 	var s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use');
 	s.setAttribute('class', 'ic sym c-' + face); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
@@ -503,75 +500,86 @@ function tiles() {
 	var box = $('themetiles');
 	if (!box) return;
 	box.textContent = '';
-	var now = new Date();
-	var all = list();
+	var now = new Date(), all = list();
 	if (mellow) all = all.filter(function (t) { return !t.strong; }).concat(all.filter(function (t) { return t.strong; }));
 	all.forEach(function (t) {
 		symbols(t);
-		var rowBox = document.createElement('div'), b = document.createElement('button'), row = span('ts', ''), sh = document.createElement('button');
-		rowBox.className = 'themerow';
+		var b = document.createElement('button'), row = span('ts', '');
 		b.type = 'button'; b.className = 'themetile'; b.setAttribute('data-theme', t.id);
 		b.setAttribute('aria-pressed', t === cur ? 'true' : 'false');
-		b.appendChild(span('tb', t.note ? t.name.toUpperCase() : t.banner)); // the DEPARTMENT APPROVED banner is on the sign; here the name alone, so the list stays short
-		if (t.c && t.c[0]) b.firstChild.style.color = t.c[0];
-		(t.show || []).forEach(function (f) { row.appendChild(icon(sym(f, t.id), f)); });
+		(t.show || []).slice(0, 1).forEach(function (f) { row.appendChild(icon(sym(f, t.id), f)); });
 		b.appendChild(row);
-		b.appendChild(span('tp', t.small));
-		var note = t === cur ? 'OPEN NOW' : pending === t.id ? 'OPENS AFTER THIS SONG' : inSeason(t, now) ? 'IN SEASON' : t.strong ? 'STRONG LANGUAGE' : '';
+		b.appendChild(span('tb', t.id === 'mix' ? 'The usual mix' : t.name));
+		if (t.c && t.c[0]) b.lastChild.style.color = t.c[0];
+		var note = t === cur ? 'Open now' : pending === t.id ? 'Next' : inSeason(t, now) ? 'In season' : t.strong ? 'Strong language' : '';
 		if (note) b.appendChild(span('tn', note));
 		b.addEventListener('click', function () { choose(t.id); });
-		// Each theme's own Share key (brief 11b): its own link and words (crowd.js makes the link and shares it).
-		sh.type = 'button'; sh.className = 'themeshare'; sh.textContent = 'Share';
-		sh.setAttribute('aria-label', 'Share ' + (t.id === 'mix' ? 'the usual mix' : 'the ' + t.name + ' theme'));
-		sh.addEventListener('click', function () { if (QF.crowd && QF.crowd.theme) QF.crowd.theme(t, $('themes-status')); });
-		rowBox.appendChild(b); rowBox.appendChild(sh);
-		box.appendChild(rowBox);
+		box.appendChild(b);
 	});
 }
 function choose(id) {
-	if (window.location.hash === '#themes') window.location.hash = 'machine';
-	var key = $('themekey');
-	if (key && !key.hidden) key.focus({ preventScroll: true });
-	set(id);
+	menu(false, true);
+	set(id, { now: true });
+}
+var menuBox = null, key = null, shareSet = null; // this file runs before the page is drawn: start() finds them
+function menuOpen() { return !!menuBox && !menuBox.hidden; }
+function menu(open, focusKey) {
+	if (!menuBox || !key) return;
+	key.setAttribute('aria-expanded', open ? 'true' : 'false');
+	menuBox.hidden = !open;
+	if (open) {
+		tiles();
+		// every theme's own file is asked for now, so the one that is picked opens with no wait
+		list().forEach(function (t) { need(t.id).catch(function () { /* asked for again if it is picked */ }); });
+		var f = menuBox.querySelector('[aria-pressed=true]') || menuBox.querySelector('button');
+		if (f) f.focus({ preventScroll: true });
+	} else {
+		mellow = false;
+		if (focusKey) key.focus({ preventScroll: true });
+	}
 }
 function draw() {
-	var key = $('themekey'), line = $('themeline'), banner = $('theme-banner'), presents = document.querySelector('.marquee .presents');
-	var themed = cur.id !== 'mix';
+	var line = $('themeline'), banner = $('theme-banner'), presents = document.querySelector('.marquee .presents'), approved = !!cur.note;
 	if (key) {
 		key.hidden = list().length < 2;
-		key.classList.toggle('lit', themed);
-		key.setAttribute('aria-label', 'Themes. Open now: ' + cur.name + '.');
+		key.setAttribute('aria-label', 'Change theme. Open now: ' + cur.name + '.');
 	}
+	if (shareSet) shareSet.setAttribute('aria-label', 'Share ' + cur.title);
+	// the banner DEPARTMENT APPROVED and its line stand over the sign wherever an artist's name is used; the other themes are named by the display
 	if (line && banner) {
-		line.hidden = !themed;
+		line.hidden = !approved;
 		banner.textContent = cur.banner;
-		line.classList.toggle('approved', !!cur.note);
-		banner.style.color = (cur.c && cur.c[0]) || '';
-		if (presents) presents.hidden = themed;
+		line.classList.toggle('approved', approved);
+		if (presents) presents.hidden = approved;
 	}
 	var note = $('theme-note');
-	if (note) { note.hidden = !themed || !cur.note; note.textContent = cur.note || ''; }
-	tiles();
+	if (note) { note.hidden = !approved; note.textContent = cur.note || ''; }
+	var t = $('toptext'), r = $('topsr');
+	if (t) t.textContent = cur.title;
+	if (r) r.textContent = cur.title;
+	if (menuOpen()) tiles();
 }
-function panelOpen() {
-	if (window.location.hash !== '#themes') { mellow = false; return; }
-	tiles();
-	var h = $('themes-h');
-	if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-}
+// an old link to #themes still opens the menu
+function hash_() { if (window.location.hash === '#themes') { window.location.hash = 'machine'; menu(true); } }
 function start() {
+	menuBox = $('thememenu'); key = $('themekey'); shareSet = $('shareset');
 	// the theme that was to open could not be fetched: the usual mix, quietly
 	if (!cur.ready) { cur = THEMES[0]; root.setAttribute('data-theme', 'mix'); emit('qf:theme', { id: 'mix', theme: cur }); }
 	absorb();
-	var off = $('themes-off'), back = $('theme-back');
-	if (off) off.hidden = true;
-	if (back) back.addEventListener('click', function () { set('mix'); });
+	if (key) key.addEventListener('click', function () { menu(!menuOpen(), true); });
+	if (shareSet && on('share')) {
+		shareSet.hidden = false;
+		// SHARE THE MACHINE ON THIS SETTING: its own link, words and picture (crowd.js). What happened is said on the big display.
+		shareSet.addEventListener('click', function () { if (QF.crowd && QF.crowd.theme) QF.crowd.theme(cur, { set textContent(v) { if (v) say(v); } }); });
+	}
+	document.addEventListener('pointerdown', function (e) { if (menuOpen() && !menuBox.contains(e.target) && !key.contains(e.target)) menu(false); });
+	if (menuBox) menuBox.addEventListener('focusout', function (e) { if (e.relatedTarget && !menuBox.contains(e.relatedTarget) && e.relatedTarget !== key) menu(false); });
 	draw();
-	window.addEventListener('hashchange', panelOpen);
-	panelOpen();
+	window.addEventListener('hashchange', hash_);
+	hash_();
 	if (ahead) { var a = ahead; ahead = null; lead = set(a.id, { quiet: true }); }
 	document.addEventListener('keydown', function (e) {
-		if ((e.key === 'Escape' || e.key === 'Esc') && window.location.hash === '#themes') { e.preventDefault(); window.location.hash = 'machine'; var k = $('themekey'); if (k) k.focus({ preventScroll: true }); }
+		if ((e.key === 'Escape' || e.key === 'Esc') && menuOpen()) { e.preventDefault(); menu(false, true); }
 	});
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

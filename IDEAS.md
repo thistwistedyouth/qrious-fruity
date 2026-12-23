@@ -8,7 +8,7 @@ One line each. Never acted on unless Clive says.
 - Listen together: a link that gives friends the same song with each other's reactions as hot moments.
 - Clive's own songs from Fly By Words in the machine, played as sound from flybywords.com (8 Dec 2026; written up as `docs/steps/08b-fly-by-words-songs.md`, not built until Clive says).
 
-## Ways to reward every pull (asked for by Clive, 23 Dec 2026; none built until he picks)
+## Ways to reward every pull (asked for by Clive, 23 Dec 2026; HIS ANSWER the same day: "The comments are great lets stick with that", so these stay parked)
 None of these counts pulls in a row, asks for another one, or can be bought.
 - THE BAND: each miss brings in one more instrument (bass, drums, keys), and the win is the whole band. Made in the page, no files.
 - KEEP THAT ONE: a small key beside a compliment that sends it to a friend, as words or a picture.

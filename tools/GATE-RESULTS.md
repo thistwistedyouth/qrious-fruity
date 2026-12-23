@@ -115,13 +115,13 @@ All 10 of the Department notes for a sealed spin in `public/notes.js` (leg 8: th
 
 ## What the tests prove, every save
 
-- 2738 messages through both gates; the browser and the server agree on every one.
+- 2794 messages through both gates; the browser and the server agree on every one.
 - 537 phrases (every borrowed phrase and every phrase added since) fire in both gates, alone, inside a sentence and in capitals.
 - 72 danger messages get the safety card, 24 get the quiet card, 13 the gentle card.
 - 87 ordinary messages and song words pass; 7 messages with a phrase inside a longer word pass (the whole-word rule).
 - 22 nicknames are kept or become Anonymous as they should.
 - Leg 7 (card 6): 20 more danger messages get the safety card, 19 more the quiet card, 9 more the gentle card, and 10 song words near them pass.
-- 148 pearls, 147 book titles, 100 nuggets, 50 compliments and 10 sealed spin notes pass, with no rude word.
-- Relay 2: 235 theme words (names, banners, small print, jackpots, reel names, ticker lines, odds tiles) and 90 theme card messages pass, with no rude word. The usual mix plays no theme's song and no STRONG one.
+- 148 pearls, 147 book titles, 100 nuggets, 100 compliments and 10 sealed spin notes pass, with no rude word.
+- Relay 2: 241 theme words (names, banners, small print, jackpots, reel names, ticker lines, odds tiles) and 90 theme card messages pass, with no rude word. The usual mix plays no theme's song and no STRONG one.
 - Relay 2, leg 3: 14 checks on what the desk sends the machine: the page reads Clive's words through the gate again, a binned song leaves, a STRONG song waits for its advisory, a theme switched off cannot be opened.
 - Brief 11b, the odds (10,000 pulls with a fixed sequence): 5050 wins, which is 1 in 1.98; the longest run of misses was 3 (never 4); 268 jackpots, which is 1 pull in 37; every one of the 4950 losing lines was three different cards with no wild and no gold; the nudge lit on 1 miss in 4.0. The chance of a win measured 40%, 50%, 60%, 100% after 0, 1, 2 and 3 misses. With a reel held: 4995 wins in 10,000, every one on the held card. Free spins always won.

@@ -1,1 +1,7 @@
 DirectoryIndex index.html index.php
+# Brief 16: https://qriousfruity.com/?=christmas (or ?christmas) goes to that theme's own page, so a pasted link shows its picture.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{QUERY_STRING} ^=?(christmas|ren|webby|electric-six|comedy)$
+RewriteRule ^(index\.html)?$ /%1/? [R=302,L]
+</IfModule>

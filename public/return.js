@@ -45,8 +45,7 @@ var draw = drawCard(today);
 var drawn = load('qf.draw', {});
 if (!drawn || typeof drawn !== 'object') drawn = {};
 function drawWaiting() { return on('daily_draw') && drawn.t !== today; }
-var tile = $('odds-2');
-if (tile && on('daily_draw')) { tile.textContent = NAMES[draw].toUpperCase(); tile.className = 'v v-silver'; }
+if (on('daily_draw')) QF.today = NAMES[draw].toUpperCase(); // the top display passes it on (life.js, brief 16)
 function takeDraw() {
 	if (!drawWaiting()) return false;
 	if (QF.machine.spin({ free: true, genre: draw })) { drawn.t = today; keep('qf.draw', drawn); QF.machine.say('The Daily Draw: a free spin on ' + NAMES[draw] + '.'); return true; }
@@ -219,7 +218,7 @@ function fetchJs(src) {
 }
 function loadDeck() { return fetchJs('deck.js?v=10').then(function () { return QF.deck; }); }
 // The FOR panel (#need) and party mode (#party)
-function more(which) { fetchJs('for.js?v=2').then(function () { QF.more(which); }, function () { QF.machine.say('The Department could not open this just now. Try again in a moment.'); }); }
+function more(which) { fetchJs('for.js?v=3').then(function () { QF.more(which); }, function () { QF.machine.say('The Department could not open this just now. Try again in a moment.'); }); }
 function onHash() {
 	var h = window.location.hash.slice(1);
 	if ((h === 'need' && on('spin_for')) || (h === 'party' && on('party'))) more(h);
@@ -245,9 +244,9 @@ if (giftKey && on('sealed_spin')) {
 	});
 }
 
-/* -- THE BIG DISPLAY and its fifty compliments: show.js and kind.js, after the first press (brief 15) */
+/* -- the hundred compliments for the big display: kind.js, after the first press (briefs 15 and 16) */
 if (on('big_display')) ['pointerdown', 'keydown'].forEach(function (t) {
-	document.addEventListener(t, function () { ['kind.js?v=1', 'show.js?v=1'].forEach(function (f) { fetchJs(f).catch(function () { /* the plain words stand */ }); }); }, { once: true });
+	document.addEventListener(t, function () { ['kind.js?v=2', 'nuggets.js?v=12'].forEach(function (f) { fetchJs(f).catch(function () { /* the display says what it can */ }); }); }, { once: true });
 });
 
 /* -- "What this song did for me": did.js, after the first press (relay 2, leg 6, brief 14) */

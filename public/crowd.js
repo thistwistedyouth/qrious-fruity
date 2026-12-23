@@ -146,6 +146,8 @@ function shareLink(song) {
 	var f = on('referral') && CODE.test(myCode) ? myCode : '';
 	// Relay 2, leg 1: a song that lives in a theme's own file carries the theme's name, so the friend's machine opens in it.
 	var th = song && song.themes && song.themes.length && song.themes.indexOf('mix') < 0 ? song.themes[0] : '';
+	var tt = th && QF.themes && QF.themes.get(th);
+	if (song && ID.test(song.id) && tt && tt.page) return home() + th + '/won/?w=' + song.id + (f ? '&f=' + f : ''); // its theme's own picture (brief 16)
 	if (song && ID.test(song.id) && NAMES[song.genre]) return home() + 'won/' + song.genre + '/?w=' + song.id + (f ? '&f=' + f : '') + (/^[a-z0-9-]{1,24}$/.test(th) ? '&t=' + th : '');
 	return home() + (f ? '?f=' + f : '');
 }
@@ -385,7 +387,7 @@ function readChart() {
 		});
 	}).catch(quiet);
 }
-if (!on('chart')) { var ch = $('chart'), ok = document.querySelector('.oddskey'); if (ch) ch.hidden = true; if (ok) ok.hidden = true; }
+if (!on('chart')) { var ch = $('chart'), ok = $('chartkey'); if (ch) ch.hidden = true; if (ok) ok.hidden = true; }
 
 /* ---------------------------------------------------------------- the panels this leg opens */
 function onHash() {

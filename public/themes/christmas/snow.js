@@ -6,7 +6,7 @@
    NEVER OVER THE PLAYER: the player's own box is cut out of the canvas (the same cut-out as the hot moment layer in
    crowd.js), the moment the stage appears and whenever it changes size.
    It settles on the ledges over about four minutes (--xs, used by theme.css). PULLING THE LEVER SHAKES IT OFF.
-   A jackpot brings a heavy fall for ten seconds. The SNOW key beside the ticker turns the falling off, and the device
+   A jackpot brings a heavy fall for ten seconds. The Falling snow key in the CHANGE THEME menu turns the falling off, and the device
    remembers (qf.snow, its own storage, not a cookie). Under Less motion nothing falls: there is only settled snow.
 
    Also here, because they need a script: the robin (he hops on a win and tilts his head when the machine is idle), the
@@ -41,7 +41,7 @@ function tree(parent, before) {
 	if (parent) el('div', 'xm-tree', parent, before).innerHTML = '<b></b><i class="xb-sun"></i><i class="xb-star"></i><i class="xb-moon"></i><i class="xb-lovers"></i><i class="xb-strength"></i>';
 }
 function build() {
-	var machine = d.querySelector('.machine'), sign = d.querySelector('.marquee .sign'), set = $('set'), row = d.querySelector('.tickrow');
+	var machine = d.querySelector('.machine'), sign = d.querySelector('.marquee .sign'), set = $('set'), row = $('menutools');
 	made = [];
 	stage = $('stage');
 	if (machine) { robin = el('i', 'xm-robin', machine); el('i', 'xm-holly', machine); el('i', 'xm-holly r', machine); }
@@ -54,7 +54,7 @@ function build() {
 	if (row) {
 		key = d.createElement('button');
 		key.type = 'button'; key.className = 'mute'; key.id = 'snowkey';
-		key.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-christmas-wild"/></svg>';
+		key.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-christmas-wild"/></svg><span>Falling snow</span>';
 		key.setAttribute('aria-label', 'Falling snow');
 		row.insertBefore(key, $('mute'));
 		key.addEventListener('click', function () {

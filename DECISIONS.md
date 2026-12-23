@@ -55,6 +55,10 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 23 Dec 2026: "Can these replace the hold buttons and the current marquee below and make a more dynamic and expressive fly by words display to really make things exciting". Brief 15.
 - 23 Dec 2026, on his iPhone: "It asks for tap to start. Needs to play from the spin click if possible?" Brief 15.
 - 23 Dec 2026: "Every spin should feel like a win so please suggest other ways we could reward the player on every spin." Suggested in `IDEAS.md`; nothing built until he picks.
+- 2026-12-23: The compliments: "The comments are great, let's stick with that but make some more."
+- 2026-12-23: Sharing: "make sharing prettier for themes, say on WhatsApp, for each setting. And add a share the fruit machine on this setting button."
+- 2026-12-23: Themes: "When someone selects a theme can it load straight away."
+- 2026-12-23: The top: "I think we can get rid of the top display and buttons and put another fly by words display that displays eg The X-mas Song Machine or The Webby Song Machine etc, but displays really funky, and with change in display as the lever is pulled, and when video loads saying what the video is. Change Theme button at side of the display. Drops down menu."
 
 ## Made for him with brief 07b, between legs 7 and 8 (each easy to undo; the why is in `docs/steps/07b-credits-200-spin-during-a-song.md`)
 - 200 is both the start and the most a device can hold; the 5 a day and every other way to earn are unchanged.
@@ -239,3 +243,7 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Brief 15 (23 Dec 2026): YouTube's player loads at the first pull, hit or miss, and one player is kept for the visit, because an iPhone only trusts a player it already knows. Never before a pull. To undo: `retired/2026-12-23-hold-and-nudge/player.js`.
 - Brief 15: from his photo of another machine, one idea only: a gauge that fills towards a present. It fills with the misses and tells the truth. Its "hold to autospin" was left out on purpose: the machine never pulls for you.
 - Brief 15: no comedian is named or copied in the fifty compliments.
+- Brief 16: a theme picked in the menu stops the song that is on. A shared link or a remembered choice still waits for it. A spin that is turning gives its credit back.
+- Brief 16: the old ticker's and odds board's words were kept, and pass across the top display between the machine's name.
+- Brief 16: sound, falling snow and (on a phone) the chart live in the CHANGE THEME menu.
+- Brief 16: every share picture with an artist's name on it carries the line that they are not connected.

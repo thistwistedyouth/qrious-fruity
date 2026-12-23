@@ -226,7 +226,7 @@ const themeWords = [], themeMessages = [], themeFacts = [];
   });
   T.list().forEach((t) => {
     // ADDED in relay 2, leg 4: the advisory's words, its yes key, the line under the banner and the Share words.
-    [t.name, t.banner, t.small, t.jackpot, t.wait, t.by, t.advisory, t.yes, t.note, t.share].concat(Object.keys(t.names || {}).map((k) => t.names[k]), t.ticker || [],
+    [t.name, t.title, t.banner, t.small, t.jackpot, t.wait, t.by, t.advisory, t.yes, t.note, t.share].concat(Object.keys(t.names || {}).map((k) => t.names[k]), t.ticker || [],
       [].concat.apply([], t.tiles || [])).forEach((w) => { if (w) themeWords.push(w); });
     Object.keys(t.messages || {}).forEach((k) => {
       if (t.messages[k].length !== 3) themeFacts.push('The ' + t.name + ' theme has ' + t.messages[k].length + ' shared card messages for ' + k + '; the relay asks for 3.');

@@ -1,33 +1,39 @@
-/* Qrious Fruity: THE BIG DISPLAY (brief 15). Clive, 23 Dec 2026: "make a more dynamic and expressive fly by words display".
-   It stands where the HOLD keys and the amber strip were, and everything the machine says is written on it: the reels as
-   they land, the win, a compliment on a miss (kind.js), and the Department's nuggets in between (nuggets.js, chosen by
-   life.js for the moment). Fetched at the first press or key (return.js; tools/late-load.txt). Until then, or if it never
-   comes, the same words stand there as plain letters (#showtext), so nothing is lost.
-   THE WORDS arrive in eight ways, in the moment's own neon colours. After Fly By Words, drawn afresh for this machine.
-   THE GAUGE at each side fills towards a present, one third for each miss. It is the truth and nothing more: full means the
-   next pull is certain to win (public/odds.js), and a win opens it. The four lights by SPIN say the same.
+/* Qrious Fruity: THE TWO BIG DISPLAYS. Clive, 23 Dec 2026: "make a more dynamic and expressive fly by words display"
+   (brief 15), and "put another fly by words display that displays eg The X-mas Song Machine ... really funky and with
+   change in display as the lever is pulled and when video loads saying what the video is" (brief 16).
+   THE TOP ONE names the machine on the setting that is open. Its letters roll like the reels while the lever is pulled and
+   stop a third at a time as the reels land; when a song is on it says what is playing. In between it passes on the
+   Department's lines, today's draw and players' approved cards, which the old ticker and odds board used to show.
+   THE BOTTOM ONE says everything the machine says: the reels as they land, the win, a compliment on a miss (kind.js), and
+   the nuggets in between (nuggets.js, chosen by life.js for the moment). THE GAUGE at each side of it fills towards a
+   present, one third for each miss. It is the truth and nothing more: full means the next pull is certain to win
+   (public/odds.js), and a win opens it. The four lights by SPIN say the same.
+   Until this file runs, or if it never comes, the same words stand there as plain letters, so nothing is lost.
+   THE WORDS arrive in twelve ways, in the moment's own neon colours. After Fly By Words, drawn afresh for this machine.
    Nothing flashes: every arrival, change and going takes 300 ms or more. After a Dark song, at night, and when credits are
-   low or out, the words only fade in and out. Under Less motion the display stands still and each line simply fades.
-   A screen reader hears the same words from #result; this picture is hidden from it. */
+   low or out, the words only fade in and out. Under Less motion the displays stand still and each line simply fades.
+   A screen reader hears the same words from #result and #topsr; these pictures are hidden from it. */
 (function () {
 'use strict';
 var S = window.QF_SWITCHES || {}, QF = window.QF;
 function on(n) { return S[n] !== false; }
 function $(id) { return document.getElementById(id); }
-var box = $('show'), plain = $('showtext');
-if (!box || !plain || !QF || !QF.machine || !on('big_display')) return;
-var L = QF.life || {}, root = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+if (!QF || !QF.machine || !on('big_display')) return;
+var L = QF.life || {}, mq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 function still() { return !!(mq && mq.matches); }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function out3(p) { p = clamp(p, 0, 1); return 1 - Math.pow(1 - p, 3); }
 function back(p) { p = clamp(p, 0, 1) - 1; return 1 + 2.4 * p * p * p + 1.4 * p * p; }
 function soft(p) { p = clamp(p, 0, 1); return p * p * (3 - 2 * p); }
 function rnd(a, b) { return a + Math.random() * (b - a); }
+var T = 0; // the displays' own clock, in seconds
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+// One display: `box` is where it is drawn, `plain` its words as letters; `top` for the one that names the machine.
+function Display(box, plain, top) {
 /* ---------------------------------------------------------------- the canvas */
 var cv = document.createElement('canvas'), x = cv.getContext('2d'), W = 0, H = 0, D = 1;
-if (!x) return;
+if (!x || !box || !plain) return null;
 cv.setAttribute('aria-hidden', 'true');
 box.appendChild(cv);
 box.classList.add('lit');
@@ -40,13 +46,13 @@ function size() {
 	dirty = true;
 }
 function small() { return H < 52 * D; }                  // the strip left beside the song bar
-function side() { return small() ? 8 * D : Math.min(46 * D, 26 * D + W * 0.012); } // the room each gauge takes
+function side() { return top ? Math.min(W * 0.13, H * 1.15) : small() ? 8 * D : Math.min(46 * D, 26 * D + W * 0.012); } // the room each gauge takes
 
 /* ---------------------------------------------------------------- the colours of the moment */
 var C = {};
 function colours() {
-	var cs = getComputedStyle(root);
-	['hi', 'glow', 'b1', 'b2', 'sign', 'deep'].forEach(function (k) { C[k] = cs.getPropertyValue('--m-' + k).trim() || '#ff6fb7'; });
+	var m = L.palette ? L.palette() : {}; // where the neon is going, not where it is on the way there
+	['hi', 'glow', 'b1', 'b2', 'sign', 'deep'].forEach(function (k) { C[k] = m[k] || '#ff6fb7'; });
 }
 var CARD = { sun: '#ffb84d', star: '#7fd8ef', moon: '#b9c8ff', lovers: '#ff8fbf', strength: '#ff8a70', wild: '#d9a8ff', gold: '#ffd76a', zero: '#6fe0c2' };
 var blobs = {};
@@ -105,7 +111,7 @@ function lay(p) {
 		line.forEach(function (o) {
 			for (var c = 0; c < o.t.length; c++) {
 				var gx = at + x.measureText(o.t.slice(0, c)).width, gw = x.measureText(o.t[c]).width;
-				p.glyphs.push({ ch: o.t[c], x: gx + gw / 2, y: y0 + li * s * lead, wi: wi, i: p.glyphs.length, col: p.col || tones[p.mixed ? wi % 3 : li % 2], a: rnd(0, 6.28), r: rnd(0.6, 1) });
+				p.glyphs.push({ ch: o.t[c], x: gx + gw / 2, y: y0 + li * s * lead, wi: wi, i: p.glyphs.length, col: p.col || tones[(p.tone === 'letter' ? p.glyphs.length : p.mixed ? wi : li) % (p.mixed || p.tone ? 3 : 2)], a: rnd(0, 6.28), r: rnd(0.6, 1) });
 			}
 			at += (o.w + sp) * s; wi++;
 		});
@@ -122,6 +128,11 @@ function sprite(p, g) {
 	c.width = Math.ceil(x.measureText(g.ch).width) + 2 * pad; c.height = Math.ceil(p.s * 1.2) + 2 * pad;
 	var q = c.getContext('2d');
 	q.font = font(p, p.s); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = g.col;
+	if (p.fat) { // raised letters: a side in the deep colour, then the face
+		q.fillStyle = C.deep;
+		for (var z = Math.max(2, Math.round(p.s * 0.1)); z > 0; z--) q.fillText(g.ch, c.width / 2 + z * 0.6, c.height / 2 + z);
+		q.fillStyle = g.col;
+	}
 	q.shadowColor = g.col; q.shadowBlur = p.s * 0.28; q.globalAlpha = 0.85;
 	q.fillText(g.ch, c.width / 2, c.height / 2);
 	q.shadowBlur = 0; q.globalAlpha = 1; q.fillText(g.ch, c.width / 2, c.height / 2);
@@ -152,19 +163,24 @@ var WAYS = {
 	ribbon: function (g, t) { var p = out3((t - g.i * 0.02) / 1), q = 1 - p; return [q * W * 0.8, Math.sin(q * 7 + g.i * 0.12) * H * 0.4 * q, 1, Math.sin(q * 7) * 0.4 * q, soft(p * 1.5)]; },
 	bloom: function (g, t) { var e = Math.abs(g.x - W / 2) / W, p = (t - e * 0.7) / 0.55; return [(1 - out3(p)) * (W / 2 - g.x) * 0.5, 0, 0.3 + 0.7 * back(p), 0, soft(p * 1.3)]; },
 	flip: function (g, t) { var p = (t - g.wi * 0.11) / 0.6; return [0, (1 - out3(p)) * H * 0.35, 1, 0, soft(p), Math.max(0.04, Math.sin(clamp(p, 0, 1) * 1.5708))]; },
+	swing: function (g, t) { var p = (t - g.wi * 0.1) / 0.7, q = 1 - out3(p); return [0, -q * H * 0.5, 1, Math.sin(t * 3.2 + g.wi) * (0.5 * q + 0.04), soft(p * 1.4)]; },
+	jelly: function (g, t) { var p = (t - g.i * 0.03) / 0.9, w = p > 0 ? Math.exp(-3.2 * p) * Math.cos(p * 11) : 1; return [0, 0, 1 + 0.35 * w, 0, soft(p * 2.2), 1 - 0.6 * w]; },
+	spiral: function (g, t) { var p = out3((t - g.i * 0.015) / 1), q = 1 - p, th = g.a + q * 5; return [Math.cos(th) * W * 0.3 * q, Math.sin(th) * H * 0.9 * q, 0.3 + 0.7 * p, q * 5, soft(p * 1.3)]; },
+	chase: function (g, t) { var p = (t - g.x / W * 0.8) / 0.5; return [(1 - out3(p)) * -W * 0.08, 0, 1 + 0.55 * Math.sin(clamp(p, 0, 1) * 3.1416), 0, soft(p)]; },
 	calm: function (g, t) { return [0, 0, 1, 0, soft((t - g.wi * 0.05) / 0.8)]; }
 };
-var LIVELY = ['slam', 'drop', 'wave', 'fly', 'ribbon', 'bloom', 'flip', 'dots'], bag = [];
+var LIVELY = ['slam', 'drop', 'wave', 'fly', 'ribbon', 'bloom', 'flip', 'dots', 'swing', 'jelly', 'spiral', 'chase'], bag = [];
 function way() { if (!bag.length) bag = shuffle(LIVELY); return bag.pop(); }
 
 /* ---------------------------------------------------------------- what is on the display */
-var page = null, queue = [], T = 0, dirty = true, energy = 0.2, want = 0.2, lands = null, bits = [], songOn = false, strip = [];
+var page = null, queue = [], dirty = true, energy = 0.2, want = 0.2, lands = null, bits = [], songOn = false, strip = [];
 function moment() { return L.moment ? L.moment() : 'idle'; }
 function quiet() { var m = moment(); return m === 'rest' || m === 'low' || m === 'dark' || m === 'night'; }
 // o: style, face, hold (seconds it stays once it has arrived), col, mixed (each word its own colour)
-function put(text, o) { o = o || {}; return { text: String(text).toUpperCase(), style: o.style || (quiet() ? 'calm' : way()), face: o.face || 'heavy', hold: o.hold || 0, col: o.col, mixed: o.mixed, big: o.big }; }
+function put(text, o) { o = o || {}; return { text: String(text).toUpperCase(), style: o.style || (quiet() ? 'calm' : way()), face: o.face || 'heavy', hold: o.hold || 0, col: o.col, mixed: o.mixed, tone: o.tone, fat: o.fat, dance: o.dance, title: o.title, roll: o.roll }; }
 function show(list) { queue = list; lands = null; if (page && !page.off) page.off = T; if (still()) page = null; dirty = true; }
 function next() {
+	if (!queue.length && top) queue.push(topNext());
 	if (!queue.length) {
 		if (!on('nuggets') || !L.nuggets) { return; }
 		if (!strip.length) strip = shuffle(L.nuggets());
@@ -177,6 +193,7 @@ function next() {
 	if (small() && page.style !== 'calm') page.style = 'calm';
 	page.t = T; page.off = 0;
 	lay(page);
+	if (page.title) turnIcons();
 	page.stay = 1 + (page.hold || Math.max(2.8, 1.2 + page.words * 0.3) + (songOn ? 4 : 0));
 }
 
@@ -253,6 +270,7 @@ function drawPage(p) {
 	var t = T - p.t, s = still(), gone = p.off ? soft((T - p.off) / 0.35) : 0;
 	if (s) { t = t < 0.45 ? 0.5 * t : 9; }
 	var all = s ? soft((T - p.t) / 0.45) : 1;
+	if (p.roll && !s) { rolling(p); return; }
 	if (p.dots && !s) {
 		var last = '';
 		p.dots.forEach(function (d) {
@@ -270,14 +288,59 @@ function drawPage(p) {
 		var v = f(g, s ? 9 : t), a = v[4] * (1 - gone) * all;
 		if (a <= 0.003) return;
 		var c = sprite(p, g), k = v[2] * (1 + (s || p.style === 'calm' ? 0 : 0.012 * Math.sin(T * 2.2 + g.wi)));
+		var bob = 0;
+		if (p.dance && !s && p.style !== 'calm') { // the letters keep dancing after they have arrived: a wave runs along them
+			var amt = soft((t - 1.2) / 1.5);
+			bob = Math.sin(T * 2.6 - g.x / W * 10) * H * 0.045 * amt;
+			k *= 1 + 0.13 * amt * Math.pow(Math.max(0, Math.sin(T * 1.7 - g.x / W * 6)), 3);
+		}
 		x.globalAlpha = a;
 		x.setTransform(k, 0, 0, k, 0, 0);
-		x.translate((g.x + v[0]) / k, (g.y + v[1] - (s || p.style === 'calm' ? 0 : gone * H * 0.25)) / k);
+		x.translate((g.x + v[0]) / k, (g.y + bob + v[1] - (s || p.style === 'calm' ? 0 : gone * H * 0.25)) / k);
 		if (v[3]) x.rotate(v[3]);
 		if (v[5]) x.scale(1, v[5]);
 		x.drawImage(c, -c.width / 2, -c.height / 2);
 	});
 	x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1;
+}
+// THE TITLE ROLLS WHILE THE LEVER IS PULLED: each letter turns downwards in its own place, as a reel does, and a third of
+// them come home as each reel lands.
+function rolling(p) {
+	var h = p.s * 1.3, n = p.glyphs.length;
+	p.glyphs.forEach(function (g) {
+		var stop = p.roll[Math.min(2, Math.floor(g.i / n * 3))], run = function (t) { return Math.max(0, t - p.t) * (2.1 + 0.7 * g.r); }, v;
+		if (stop) { var at = run(stop), end = Math.ceil(at); v = at + (end - at) * back((T - stop) / 0.5); v -= Math.floor(at); if (T - stop > 0.5) v = 1; }
+		else v = run(T) % 1;
+		var c = sprite(p, g);
+		x.save();
+		x.beginPath(); x.rect(g.x - c.width / 2, g.y - h * 0.55, c.width, h * 1.1); x.clip();
+		x.globalAlpha = 0.95;
+		x.drawImage(c, g.x - c.width / 2, g.y - c.height / 2 + v * h);
+		x.drawImage(c, g.x - c.width / 2, g.y - c.height / 2 + (v - 1) * h);
+		x.restore();
+	});
+	x.globalAlpha = 1;
+}
+// THE SETTING'S OWN PICTURES at each side of the title: two of its reel symbols, bobbing, changed for others with each title
+var FACES5 = ['sun', 'star', 'moon', 'lovers', 'strength'], icons = [0, 1], iconAt = -9, iconWas = null;
+function turnIcons() { iconWas = icons; iconAt = T; icons = [(icons[0] + 2) % 5, (icons[1] + 2) % 5]; }
+function drawIcons() {
+	if (!L.symbol) return;
+	var m = !still(), r = Math.min(side() * 0.78, H * 0.66), f = soft((T - iconAt) / 0.6);
+	[0, 1].forEach(function (k) {
+		[[iconWas, 1 - f], [icons, f]].forEach(function (o) {
+			if (!o[0] || o[1] < 0.01) return;
+			var face = FACES5[o[0][k]], im = L.symbol(face, CARD[face]), cx = k ? W - side() / 2 : side() / 2, spin = m ? energy * energy * 0.35 : 0;
+			x.save();
+			x.translate(cx, H / 2 + (m ? Math.sin(T * 1.9 + k * 2) * H * 0.05 : 0));
+			x.rotate(m ? Math.sin(T * 1.4 + k) * (0.12 + spin) : 0);
+			x.globalAlpha = 0.35 * o[1]; x.drawImage(blob(CARD[face]), -r, -r, 2 * r, 2 * r);
+			x.globalAlpha = o[1];
+			if (im && im.ready) x.drawImage(im, -r / 2, -r / 2, r, r);
+			x.restore();
+		});
+	});
+	x.globalAlpha = 1;
 }
 function faceName(f) { var T2 = QF.themes && on('themes') ? QF.themes.name(f) : ''; return (T2 || { sun: 'The Sun', star: 'The Star', moon: 'The Moon', lovers: 'The Lovers', strength: 'Strength', wild: 'Wild', gold: 'Gold Record', zero: 'Qrious Zero' }[f] || f).toUpperCase(); }
 function drawLands() {
@@ -300,7 +363,7 @@ function draw(dt) {
 	energy += (want - energy) * Math.min(1, dt * 3);
 	level += (goal - level) * (still() ? 1 : Math.min(1, dt * 3.5));
 	if (page && page.off && T - page.off > (still() ? 0 : 0.35)) page = null;
-	if (page && !page.off && T - page.t > page.stay && (queue.length || on('nuggets'))) { page.off = T; if (still()) page = null; }
+	if (page && !page.off && !page.roll && T - page.t > page.stay && (queue.length || top || on('nuggets'))) { page.off = T; if (still()) page = null; }
 	if (!page && !lands) next();
 	ground(dt);
 	if (page) drawPage(page);
@@ -313,27 +376,14 @@ function draw(dt) {
 		star(b.x + b.vx * q, b.y + b.vy * q * (1.6 - 0.6 * q), b.s, b.a + q * 1.5);
 	});
 	x.globalAlpha = 1;
-	if (!small()) { gauge(side() / 2, 0); gauge(W - side() / 2, 2); }
+	if (top) drawIcons();
+	else if (!small()) { gauge(side() / 2, 0); gauge(W - side() / 2, 2); }
 }
 
-/* ---------------------------------------------------------------- the loop: 40 times a second, 12 under Less motion, never while hidden */
-var last = 0, raf = 0;
-function loop(now) {
-	raf = 0;
-	if (document.hidden) return;
-	raf = requestAnimationFrame(loop);
-	var gap = now - last;
-	if (gap < (still() ? 80 : 23) && !dirty) return;
-	last = now; dirty = false;
-	var dt = Math.min(0.1, gap / 1000);
-	T += dt;
-	if (W && H && box.offsetParent !== null) draw(dt);
-}
-function go() { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } }
-document.addEventListener('visibilitychange', go);
-
-/* ---------------------------------------------------------------- what happens on the machine */
-document.addEventListener('qf:say', function (e) { show([put(e.detail.text, { style: quiet() || songOn ? 'calm' : 0 })]); });
+/* ---------------------------------------------------------------- the bottom display: what happens on the machine */
+var GIFT = { sun: 'A happy song, for you.', star: 'A true song, for you.', moon: 'A deep song, for you.', lovers: 'A love song, for you.', strength: 'A fight song, for you.', jackpot: 'The good stuff, for you.' };
+function bottomEvents() {
+document.addEventListener('qf:say', function (e) { if (e.detail.text) show([put(e.detail.text, { style: quiet() || songOn ? 'calm' : 0 })]); });
 document.addEventListener('qf:spin', function () {
 	colours(); show([]); strip = []; lands = [null, null, null]; want = 1; songOn = false; page = null; bits = [];
 });
@@ -354,7 +404,7 @@ document.addEventListener('qf:win', function (e) {
 	var d = e.detail || {}, o = d.out || {}, jack = o.kind === 'jackpot', list;
 	want = jack ? 0.75 : 0.5; goal = 0; openAt = T + 0.15;
 	list = [put(jack ? 'Jackpot!' : faceName(o.genre) + '!', { style: 'slam', hold: 1.5, col: jack ? CARD.gold : CARD[o.genre] })];
-	if (d.song) list.push(put(d.song.title + ', by ' + d.song.artist, { style: jack ? 'dots' : 0, hold: 3, mixed: true }));
+	if (d.song) list.push(put(GIFT[jack ? 'jackpot' : d.song.genre] || 'This one is yours.', { style: jack ? 'dots' : 0, hold: 3, mixed: true })); // the top display says which song
 	setTimeout(function () { colours(); burst(jack ? 90 : 48, 1); }, 200);
 	show(list);
 });
@@ -365,21 +415,91 @@ document.addEventListener('qf:song', function (e) {
 	if (was !== songOn) strip = [];
 });
 document.addEventListener('qf:theme', function () { strip = []; dirty = true; });
+}
+
+/* ---------------------------------------------------------------- the top display: the machine's name, and what is playing */
+var song = null, turnN = 0;
+function theme() { return QF.themes && on('themes') ? QF.themes.now() : null; }
+function title(o) {
+	o = o || {};
+	var tone = ['letter', 'word', 'line'][Math.floor(Math.random() * 3)];
+	return put((theme() || {}).title || 'The Qrious Song Machine', { title: true, fat: true, dance: true, tone: tone === 'letter' ? tone : 0, mixed: tone === 'word', hold: o.hold || 5.5, style: o.style, roll: o.roll });
+}
+function playing() { return [put('Now playing', { face: 'led', hold: 1.2 }), put(song.title, { fat: true, dance: true, mixed: true, hold: 5, title: true }), put('by ' + song.artist, { hold: 3 })]; }
+// the name, then one of the lines the ticker and the odds board used to carry, then the name again
+function topNext() {
+	turnN++;
+	if (song) { if (turnN % 3) { var p = playing(); queue.push(p[1], p[2]); return p[0]; } return title(); }
+	if (L.attract && L.attract() && turnN % 2) return put('Insert curiosity', { fat: true, dance: true, mixed: true });
+	if (turnN % 2 || !L.lines) return title();
+	if (!strip.length) strip = shuffle(L.lines());
+	return strip.length ? put(strip.shift(), { face: Math.random() < 0.6 ? 'led' : 'heavy' }) : title();
+}
+function topEvents() {
+	document.addEventListener('qf:spin', function () { song = null; want = 1; bits = []; colours(); show([title({ roll: [0, 0, 0] })]); page = null; });
+	document.addEventListener('qf:land', function (e) { if (page && page.roll) page.roll[(e.detail || {}).reel] = T; want = Math.max(0.3, want - 0.22); });
+	document.addEventListener('qf:miss', function () { want = 0.25; setTimeout(function () { show([title()]); }, 900); });
+	document.addEventListener('qf:win', function (e) {
+		var d = e.detail || {}, jack = (d.out || {}).kind === 'jackpot';
+		want = 0.6;
+		if (!d.song) return;
+		song = d.song;
+		setTimeout(function () { colours(); burst(jack ? 70 : 34, 1); }, 250);
+		show([put(jack ? 'Jackpot!' : 'You won a song!', { style: 'jelly', fat: true, dance: true, mixed: true, hold: 1.4, col: jack ? CARD.gold : 0 })].concat(playing()));
+	});
+	document.addEventListener('qf:song', function (e) {
+		var d = e.detail || {}, was = song, up = d.state === 'ready' || d.state === 'playing' || d.state === 'paused';
+		songOn = up; song = up ? d.song : null;
+		want = up ? 0.35 : 0.2;
+		if (up && was !== song) show(playing()); else if (!up && was) show([title()]);
+		var sr = $('topsr');
+		if (sr) sr.textContent = up ? 'Now playing: ' + d.song.title + ', by ' + d.song.artist + '.' : (theme() || {}).title || '';
+	});
+	document.addEventListener('qf:theme', function () { strip = []; colours(); setTimeout(function () { colours(); show([title({ style: quiet() ? 'calm' : 'spiral', hold: 4 })]); burst(30, 1); }, 60); });
+}
+
+return {
+	begin: function () {
+		colours(); size(); goal = level = clamp(misses() / 3, 0, 1);
+		if (window.ResizeObserver) new ResizeObserver(size).observe(box); else window.addEventListener('resize', size);
+		if (!top && !page && !lands && !queue.length) queue = [put(plain.textContent, { hold: 3 })];
+	},
+	listen: top ? topEvents : bottomEvents,
+	step: function (dt) { dirty = false; if (W && H && box.offsetParent !== null) draw(dt); },
+	dirty: function () { return dirty; },
+	now: function () { return page ? page.text : lands ? '(reels)' : ''; },
+	say: function (text, o) { show([put(text, o)]); }
+};
+}
+
+/* ---------------------------------------------------------------- the loop: 40 times a second, 12 under Less motion, never while hidden */
+var bottom = Display($('show'), $('showtext'), false), topOne = Display($('top'), $('toptext'), true), all = [bottom, topOne].filter(Boolean);
+var last = 0, raf = 0;
+function loop(now) {
+	raf = 0;
+	if (document.hidden) return;
+	raf = requestAnimationFrame(loop);
+	var gap = now - last;
+	if (gap < (still() ? 80 : 23) && !all.some(function (d) { return d.dirty(); })) return;
+	last = now;
+	var dt = Math.min(0.1, gap / 1000);
+	T += dt;
+	all.forEach(function (d) { d.step(dt); });
+}
+function go() { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+document.addEventListener('visibilitychange', go);
+all.forEach(function (d) { d.listen(); });
 
 QF.show = {
 	lines: function () { return (window.QF_KIND || []).length; },
 	// the next compliment: every one is said once before any comes round again
 	kind: (function () { var b = []; return function () { if (!b.length) b = shuffle(window.QF_KIND || []); return b.pop() || ''; }; })(),
-	now: function () { return page ? page.text : lands ? '(reels)' : ''; },
-	say: function (text, o) { show([put(text, o)]); }
+	now: function () { return bottom ? bottom.now() : ''; },
+	top: function () { return topOne ? topOne.now() : ''; },
+	say: function (text, o) { if (bottom) bottom.say(text, o); }
 };
 
-function begin() {
-	colours(); size(); goal = level = clamp(misses() / 3, 0, 1);
-	if (window.ResizeObserver) new ResizeObserver(size).observe(box); else window.addEventListener('resize', size);
-	if (!page && !lands && !queue.length) queue = [put(plain.textContent, { hold: 3 })];
-	go();
-}
+function begin() { all.forEach(function (d) { d.begin(); }); go(); }
 if (document.fonts && document.fonts.load) Promise.race([Promise.all([document.fonts.load('900 20px Inter'), document.fonts.load('20px VT323')]), new Promise(function (r) { setTimeout(r, 1500); })]).then(begin, begin);
 else begin();
 })();

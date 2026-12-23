@@ -40,7 +40,7 @@ The rule (`CLAUDE.md`): anything taken from fly-by-words, qrious-wish-machine or
 | `public/fonts/monoton-latin-400.woff2` | Monoton, the marquee's neon letters | by Vernon Adams, from Google Fonts, 7 Dec 2026 | SIL Open Font License 1.1 |
 | `public/fonts/vt323-latin-400.woff2` | VT323, every LED display and the ticket | by Peter Hull, from Google Fonts, 7 Dec 2026 | SIL Open Font License 1.1 |
 | `public/fonts/cinzel-latin-wght.woff2` | Cinzel, the tarot cards and the pearls | by Natanael Gama, from Google Fonts, 7 Dec 2026 | SIL Open Font License 1.1 |
-| The letters in `public/og/*.png` (the five preview pictures) | Aileron Regular, the font that comes inside Pillow (`ImageFont.load_default`), used by `tools/og/draw.py` on this computer; the font file is not kept here, only the pictures | by Sora Sagano (dot colon), shipped with Pillow 10.1 and newer | CC0 1.0 (free for anything) |
+| The letters in the old small preview pictures (retired 23 Dec 2026, brief 16; the new ones use the site's own fonts) | Aileron Regular, the font that comes inside Pillow (`ImageFont.load_default`), used by `tools/og/draw.py` on this computer; the font file is not kept here, only the pictures | by Sora Sagano (dot colon), shipped with Pillow 10.1 and newer | CC0 1.0 (free for anything) |
 
 The fonts are kept on this site and never fetched from Google by a visitor's browser (brief 01 says why).
 

@@ -13,18 +13,22 @@
 <meta property="og:title" content="Qrious Fruity: the machine that pays out in songs">
 <meta property="og:description" content="A neon fruit machine from the Department of Qrious Threads. It pays out in songs, never money. For adults, 18+.">
 <meta property="og:url" content="https://qriousfruity.com/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://qriousfruity.com/og/machine-mix.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A neon fruit machine: The Qrious Song Machine, Qrious Fruity">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/monoton-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/vt323-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 <script src="switches.js?v=13"></script>
 <script src="door.js?v=2"></script>
 <!-- the theme engine (relay 2, leg 1). Here in the head so the theme that is to open (a theme link, your last choice,
      Christmas in season, or the usual mix) can ask for its own file before the reels are drawn. -->
-<script src="themes.js?v=7"></script>
+<script src="themes.js?v=8"></script>
 <script src="library.js?v=4" defer></script>
 <!-- the odds, in one small place (brief 11b): chosen first, and tested 10,000 times on every save -->
 <script src="odds.js?v=1" defer></script>
@@ -34,20 +38,19 @@
      Ten more pieces are fetched by life.js at the first pull (relay 2, leg 1; tools/late-load.txt). -->
 <script src="fx/lvm-lite.js?v=4" defer></script>
 <script src="fx/backdrop-paint.js?v=4" defer></script>
-<script src="fx/words-ledticker.js?v=4" defer></script>
-<!-- the Department's nuggets for the big display (leg 7): the moment picks them -->
-<script src="nuggets.js?v=11" defer></script>
-<script src="life.js?v=15" defer></script>
-<script src="sound.js?v=6" defer></script>
+<script src="life.js?v=16" defer></script>
+<!-- the two big displays (briefs 15 and 16) -->
+<script src="show.js?v=2" defer></script>
+<script src="sound.js?v=7" defer></script>
 <!-- the server (leg 5): the safety gate first, then the feed, the free-credit codes and the three safety cards.
      The send panel itself (send-panel.js) is fetched when it is opened. -->
 <script src="gate.js?v=7" defer></script>
 <script src="send.js?v=12" defer></script>
 <!-- coming back (leg 8). Before crowd.js, which tidies the address. -->
 <script src="notes.js?v=8" defer></script>
-<script src="return.js?v=15" defer></script>
+<script src="return.js?v=16" defer></script>
 <!-- the crowd and the share (leg 6; brief 11b): likes, share, the set of five, the chart -->
-<script src="crowd.js?v=11" defer></script>
+<script src="crowd.js?v=12" defer></script>
 <!-- With scripts off the page may scroll, so the plain list under the cabinet can be reached. -->
 <noscript><style>html,body{height:auto;overflow:auto}.door{display:none!important}</style></noscript>
 </head>
@@ -82,28 +85,28 @@
 
 <div class="cabinet" id="machine">
 
-<!-- THE MARQUEE: the sign, the card ticker, the odds board -->
+<!-- THE MARQUEE: the sign, and the display that names the machine (brief 16) -->
 <header class="marquee">
 <p class="presents">THE DEPARTMENT OF QRIOUS THREADS PRESENTS</p>
-<!-- THE THEME ON THE SIGN (relay 2): shown only in a theme, with the way back one tap away. themes.js fills it. -->
-<p class="themeline" id="themeline" hidden><span class="tbn" id="theme-banner"></span><button type="button" class="tback" id="theme-back">Back to the usual mix</button></p>
+<!-- where an artist's name is used: DEPARTMENT APPROVED, and the line under it. themes.js fills it. -->
+<p class="themeline" id="themeline" hidden><span class="tbn" id="theme-banner"></span></p>
 <p class="themenote" id="theme-note" hidden></p>
 <h1 class="sign">QRIOUS FRUITY</h1>
-<div class="displays">
-<div class="tickrow">
-<div class="led ticker" id="ticker">
-<div class="run"><span>LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING &#9670; IT PAYS OUT IN SONGS, NEVER MONEY &#9670; LAND A LINE, WIN A SONG &#9670; A WIN IS CERTAIN WITHIN FOUR PULLS &#9670; THE SONG PLAYS RIGHT HERE, WITH ITS CARD &#9670; </span><span aria-hidden="true">LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING &#9670; IT PAYS OUT IN SONGS, NEVER MONEY &#9670; LAND A LINE, WIN A SONG &#9670; A WIN IS CERTAIN WITHIN FOUR PULLS &#9670; THE SONG PLAYS RIGHT HERE, WITH ITS CARD &#9670; </span></div>
+<div class="toprow">
+<!-- THE TOP DISPLAY: show.js draws the machine's name on this setting, and what is playing. The words stand here as letters until then. -->
+<div class="show topshow" id="top" aria-hidden="true"><p class="showtext" id="toptext">The Qrious Song Machine</p></div>
+<p class="sr" id="topsr">The Qrious Song Machine</p>
+<div class="topkeys">
+<button type="button" class="topkey" id="themekey" aria-expanded="false" aria-controls="thememenu" hidden>CHANGE THEME <span aria-hidden="true">&#9662;</span></button>
+<button type="button" class="topkey sharekey" id="shareset" hidden>SHARE<span> THIS MACHINE</span></button>
 </div>
-<!-- THE THEME KEY (relay 2): themes.js shows it. It opens the panel of themes. -->
-<a class="themekey" id="themekey" href="#themes" aria-label="Themes" hidden>THEME</a>
-<!-- THE MUTE KEY: sound.js shows it. Sound starts with the first pull, never before. -->
-<button type="button" class="mute" id="mute" aria-pressed="false" aria-label="Mute the sound" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<!-- THE DROP-DOWN: themes.js draws a line for each theme. One tap opens it at once. -->
+<div class="thememenu" id="thememenu" role="group" aria-label="Themes" hidden>
+<div class="themetiles" id="themetiles"></div>
+<div class="menutools" id="menutools">
+<button type="button" class="mute" id="mute" aria-pressed="false" aria-label="Mute the sound" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span class="mw">Sound is on</span></button>
+<a class="mute chartkey" id="chartkey" href="#chart">This week's chart</a>
 </div>
-<div class="odds" id="odds" role="group" aria-label="The odds board">
-<p class="tile"><span class="k">ODDS OF AN EPIPHANY</span> <span class="v v-green" id="odds-1">IMPROVING</span></p>
-<p class="tile"><span class="k">TODAY'S DRAW</span> <span class="v v-silver" id="odds-2">SEALED</span></p>
-<p class="tile"><span class="k">PAYOUT RATE</span> <span class="v v-amber" id="odds-3">100% TRUTH</span></p>
-<a class="oddskey" href="#chart"><span class="sr">This week's chart</span></a>
 </div>
 </div>
 </header>
@@ -111,7 +114,7 @@
 <!-- THE BACK PANEL (behind everything on a phone, a panel on a computer) and the set of five -->
 <aside class="left" aria-label="Your set of five">
 <div class="backglass" id="backglass" aria-hidden="true"></div>
-<!-- THE WEEKLY CHART (leg 6): on the back panel on a computer; from a tap on the odds board on a phone -->
+<!-- THE WEEKLY CHART (leg 6): on the back panel on a computer; from the CHANGE THEME menu on a phone -->
 <section class="chart" id="chart" aria-labelledby="chart-h">
 <h2 class="cap" id="chart-h">THIS WEEK'S CHART: MOST LIKED</h2>
 <ol class="chartlist" id="chart-list"><li class="empty">The chart fills as people press Like on a card. It starts again every Monday.</li></ol>
@@ -267,19 +270,6 @@
 </div>
 </section>
 
-<!-- THE THEMES (relay 2, leg 1): themes.js draws a tile for each. One tap changes the reels and the songs. -->
-<section class="panel" id="themes" aria-labelledby="themes-h">
-<a class="shade" href="#machine" tabindex="-1" aria-hidden="true"></a>
-<div class="sheet">
-<h2 id="themes-h">Themes</h2>
-<p class="small">One tap changes the reels and the songs. The five cards underneath stay the same, so your set, your deck and your credits carry on. Your choice is kept on this device. Some of these songs go somewhere deep. Skip is always free.</p>
-<div class="themetiles" id="themetiles"></div>
-<p class="cstatus" id="themes-status" role="status" aria-live="polite"></p>
-<p class="small" id="themes-off">Themes need scripts switched on. The songs of the usual mix are listed under the machine.</p>
-<a class="close" href="#machine">Close</a>
-</div>
-</section>
-
 <section class="panel" id="how" aria-labelledby="how-h">
 <a class="shade" href="#machine" tabindex="-1" aria-hidden="true"></a>
 <div class="sheet">
@@ -291,7 +281,7 @@
 <li>A miss is always three different cards, with no wild and no gold. The machine never shows a line made to look like a win that got away. A miss gives its credit back, so only a win costs a credit.</li>
 <li>The four small lights by SPIN fill with each miss. When three are lit, your next pull is certain to win.</li>
 <li>Press SPIN again while the reels turn and they stop at once. The result was already chosen, so stopping changes nothing.</li>
-<li>A pull that does not win still gets you something: your credit back and a compliment from the machine. There are fifty.</li>
+<li>A pull that does not win still gets you something: your credit back and a compliment from the machine. There are a hundred.</li>
 <li>The gauge at each side of the big display fills by a third with each miss. When it is full, your next pull is certain to win, and a win opens the present on top.</li>
 <li>Free spins always win: the Daily Draw, a sealed spin from a friend, and the set of five's jackpot.</li>
 <li>The reels show the five tarot cards: The Sun (happy), The Star (truth), The Moon (dark), The Lovers (love) and Strength (fight).</li>
@@ -301,13 +291,13 @@
 <li>Some of these songs go somewhere deep. Skip is always free.</li>
 <li>Credits are free. You start with 200 and get 5 more each day, up to 200 held. They are never sold, and nothing here is worth money.</li>
 <li>When the credits run out, the machine rests until dawn.</li>
-<li>The sound is made by the page itself and starts with your first pull. The speaker key beside the ticker turns it off, and your device remembers.</li>
+<li>The sound is made by the page itself and starts with your first pull. The Sound key in the CHANGE THEME menu turns it off, and your device remembers.</li>
 <li>Like a card, or share it: your phone's share menu, a copied link, or a picture. Your friend sees "Someone won this and thought of you", and the song. A new player who comes through your link and spins once earns you 5 credits, collected on your next visit.</li>
 <li>Every card you win stamps your set of five. All five: the Department's certificate and a free jackpot spin. About 1 card in 20 comes gold.</li>
 <li>The weekly chart shows the five songs with the most Likes since Monday.</li>
 <li>Now and then a pearl appears: a short line from one of Clive's LineSwiper microbooks, with its book's name and a link to read the whole thing. They sit on the glass and in the big display, never over a song.</li>
-<li>Each day the Department draws one card for everyone, shown on the odds board, with one free spin on it for you that day.</li>
-<li>The THEME key beside the ticker changes the reels and the songs: Christmas, Ren, Chris Webby, Electric Six and Comedy. The five cards underneath stay the same. Christmas opens by itself from 1 December to 6 January, and Back to the usual mix is always one tap away. Each theme has its own Share key. Four of the themes have strong language in some songs: each shows a short advisory first, once a visit, and nothing from YouTube loads before you say yes to it. A theme with an artist's name on it was chosen by the Department. It is not run by, or connected to, the artist. In Christmas it snows: the snowflake key beside the ticker stops the falling, and your device remembers. Pulling the lever shakes the settled snow off.</li>
+<li>Each day the Department draws one card for everyone, shown now and then on the top display, with one free spin on it for you that day.</li>
+<li>CHANGE THEME, at the top, drops down a menu. One tap changes the reels and the songs at once, and a song that is playing makes way: Christmas, Ren, Chris Webby, Electric Six and Comedy. The five cards underneath stay the same. Christmas opens by itself from 1 December to 6 January, and the usual mix is always first in the menu. SHARE THIS MACHINE shares the machine on the setting you are in, with its own link and picture. Four of the themes have strong language in some songs: each shows a short advisory first, once a visit, and nothing from YouTube loads before you say yes to it. A theme with an artist's name on it was chosen by the Department. It is not run by, or connected to, the artist. In Christmas it snows: the Falling snow key in the CHANGE THEME menu stops it, and your device remembers. Pulling the lever shakes the settled snow off.</li>
 <li>The FOR key: spin for yourself, a friend having a hard day or a party, or say what you need: calm, courage, a laugh, a cry or company. It gives half the card wins to the cards that fit, and leaves the chance of a win as it is. It is a tilt, not a promise, and a choice of songs, not advice.</li>
 <li>Party mode, in the FOR key's panel: large reels, one lever, for friends at home. YouTube does not allow public screenings.</li>
 <li>Send a spin from a card: a sealed link that gives a friend one free pull that wins that exact song, or any song on the card you choose, with a note from the Department.</li>

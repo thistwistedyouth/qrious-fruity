@@ -60,7 +60,8 @@ The uploader only removes files it uploaded itself, so what the server makes (th
 | `public/advisory.js` | The advisory every STRONG theme shows before it opens (relay 2, leg 4) |
 | `public/for.js`, `public/shows.js` | The FOR panel ("I need...") with party mode, and the themes' jackpot shows: both load after a press (relay 2, leg 5) |
 | `public/did.js`, `public/api/did.php` | "What this song did for me": the box on a song's card, and its server script (relay 2, leg 6) |
-| `public/show.js`, `public/kind.js` | The big display and its fifty compliments for a miss: both load after a press (brief 15). `tools/library/KIND.md` shows the lines to Clive |
+| `public/show.js`, `public/kind.js` | The two big displays (the top one names the machine and says what is playing, brief 16), and the hundred compliments for a miss, which load after a press. `tools/library/KIND.md` shows the lines to Clive |
+| `docs/THEMES.md`, `tools/og/make.mjs` | How the theme engine works, and what draws the share pictures in `public/og/` |
 | `docs/ART.md` | The Ideogram prompts and where the painting goes |
 | `docs/SOURCES.md` | What was copied from my other projects (from leg 1) |
 | `PARTS.md` | What this project offers other builds, one line each; the garage on qriouscoding.com reads it. Keep a part's line true when it changes |

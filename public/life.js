@@ -1,6 +1,6 @@
 /* Qrious Fruity: the life (leg 4, brief 04; docs/PLAN.md sections 3, 5, 11 and 20).
    The back panel with its Fly By Words visual and the colour mood of each win, the glass and the depth, the neon and the
-   bulbs breathing (to the song's BPM while it plays), the warm-up on the first visit, the ticker, the nuggets for the big display and the
+   bulbs breathing (to the song's BPM while it plays), the warm-up on the first visit, the lines for the two big displays and the
    odds board, attract mode after 20 seconds idle, the stars burst on a win, the card's words in neon and its dust exit.
 
    NOTHING FLASHES: every change of light here takes 300 ms or more. The breath's pace changes slowly, so the light never
@@ -82,13 +82,14 @@ var MOODS = {
 	wild: { sign: '#c46bff', hi: '#e2b8ff', deep: '#5a1d9a', glow: '#8be9ff', b1: '#ffd98a', b2: '#8be9ff' }
 };
 var RAINBOW = ['sun', 'star', 'moon', 'lovers', 'strength'];
-var mood = 'house', rainbowAt = 0, rainbowI = 0;
+var painted = MOODS.house, mood = 'house', rainbowAt = 0, rainbowI = 0;
 function paintMood(name) {
 	var m = MOODS[name] || MOODS.house, th = theme(), c = th && th.c;
 	// a theme made at the desk with two colours of its own: they are the machine's resting colours in that theme (relay 2, leg 3)
 	// (relay 2, leg 4: a theme's own file may give all six, as `mood`)
 	if (m === MOODS.house && th && th.mood && !(c && c[0] && c[1])) m = th.mood;
 	if (m === MOODS.house && c && c[0] && c[1]) m = { sign: c[0], hi: c[0], deep: c[0], glow: c[1], b1: c[1], b2: c[0] };
+	painted = m;
 	['sign', 'hi', 'deep', 'glow', 'b1', 'b2'].forEach(function (k) { root.style.setProperty('--m-' + k, m[k]); });
 }
 function setMood(name) {
@@ -157,7 +158,7 @@ function warmUp() {
 	var done = false;
 	try { done = localStorage.getItem('qf.warm') === 'yes'; localStorage.setItem('qf.warm', 'yes'); } catch (e) { done = true; }
 	if (done || !on('warmup') || !Element.prototype.animate) return;
-	var list = ['.marquee .sign', '.tickrow', '#odds .tile:nth-child(1)', '#odds .tile:nth-child(2)', '#odds .tile:nth-child(3)',
+	var list = ['.marquee .sign', '.topshow', '#themekey', '#shareset',
 		'.window .bulbs:first-child', '.showbox', '.window .bulbs:last-of-type', '#spin', '#lever .knob', '.backglass'];
 	list.forEach(function (sel, i) {
 		var el = document.querySelector(sel);
@@ -324,62 +325,7 @@ if (panel && on('fx')) {
 	}, { passive: true });
 }
 
-/* ---------------------------------------------------------------- the LED ticker */
-var LED = LVM.pieces.words && LVM.pieces.words.ledticker, PACE = 24;
-var LED_O = LED ? LED.options.reduce(function (o, d) { o[d.key] = d.def; return o; }, {}) : null;
-function Board(box, colour, opts) {
-	var b = { box: box, colour: colour, cur: null, prev: null, end: 0, list: [], i: 0, c: null, x: null, w: 0, h: 0, sr: null, words: '' };
-	var O = LED_O;
-	if (opts) { O = {}; Object.keys(LED_O).forEach(function (k) { O[k] = LED_O[k]; }); Object.keys(opts).forEach(function (k) { O[k] = opts[k]; }); }
-	box.classList.add('lit');
-	b.c = document.createElement('canvas');
-	b.c.setAttribute('aria-hidden', 'true');
-	b.sr = document.createElement('span');
-	b.sr.className = 'sr';
-	box.appendChild(b.sr);
-	box.appendChild(b.c);
-	b.x = b.c.getContext('2d');
-	function size() {
-		var w = Math.round(box.clientWidth * DPR), h = Math.round(box.clientHeight * DPR);
-		if (w && h && (w !== b.w || h !== b.h)) { b.w = b.c.width = w; b.h = b.c.height = h; }
-	}
-	size();
-	if (window.ResizeObserver) new ResizeObserver(size).observe(box);
-	b.say = function (lines) {
-		var words = lines.join(' ');
-		if (words === b.words) return;
-		b.words = words; b.list = lines.slice(); b.i = 0; b.R0 = null;
-		b.sr.textContent = lines.join(' ');
-		b.next(T);
-	};
-	// THE TAPE: each group is one line, a star, and the line after it. When the next line has reached the place the first
-	// one started from, a new group starts with that line in the same place, so the words run on with no gap and no jump.
-	// A new set of words (say) comes in from about two thirds along while the old set eases out.
-	b.next = function (t) {
-		var k = b.list.length;
-		if (!k || !b.w) return;
-		var a = b.list[b.i % k], c = b.list[(b.i + 1) % k];
-		b.i++;
-		var texts = [a, '*', c], g = { texts: texts, marks: null, start: t };
-		var L = LED.kit.lay(g), sh = b.h * 0.8, n = Math.max(12, Math.floor(b.w * 0.94 / (sh / 9))), lead = Math.round(n * 0.25);
-		if (b.R0 === null) b.R0 = -Math.round((n - lead) * 0.6);
-		var t0 = t - b.R0 / PACE, at = 0;
-		g.marks = texts.map(function (tx) { return LVM.wordsOf(tx).map(function () { return t0 + L.words[at++].x / PACE; }); });
-		b.prev = b.cur; b.cur = g;
-		b.end = t + L.words[LVM.wordsOf(a).length + 1].x / PACE;
-	};
-	b.draw = function (t) {
-		if (!b.cur || !b.w) { if (b.list.length && b.w && !b.cur) b.next(t); return; }
-		if (t >= b.end) b.next(t);
-		var x = b.x;
-		x.setTransform(1, 0, 0, 1, 0, 0);
-		x.clearRect(0, 0, b.w, b.h);
-		var f = { t: t, reduce: still(), band: true, group: { cur: b.cur, prev: b.prev } };
-		try { LED.draw.call({}, x, b.w, b.h, f, O, { colour: b.colour }); } catch (e) { /* skipped */ }
-	};
-	return b;
-}
-var ticker = null;
+/* ---------------------------------------------------------------- the lines the top display passes on (brief 16: they were the ticker's and the odds board's) */
 var HOUSE_LINES = ['LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING', 'IT PAYS OUT IN SONGS, NEVER MONEY', 'LAND A LINE, WIN A SONG', 'A WIN IS CERTAIN WITHIN FOUR PULLS', 'THE SONG PLAYS RIGHT HERE, WITH ITS CARD'];
 // THE NUGGETS, a stand-in set until leg 7: only the examples in PLAN section 16, and the Department's own plain advice.
 // Never a promise of a real outcome, and nothing urges another pull when the credits are low or out.
@@ -391,17 +337,20 @@ function setTicker(lines) {
 	// a theme with ticker lines of its own shows those; the usual mix shows players' cards, or the house lines
 	var t = theme();
 	TICKER_LINES = t && t.ticker && t.ticker.length ? t.ticker : feedLines || HOUSE_LINES;
-	if (ticker && !attract) ticker.say(TICKER_LINES);
-	var run = !ticker && $('ticker') && $('ticker').querySelector('.run');
-	if (run) {
-		var words = TICKER_LINES.join(' ◆ ') + ' ◆ ';
-		run.children[0].textContent = words;
-		if (run.children[1]) run.children[1].textContent = words;
-	}
 }
-// Leg 7: the nuggets come from public/nuggets.js (about 100, each tagged with its moment). This small set stands in
-// only if that file did not load.
-var NUGGETS = window.QF_NUGGETS || {
+// What the top display says between the machine's name: these lines, today's draw and the theme's own small signs.
+function lines() {
+	var m = moment(), t = theme(), out;
+	if (m === 'rest' || m === 'low') return []; // nothing there asks for another pull: the name alone
+	out = TICKER_LINES.slice();
+	(t && t.tiles ? t.tiles : [['ODDS OF AN EPIPHANY', won ? 'LIKELY' : 'IMPROVING'], ['PAYOUT RATE', '100% TRUTH']]).forEach(function (x) { out.push(x[0] + ': ' + x[1]); });
+	if (QF.today) out.push("TODAY'S DRAW: " + QF.today, "TODAY'S DRAW: " + QF.today);
+	if (afterDark) out.push('EMOTIONAL WEATHER: OVERCAST');
+	return out;
+}
+// Leg 7: the nuggets come from public/nuggets.js (about 100, each tagged with its moment). That file
+// comes at the first press (return.js, brief 16); this small set stands in until then.
+var NUGGETS = {
 	idle: ['GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL.', 'JACKPOTS ARE PAID IN GOOSEBUMPS.', 'LAND A LINE, WIN A SONG. SKIP IS FREE.'],
 	pull: ['STIMULUS IN. RESPONSE PENDING.'],
 	win: ['STIMULUS DELIVERED. EYES ON THE SCREEN.', 'SKIP IS FREE. LISTENING IS FREER.'],
@@ -416,23 +365,17 @@ var NUGGETS = window.QF_NUGGETS || {
 var pickedFor = '', picked = [];
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function nuggetsFor(m) {
-	if (m === pickedFor && picked.length) return picked;
-	var list = NUGGETS[m] || NUGGETS.idle;
+	if (m + !!window.QF_NUGGETS === pickedFor && picked.length) return picked;
+	var N = window.QF_NUGGETS || NUGGETS, list = N[m] || N.idle;
 	picked = shuffle(list).slice(0, 4);
 	if ((m === 'idle' || m === 'many' || m === 'night') && window.QF && QF.pearls && Math.random() < 0.5) {
 		var p = QF.pearls.ledLine();
 		if (p) picked.splice(1 + Math.floor(Math.random() * picked.length), 0, p);
 	}
-	pickedFor = m;
+	pickedFor = m + !!window.QF_NUGGETS;
 	return picked;
 }
-if (LED && on('led_ticker')) {
-	var tb = $('ticker');
-	if (tb) { ticker = Board(tb, '#8be9ff'); ticker.say(TICKER_LINES); }
-	job(function (t) { if (ticker) ticker.draw(t); }, 30);
-}
-
-/* ---------------------------------------------------------------- what is happening: the moment, the nuggets, the odds board */
+/* ---------------------------------------------------------------- what is happening: the moment and its nuggets */
 var spins = 0, won = false, songOn = false, spinning = false, afterDark = false;
 function credits() { return QF.credits && on('credits') ? QF.credits.get() : 30; }
 // Leg 7: the moments are the tags in public/nuggets.js. Resting and low credits come first, so nothing that asks for
@@ -448,71 +391,30 @@ function moment() {
 	if (spins >= 4) return 'many';
 	return 'idle';
 }
-var dealtNow = false; // a card was dealt since the last spin: the odds board shows the set's count
-function setCount() {
-	try { var s = JSON.parse(window.localStorage.getItem('qf.set')) || {}, c = s.cards || {}; return ['sun', 'star', 'moon', 'lovers', 'strength'].filter(function (g) { return c[g] && c[g].n > 0; }).length; } catch (e) { return 0; }
-}
-var tiles = Array.prototype.slice.call(document.querySelectorAll('#odds .tile'));
-function setTile(i, k, v, cls) {
-	var tile = tiles[i];
-	if (!tile) return;
-	var ke = tile.querySelector('.k'), ve = tile.querySelector('.v');
-	if (ke.textContent === k && ve.textContent === v) return;
-	tile.classList.add('swap');
-	setTimeout(function () {
-		ke.textContent = k; ve.textContent = v; ve.className = 'v ' + cls;
-		tile.classList.remove('swap');
-	}, 380);
-}
-function update() {
-	var m = moment();
-	if (!on('odds_board')) return;
-	// THE ODDS BOARD (PLAN section 16, leg 7): the first and third tiles change with what the player does. None of them
-	// grows with the number of spins: nothing here says the next pull is more likely to give anything.
-	var song = songOn || cabinet.classList.contains('songon');
-	var th = theme(), tt = th && th.tiles; // the theme's own first and third tiles, when nothing else is on them
-	if (song) setTile(0, 'ODDS OF AN EPIPHANY', 'IMMINENT', 'v-green');
-	else if (afterDark) setTile(0, 'EMOTIONAL WEATHER', 'OVERCAST', 'v-silver');
-	else if (m === 'night') setTile(0, 'NIGHT SHIFT', 'ON DUTY', 'v-silver');
-	else if (tt && tt[0]) setTile(0, tt[0][0], tt[0][1], 'v-green');
-	else setTile(0, 'ODDS OF AN EPIPHANY', won ? 'LIKELY' : 'IMPROVING', 'v-green');
-	var c = credits();
-	if (c < 1) setTile(2, 'MACHINE STATUS', 'RESTING', 'v-amber');
-	else if (c <= 2) setTile(2, 'RESERVES OF CURIOSITY', 'LOW', 'v-amber');
-	else if (dealtNow && on('set_five')) setTile(2, 'STIMULUS RECEIVED', setCount() + ' OF 5', 'v-amber');
-	else if (m === 'many') setTile(2, 'SUNK COST', 'NOT ACCEPTED', 'v-amber');
-	else if (tt && tt[2]) setTile(2, tt[2][0], tt[2][1], 'v-amber');
-	else setTile(2, 'PAYOUT RATE', '100% TRUTH', 'v-amber');
-}
-// the theme changed: its symbols, its ticker lines and its tiles
-document.addEventListener('qf:theme', function () { baseDirty = true; setTicker(feedLines); update(); if (mood === 'house' && on('mood')) paintMood('house'); });
-document.addEventListener('qf:spin', function () { spins++; spinning = true; afterDark = false; songOn = false; dealtNow = false; leaveAttract(); update(); });
+// the theme changed: its symbols, its lines
+document.addEventListener('qf:theme', function () { baseDirty = true; setTicker(feedLines);  if (mood === 'house' && on('mood')) paintMood('house'); });
+document.addEventListener('qf:spin', function () { spins++; spinning = true; afterDark = false; songOn = false; leaveAttract();  });
+document.addEventListener('qf:miss', function () { spinning = false; });
 document.addEventListener('qf:win', function (e) {
 	var d = e.detail || {}, out = d.out || {};
 	spinning = false; won = true;
 	setMood(out.kind === 'jackpot' ? 'jackpot' : out.kind === 'genre' ? out.genre : 'wild');
 	// the symbols on the line finish growing first (machine.js settles them over 0.35 s), then they burst
 	if (d.song) setTimeout(burst, 250);
-	update();
 });
 document.addEventListener('qf:song', function (e) {
 	var d = e.detail || {};
 	songOn = d.state === 'ready' || d.state === 'playing' || d.state === 'paused';
 	if (d.state === 'ended' || d.state === 'skipped') { songOn = false; afterDark = !!(d.song && d.song.dark); }
-	update();
 });
-document.addEventListener('qf:credits', update);
-document.addEventListener('qf:rest', update);
 document.addEventListener('qf:card', function (e) {
 	songOn = false; var d = e.detail || {};
 	if (d.song && d.song.dark && !d.again) afterDark = true;
-	if (!d.again && !d.gift) dealtNow = true;
-	setTimeout(update, 0); // after crowd.js has stamped the set
 });
 
 /* ---------------------------------------------------------------- attract mode (PLAN section 11) */
 // After 20 seconds with nothing pressed, and only while the machine could play (never while it rests, nothing pushes):
-// the back panel cycles the five cards' visuals, the reels drift a little, the ticker reads INSERT CURIOSITY, the lever glows.
+// the back panel cycles the five cards' visuals, the reels drift a little, the top display says INSERT CURIOSITY, the lever glows.
 var lastPoke = performance.now(), attract = false, attractLvl = 0, attractAt = 0, attractI = 0;
 function poke() { lastPoke = performance.now(); if (attract) leaveAttract(); }
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (n) { window.addEventListener(n, poke, { passive: true, capture: true }); });
@@ -524,7 +426,6 @@ function canAttract() {
 function enterAttract() {
 	attract = true; attractAt = T; attractI = 0;
 	cabinet.classList.add('attract');
-	if (ticker) ticker.say(['INSERT CURIOSITY']);
 	var here = looksHere();
 	if (!still() && here.length) setLook(here[0]);
 }
@@ -532,7 +433,6 @@ function leaveAttract() {
 	if (!attract) return;
 	attract = false;
 	cabinet.classList.remove('attract');
-	if (ticker) ticker.say(TICKER_LINES);
 	setLook(mood === 'house' || !LOOKS[mood] ? 'house' : mood);
 }
 var knob = document.querySelector('#lever .knob'), reelEls = Array.prototype.slice.call(document.querySelectorAll('#reels .reel'));
@@ -614,6 +514,8 @@ QF.life = {
 	attract: function () { return attract; },
 	clock: function () { return T; },
 	ticker: setTicker,
+	lines: lines,
+	palette: function () { return painted; }, // the colours the machine is in, or is on its way to
 	still: still,
 	// for the big display (show.js, brief 15): what is happening, a few of the Department's lines for it, a reel's symbol as a picture
 	moment: moment,
@@ -651,6 +553,5 @@ function loadPearls() {
 setTicker(null); // the open theme's ticker lines, if it has its own (relay 2)
 document.addEventListener('qf:spin', loadPearls, { once: true });
 document.addEventListener('qf:spin', loadPieces, { once: true });
-update();
 start();
 })();

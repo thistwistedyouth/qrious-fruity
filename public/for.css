@@ -15,7 +15,7 @@
 /* ---------- PARTY MODE: the machine and nothing else ---------- */
 .partyline,.partybar{display:none;position:relative;z-index:1}
 .party .cabinet{display:flex;flex-direction:column;max-width:none;gap:8px}
-.party .displays,.party .presents,.party .tback,.party .set,.party .chart,.party .slot,.party .last,.party .foot,
+.party .toprow,.party .presents,.party .set,.party .chart,.party .slot,.party .last,.party .foot,
 .party .glasspearl:not(.onreels),.party .credits,.party .forkey{display:none!important}
 .party .left{display:contents}
 .party .backglass{position:fixed;inset:0;z-index:0;border:0;border-radius:0;box-shadow:none}
