@@ -746,7 +746,7 @@ a.plate{text-decoration:none;color:#c9a86a}
 .themekey[hidden]{display:none}
 .themekey:hover,.themekey.lit{color:var(--amber-hi);border-color:var(--amber)}
 /* THE THEME ON THE SIGN: its name, and the way back, in place of the "presents" line */
-.themeline{display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;line-height:1;letter-spacing:.22em;color:var(--amber)}
+.themeline{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;line-height:1;letter-spacing:.22em;color:var(--amber)}
 .themeline[hidden],.marquee .presents[hidden]{display:none}
 .themeline .tbn{font-weight:700}
 .tback{min-height:24px;margin:-7px 0;padding:0 8px;border-radius:999px;border:1px solid #4b5299;background:#141a3d;color:#eef0ff;font:inherit;font-size:10.5px;font-weight:600;line-height:1;letter-spacing:0;cursor:pointer;transition:background .3s ease,border-color .3s ease}
