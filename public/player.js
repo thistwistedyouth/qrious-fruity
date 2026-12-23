@@ -62,8 +62,12 @@ cabinet.appendChild(voice);
 function speak(text) { voice.textContent = ''; setTimeout(function () { voice.textContent = text; }, 60); }
 
 function credit(song) { return song.title + ', by ' + song.artist; }
+// Relay 2, leg 1: the jackpot's name and the curtains' waiting words come from the song's theme (public/themes.js).
+function themeOf(song) { return QF.themes && on('themes') ? QF.themes.of(song) : null; }
+function jackName(song) { var t = themeOf(song); return (t && t.jackpot) || 'a Ren song'; }
+function waitWords(song) { var t = themeOf(song); return (t && t.wait) || 'Warming the valves'; }
 function moodLine(song, kind) {
-	if (kind === 'jackpot') return 'JACKPOT: A REN SONG';
+	if (kind === 'jackpot') return 'JACKPOT: ' + jackName(song).toUpperCase();
 	var c = CARDS[song.genre] || CARDS.sun;
 	return c.name.toUpperCase() + '. A ' + c.mood.toUpperCase() + ' SONG.';
 }
@@ -179,7 +183,8 @@ function load() {
 	var song = now.song;
 	cNote.hidden = true;
 	cWait.hidden = false;
-	speak('Warming the valves. ' + credit(song) + '.');
+	cWait.textContent = waitWords(song).toUpperCase() + '...';
+	speak(waitWords(song) + '. ' + credit(song) + '.');
 	now.loadAt = Date.now();
 	var q = ['enablejsapi=1', 'playsinline=1', 'rel=0', 'origin=' + encodeURIComponent(location.origin)];
 	if (song.start > 0) q.push('start=' + Math.floor(song.start));
@@ -321,6 +326,7 @@ function dealCard(song, kind, again, gift) {
 	$('card-back-use').setAttribute('href', kind === 'jackpot' ? '#s-gold' : '#s-' + song.genre);
 	$('card-name').textContent = c.name.toUpperCase();
 	$('card-jack').hidden = kind !== 'jackpot';
+	$('card-jack').textContent = 'JACKPOT: ' + jackName(song);
 	$('card-words').textContent = '“' + song.card + '”';
 	$('card-sig').textContent = 'Signed, ' + song.by;
 	$('card-credit').textContent = 'The song: ' + credit(song);
@@ -333,7 +339,7 @@ function dealCard(song, kind, again, gift) {
 	var canSpin = QF.machine.canSpin();
 	againKey.hidden = !canSpin;
 	keepKey.textContent = canSpin ? 'Keep the card' : 'Keep the card. The machine rests until 06:00 UK time.';
-	$('card-said').textContent = (gift ? 'Someone won you this. ' : again ? 'Your last card. ' : 'A card pops out. ') + c.name + '.' + (kind === 'jackpot' ? ' Jackpot: a Ren song.' : '') +
+	$('card-said').textContent = (gift ? 'Someone won you this. ' : again ? 'Your last card. ' : 'A card pops out. ') + c.name + '.' + (kind === 'jackpot' ? ' Jackpot: ' + jackName(song) + '.' : '') +
 		' ' + song.card + ' Signed, ' + song.by + '. The song: ' + credit(song) + '.' + (song.dark ? ' ' + HELP_WORDS : '');
 	QF.machine.say((gift ? 'Someone won you this: ' : again ? 'Your last card: ' : 'A card pops out: ') + c.name + '.');
 

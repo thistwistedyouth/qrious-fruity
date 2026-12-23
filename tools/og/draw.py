@@ -94,6 +94,61 @@ def draw(face):
     return path, os.path.getsize(path)
 
 
+# Relay 2, leg 1: a theme link (public/<theme>/) has its own picture. The card shows the theme's first reel symbol.
+THEMES = {
+    'christmas': ('CHRISTMAS', 'THE BAUBLE', 'AT CHRISTMAS', 'The big ones, the daft ones', 'and the honest ones.', '#c0392b', '#ff8a70'),
+}
+
+
+def bauble(d, cx, cy, s, ink):
+    lw = max(3, round(s * 1.8))
+
+    def p(x, y):
+        return (cx + (x - 12) * s, cy + (y - 12) * s)
+
+    r = 7.3 * s
+    c = p(12, 14.2)
+    d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], outline=ink, width=lw)
+    d.line([p(10.4, 6.9), p(10.4, 5.3), p(13.6, 5.3), p(13.6, 6.9)], fill=ink, width=lw, joint='curve')
+    d.arc([p(12, 2.4)[0], p(12, 2.4)[1], p(14.6, 5)[0], p(14.6, 5)[1]], 180, 360, fill=ink, width=lw)
+    d.line([p(12, 5.3), p(12, 3.7)], fill=ink, width=lw)
+    for y0, dip in ((12.4, 1.4), (16.8, 1.3)):
+        pts = []
+        for i in range(21):
+            t = i / 20
+            half = math.sqrt(max(0.0, 7.3 ** 2 - (y0 - 14.2) ** 2))
+            pts.append(p(12 - half + 2 * half * t, y0 + dip * math.sin(math.pi * t)))
+        d.line(pts, fill=ink, width=lw, joint='curve')
+
+
+def draw_theme(tid):
+    banner, called, at, line1, line2, ink, glow = THEMES[tid]
+    im = Image.new('RGB', (W, H), NIGHT)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([8, 8, W - 9, H - 9], radius=14, outline=GOLD, width=2)
+    d.rounded_rectangle([14, 14, W - 15, H - 15], radius=10, outline='#5a4214', width=1)
+    x0, y0, x1, y1 = 40, 36, 210, 279
+    d.rounded_rectangle([x0 - 6, y0 - 6, x1 + 6, y1 + 6], radius=16, fill='#1a1640', outline=GOLD, width=2)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=12, fill=CREAM, outline=GOLD, width=3)
+    cx = (x0 + x1) / 2
+    d.text((cx, y0 + 24), banner, font=font(16), fill='#8a6a1f', anchor='mm')
+    bauble(d, cx, y0 + 108, 4.6, ink)
+    d.text((cx, y1 - 52), called, font=font(20), fill='#2a2140', anchor='mm')
+    d.text((cx, y1 - 26), 'THE SUN', font=font(14), fill='#6b5f86', anchor='mm')
+    tx = 245
+    d.text((tx, 40), 'THE DEPARTMENT OF QRIOUS THREADS', font=font(13), fill=AMBER, anchor='lt')
+    d.text((tx, 64), 'QRIOUS FRUITY', font=font(46), fill=PINK, anchor='lt', stroke_width=2, stroke_fill=PINK_DEEP)
+    d.text((tx, 130), at, font=font(26), fill=glow, anchor='lt')
+    d.text((tx, 168), line1, font=font(18), fill=CREAM, anchor='lt')
+    d.text((tx, 191), line2, font=font(18), fill=CREAM, anchor='lt')
+    d.text((tx, 224), 'It pays out in songs, never money. 18+.', font=font(15), fill=DIM, anchor='lt')
+    d.text((tx, 264), 'qriousfruity.com/christmas', font=font(18), fill=AMBER, anchor='lt')
+    small = im.quantize(colors=24, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    path = os.path.join(OUT, tid + '.png')
+    small.save(path, optimize=True)
+    return path, os.path.getsize(path)
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     total = 0
@@ -102,3 +157,6 @@ if __name__ == '__main__':
         total += size
         print('%-10s %5d bytes' % (f, size))
     print('all five   %5d bytes' % total)
+    for t in THEMES:
+        path, size = draw_theme(t)
+        print('%-10s %5d bytes' % (t, size))

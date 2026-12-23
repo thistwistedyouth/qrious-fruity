@@ -199,6 +199,53 @@ const nuggetSets = shown('nuggets.js', 'QF_NUGGETS') || {};
 const nuggets = [].concat.apply([], Object.keys(nuggetSets).map((k) => nuggetSets[k]));
 // ADDED in leg 8: THE DEPARTMENT'S NOTES for a sealed spin (public/notes.js) reach a friend, so each goes through both gates.
 const notes = shown('notes.js', 'QF_NOTES') || [];
+// ADDED in relay 2, leg 1: THE THEMES. The theme engine (public/themes.js) is run here as the browser runs it, then
+// every theme's own file (public/themes/<id>/theme.js) is handed to it. Every word a theme shows goes through both
+// gates on every save: its name, banner, small print, jackpot, reel names, waiting words, ticker lines, odds tiles,
+// its shared card messages, and the card message every one of its songs ends up carrying.
+const themeWords = [], themeMessages = [], themeFacts = [];
+(() => {
+  const nothing = () => {};
+  const node = () => ({ setAttribute: nothing, appendChild: nothing, addEventListener: nothing, classList: { add: nothing, remove: nothing, toggle: nothing, contains: () => false }, style: {} });
+  const win = { QF_SWITCHES: {}, QF_LIBRARY: [], location: { search: '', hash: '', pathname: '/' }, localStorage: { getItem: () => null, setItem: nothing, removeItem: nothing }, addEventListener: nothing };
+  const doc = Object.assign(node(), { documentElement: node(), head: node(), readyState: 'complete', currentScript: null, querySelector: () => null, getElementById: () => null, createElement: node, createElementNS: node, dispatchEvent: nothing });
+  const box = { window: win, document: doc, history: { replaceState: nothing }, URLSearchParams, CustomEvent: function () {}, setTimeout, Promise, Date, JSON, console };
+  win.window = win;
+  vm.createContext(box);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'public', 'themes.js'), 'utf8'), box);
+  const T = win.QF && win.QF.themes;
+  if (!T) { themeFacts.push('public/themes.js did not start.'); return; }
+  const dir = path.join(ROOT, 'public', 'themes');
+  const folders = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'theme.js'))) : [];
+  folders.forEach((d) => {
+    if (!T.get(d)) { themeFacts.push('public/themes/' + d + '/ is not on the list in public/themes.js.'); return; }
+    vm.runInContext(fs.readFileSync(path.join(dir, d, 'theme.js'), 'utf8'), box);
+    if (!T.get(d).ready) themeFacts.push('public/themes/' + d + '/theme.js did not hand its part to the theme engine.');
+  });
+  T.list().forEach((t) => {
+    [t.name, t.banner, t.small, t.jackpot, t.wait, t.by].concat(Object.keys(t.names || {}).map((k) => t.names[k]), t.ticker || [],
+      [].concat.apply([], t.tiles || [])).forEach((w) => { if (w) themeWords.push(w); });
+    Object.keys(t.messages || {}).forEach((k) => {
+      if (t.messages[k].length !== 3) themeFacts.push('The ' + t.name + ' theme has ' + t.messages[k].length + ' shared card messages for ' + k + '; the relay asks for 3.');
+      t.messages[k].forEach((m) => themeMessages.push(m));
+    });
+    (t.songs || []).forEach((sg) => {
+      if (!sg.card) themeFacts.push('In the ' + t.name + ' theme, ' + sg.title + ' has no card message.');
+      else if (themeMessages.indexOf(sg.card) < 0) themeMessages.push(sg.card);
+      if (sg.themes.join() !== t.id) themeFacts.push('In the ' + t.name + ' theme, ' + sg.title + ' is not marked with its theme.');
+      if (sg.strong && !t.strong) themeFacts.push('In the ' + t.name + ' theme, ' + sg.title + ' is STRONG, and the theme is not.');
+      if (sg.genre === 'moon' && !sg.dark) themeFacts.push('In the ' + t.name + ' theme, ' + sg.title + ' is a Moon song without the Dark note.');
+    });
+    if (t.id !== 'mix') {
+      const mine = win.QF_LIBRARY.filter((x) => x.themes.indexOf(t.id) > -1).length, plays = T.songs(t.id).length;
+      if (!mine || mine !== plays) themeFacts.push('The ' + t.name + ' theme plays ' + plays + ' songs but holds ' + mine + '.');
+    }
+  });
+  // THE USUAL MIX NEVER PLAYS A THEME'S SONG, AND NEVER A STRONG ONE
+  const mixed = T.songs('mix');
+  if (mixed.some((x) => x.strong || (x.themes.length && x.themes.indexOf('mix') < 0))) themeFacts.push('The usual mix would play a song that belongs only to a theme, or a STRONG one.');
+  themeFacts.count = T.list().length; themeFacts.songs = win.QF_LIBRARY.length;
+})();
 
 // Every phrase in the floor, alone and inside a sentence, with the card it must at least get.
 const floor = fs.readFileSync(path.join(__dirname, 'floor.txt'), 'utf8').split('\n').filter((l) => l && l[0] !== '#').map((l) => l.split('\t'));
@@ -221,7 +268,8 @@ const groups = {
   wholeWordFires: wholeWordFires.map((x) => add(x[0])), nicknames: nicknames.map((x) => add(x[0])), hopeful: hopeful.map(add),
   starters: starters.map(add), starterBy: starterBy.map(add), phrases: phraseTests.map((x) => add(x[0])),
   card6crisis: card6.crisis.map(add), card6harm: card6.harm.map(add), card6tender: card6.tender.map(add), card6guards: card6.guards.map(add),
-  pearls: pearls.map(add), pearlTitles: pearlTitles.map(add), nuggets: nuggets.map(add), notes: notes.map(add)
+  pearls: pearls.map(add), pearlTitles: pearlTitles.map(add), nuggets: nuggets.map(add), notes: notes.map(add),
+  themeWords: themeWords.map(add), themeMessages: themeMessages.map(add)
 };
 
 const js = texts.map((t) => ({ check: gate.check(t), nick: gate.nickname(t), rude: gate.rude(t) }));
@@ -269,6 +317,10 @@ groups.pearlTitles.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude,
 groups.nuggets.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A NUGGET WAS HELD. Rewrite it in public/nuggets.js (never the gate): "' + texts[i] + '"'));
 if (pearls.length < 120 || pearls.length > 200) fail('public/pearls.js holds ' + pearls.length + ' pearls; the plan asks for about 120 to 200.');
 groups.notes.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A SEALED SPIN NOTE WAS HELD. Rewrite it in public/notes.js (never the gate): "' + texts[i] + '"'));
+groups.themeWords.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A THEME\'S WORDS WERE HELD. Rewrite them in public/themes.js or public/themes/<id>/theme.js (never the gate): "' + texts[i] + '"'));
+groups.themeMessages.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A THEME\'S CARD MESSAGE WAS HELD. Rewrite it in tools/library/<theme>.py (never the gate) and run tools/library/build_theme.py: "' + texts[i] + '"'));
+themeFacts.forEach((t) => fail(t));
+if (themeMessages.length < 15) fail('Only ' + themeMessages.length + ' theme card messages were found; Christmas alone has 15.');
 if (notes.length < 6) fail('public/notes.js holds only ' + notes.length + ' notes for a sealed spin.');
 if (nuggets.length < 90) fail('public/nuggets.js holds only ' + nuggets.length + ' nuggets; the plan asks for about 100.');
 const nuggetBook = fs.existsSync(path.join(ROOT, 'tools', 'library', 'NUGGETS.md')) ? fs.readFileSync(path.join(ROOT, 'tools', 'library', 'NUGGETS.md'), 'utf8') : '';
@@ -341,6 +393,7 @@ out.push('- ' + (ordinary.length + songWords.length) + ' ordinary messages and s
 out.push('- ' + nicknames.length + ' nicknames are kept or become Anonymous as they should.');
 out.push('- Leg 7 (card 6): ' + card6.crisis.length + ' more danger messages get the safety card, ' + card6.harm.length + ' more the quiet card, ' + card6.tender.length + ' more the gentle card, and ' + card6.guards.length + ' song words near them pass.');
 out.push('- ' + pearls.length + ' pearls, ' + pearlTitles.length + ' book titles, ' + nuggets.length + ' nuggets and ' + notes.length + ' sealed spin notes pass, with no rude word.');
+out.push('- Relay 2: ' + themeWords.length + ' theme words (names, banners, small print, jackpots, reel names, ticker lines, odds tiles) and ' + themeMessages.length + ' theme card messages pass, with no rude word. The usual mix plays no theme\'s song and no STRONG one.');
 const resultText = out.join('\n') + '\n';
 
 if (writeResults) { fs.writeFileSync(RESULTS, resultText); console.log('Written: tools/GATE-RESULTS.md'); }

@@ -28,6 +28,15 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 2026-12-08: Fly By Words songs: "Ok can we add songs from Fly By Words to play? Or can we copy them over or import them?" They are not on YouTube; his answer: "No, write up option 2" (play them from flybywords.com). Written up as brief 08b; nothing is built until he has read it.
 - 2026-12-08: At the stop, the lock on `/admin/` at 20i: "Not yet, I will do it later". The desk stays refused to everyone until then.
 
+- 2026-12-23: Relay 2 (`docs/RELAY-2.md`). "I specifically like to plan modes and themes, eg Ren, Electric Six and Webby and Xmas being different themes, we could then add comedy."
+- 2026-12-23: "I am fine with promoting the artist under the banner of Department Approved. Strong language is OK, but an initial warning on selecting, say, Webby when the machine loads, but this should be amusing as well as factual."
+- 2026-12-23: "Can we customise the spinners, say for the Christmas one."
+- 2026-12-23: "Could we have an admin page so, logged in, I can see what songs are in which theme, delete, edit or add more."
+- 2026-12-23: "Plan a one-stop relay to work fast, as no one is using the site and it is backed up, so go for it."
+- 2026-12-23: "Could you decorate the fruit machine and give it a real Xmas theme? Can you make it snow?"
+- 2026-12-23: Starting relay 2: "GO FAST onto the live site: nobody is using it yet. Held to SAFE rules: the safety gate, the lock on the desk, and credits never sold." "Stop only at the one stop after leg 6, give me the checklist, and wait for my reply." "Pasting this is my standing yes, including the rule changes listed in RELAY-2.md." (The five rule changes are now in `CLAUDE.md`.)
+- 2026-12-23: His Christmas pictures: "The attached pictures have plain grey backgrounds. Cut each one out cleanly before using it." (Six arrived; the cut-outs are in `art-in/cut/`.)
+
 ## Made for him with brief 07b, between legs 7 and 8 (each easy to undo; the why is in `docs/steps/07b-credits-200-spin-during-a-song.md`)
 - 200 is both the start and the most a device can hold; the 5 a day and every other way to earn are unchanged.
 - A device that already had credits is raised to 200 once.
@@ -138,3 +147,17 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 8: `public/deck.js` (the deck and the gift form) is in `tools/late-load.txt`: it loads only when the deck key or a card's Send a spin is pressed. Edge case: an address that already ends in #deck or #gift fetches it on load too.
 - Leg 8: the licence plate opens the Department's terms (6 short clauses); the focus ring is pink neon on every key; a manifest and a tarot-sun icon for the home screen, with an Add key where the phone offers one.
 - Leg 8: no change to the database (still version 2), the gate's phrases or `tools/check.sh`.
+
+## Made for him by relay 2 (each easy to undo; the why is in the leg's brief in `docs/steps/`)
+- Leg 1: ROOM MADE. The first load fell from 499 KB to 420 KB, and is 458 KB with the theme engine and Christmas in it (the limit is 500). Moved to after a press, each named in `tools/late-load.txt`: the send-in panel and its show (`send-panel.js`, `send-panel.css`, fetched when Send a song in is opened), the pearls' styles, and ten visual pieces fetched at the first pull. THE GATE AND THE THREE SAFETY CARDS STAYED IN THE FIRST LOAD.
+- Leg 1: because of that, attract mode before the first pull shows the paint swirl only; the other four back panels join after the first pull. Undo: take the five `fx/backdrop-*` and kaleidoscope lines off `tools/late-load.txt` and put their script lines back in `public/index.html`.
+- Leg 1: a theme changes the reels and the songs. THE CARD KEEPS ITS TAROT NAME AND SYMBOL. The win line says both: "The Bauble (The Sun), three in a row: a happy song."
+- Leg 1: a theme's songs live in its own file and never play in the usual mix; the usual mix never plays a theme's song. A song may be put in both later (leg 3's desk).
+- Leg 1: a theme chosen while a song or its card is on opens when they are done. A song is never cut short by a theme.
+- Leg 1: Christmas opens by itself from 1 December to 6 January on the visitor's own clock (the same days as the winter frost). "Back to the usual mix" is remembered for that season. A remembered Christmas is forgotten once the season is over.
+- Leg 1: the THEME key sits beside the mute key. In a theme, its name and "Back to the usual mix" take the place of the "presents" line over the sign.
+- Leg 1: a theme link is its own small page (`public/christmas/`), like the share pages, then `/?t=christmas`, tidied away once read. A share link for a theme's song carries `&t=<theme>`.
+- Leg 1: 40 Christmas songs, 7 in the jackpot pool ("JACKPOT: The Sixpence"), 9 Moon songs all Dark. LEFT OUT: Fairytale of New York (strong language), and Happy Xmas (War Is Over), because one of its official videos shows real war film and nobody could watch to check. Three are marked LISTEN FIRST and one WATCH FIRST in `tools/library/PICKS-CHRISTMAS.md`.
+- Leg 1: the Christmas card messages are a shared set, 3 a card, in the Department's voice. All 15, and every theme word, go through both gates on every save (added to `tools/gate/test.js`; nothing was taken out of it).
+- Leg 1: the terms gained a seventh clause for YouTube's Terms of Service and Google's Privacy Policy, and the privacy note says credits are never given for watching, liking or subscribing on YouTube.
+- Leg 1: new switches `themes` and `theme_christmas`. No change to the database, the gate's phrases or `tools/check.sh`.

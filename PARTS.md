@@ -30,6 +30,7 @@ THIS REPO IS PUBLIC, so anyone can read these files. A part made of Clive's own 
 | Part | What it does | Files | Needs | Watch for |
 |---|---|---|---|---|
 | The starter song library | 39 songs, each with a YouTube id checked to play when embedded, a genre (sun, star, moon, lover), speed, start point, Dark mark and a card message | `public/library.js` (made by `tools/library/build.py` from `tools/library/spec.py`; picks in `tools/library/PICKS.md`) | Nothing | Change `spec.py` and rebuild. Respect the Dark mark |
+| The Christmas songs | 40 Christmas songs, every one an official upload checked to play when embedded, each on a tarot card (9 for missing someone, marked Dark), with 15 shared card messages | `public/themes/christmas/theme.js` (made by `tools/library/build_theme.py` from `tools/library/christmas.py`; picks in `tools/library/PICKS-CHRISTMAS.md`) | Nothing | Nobody has listened to them yet: see the LISTEN FIRST marks. The builder refuses a song whose channel is not the one written down |
 | The pearls | 148 opening lines from Clive's LineSwiper microbooks, each with its title and link and a credit line | `public/pearls.js` (made by `tools/pearls/build.py`; all shown in `tools/pearls/PEARLS.md`) | Nothing | Books on hard subjects were left out on purpose: keep them out |
 
 ## Play
@@ -38,6 +39,7 @@ THIS REPO IS PUBLIC, so anyone can read these files. A part made of Clive's own 
 |---|---|---|---|---|
 | The YouTube player in privacy mode | A song plays in its own screen, never by itself, nothing laid over it; a Dark song asks first and ends with a support line | `public/player.js` | YouTube's nocookie player | YouTube's own player does set things on the device: say so in a site's promise |
 | The 18+ door | Asked once before the page paints, the answer kept on the device | `public/door.js` | Nothing | |
+| The theme engine | One machine, many costumes: a theme changes the reel symbols, their names, the jackpot's name, the display words and the song list, while the cards underneath stay the same. A key, a panel, curtains, theme links, and a theme that opens by itself in season | `public/themes.js`, `public/themes/<id>/theme.js` and `theme.css`, `tools/library/build_theme.py` | Nothing on the server | `themes.js` goes in the page's head, not deferred. Every theme word goes through the gate tests |
 | The Daily Draw and the deck | One free draw a day, the cards a device has won, a sealed spin to send a friend | `public/return.js`, `public/deck.js`, `public/notes.js` | Nothing on the server for the draw | A friend sees only the Department's notes, never typed words |
 
 ## Safety and the server
@@ -45,7 +47,7 @@ THIS REPO IS PUBLIC, so anyone can read these files. A part made of Clive's own 
 | Part | What it does | Files | Needs | Watch for |
 |---|---|---|---|---|
 | The safety gate, browser and server | The Wish Machine's gate grown: the same phrases written into both from one data file, plus a nickname check | `public/gate.js`, `public/api/gate.php`, `tools/gate/phrases.json`, `tools/gate/build.js` | PHP on the host for the server half | COPY IT WHOLE, WITH ITS TESTS (`tools/gate/test.js`, `tools/gate/server-test.php`). It has grown apart from the Wish Machine's copy |
-| Sending something in, held for a person | A visitor sends a song and a message; nothing is shown until Clive has read it at the admin desk | `public/send.js`, `public/api/submit.php`, `public/admin/` | PHP and a small database the server makes in `public/data/` | Never put a database file in the repo. The admin lock is set by Clive at the host |
+| Sending something in, held for a person | A visitor sends a song and a message; nothing is shown until Clive has read it at the admin desk | `public/send.js` (the feed and the three safety cards), `public/send-panel.js` and `public/send-panel.css` (the form and its show, fetched when opened), `public/api/submit.php`, `public/admin/` | PHP and a small database the server makes in `public/data/` | Never put a database file in the repo. The admin lock is set by Clive at the host |
 
 ## Plumbing
 

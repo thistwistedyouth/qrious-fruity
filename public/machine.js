@@ -31,6 +31,11 @@ var TAROT = ['sun', 'star', 'moon', 'lovers', 'strength'];
 var FILLER = TAROT.concat(['wild']); // all that may show above and below the line
 var NAMES = { sun: 'The Sun', star: 'The Star', moon: 'The Moon', lovers: 'The Lovers', strength: 'Strength', wild: 'Wild', gold: 'the gold record', zero: 'Qrious Zero' };
 var GENRES = { sun: 'happy', star: 'truth', moon: 'dark', lovers: 'love', strength: 'fight' };
+// Relay 2, leg 1: a theme (public/themes.js) may draw the reels its own way and call them its own names.
+// The cards underneath are the same five. With the themes off, everything below reads as it always did.
+function themes() { return window.QF && QF.themes && on('themes') ? QF.themes : null; }
+function symOf(face) { var T = themes(); return T ? T.sym(face) : '#s-' + face; }
+function reelName(face) { var T = themes(); return (T && T.name(face)) || NAMES[face]; }
 
 /* ---------------------------------------------------------------- fair random numbers */
 function rand() {
@@ -94,7 +99,9 @@ function judge(faces) {
 // this visit, so the same song does not come round twice in a row.
 var recent = [];
 function pickSong(out) {
-	var list = (on('library') && window.QF_LIBRARY) || [];
+	// Relay 2, leg 1: the open theme's songs and no others. If the theme has none for this card, any song FROM THAT
+	// THEME (the fall-back two lines down), never one from outside it.
+	var T = themes(), list = T ? T.songs() : (on('library') && window.QF_LIBRARY) || [];
 	if (!list.length) return null;
 	var pool = null;
 	if (out.kind === 'jackpot') pool = list.filter(function (s) { return s.jackpot; });
@@ -110,9 +117,11 @@ function pickSong(out) {
 // The words for a win, in plain sentence case (the screen shows them in capitals).
 function winWords(out, song) {
 	var head;
-	if (out.kind === 'jackpot') head = 'Jackpot: a Ren song.';
+	var T = themes(), called = reelName(out.genre);
+	if (out.kind === 'jackpot') head = 'Jackpot: ' + (T ? T.jackpot(song) : 'a Ren song') + '.';
 	else if (out.kind === 'genre') {
-		head = NAMES[out.genre] + (out.three ? ', three in a row' : ' with a wild') + ': a ' + GENRES[out.genre] + ' song.';
+		// in a theme the reel's name comes first and the card's own name after it: "The Bauble (The Sun), three in a row"
+		head = (called !== NAMES[out.genre] ? called + ' (' + NAMES[out.genre] + ')' : called) + (out.three ? ', three in a row' : ' with a wild') + ': a ' + GENRES[out.genre] + ' song.';
 	} else if (out.zero) head = 'Qrious Zero sighted. The Department is curious about you. A wildcard song.';
 	else head = 'A wildcard: a song from any card.';
 	return song ? head + ' ' + song.title + ', by ' + song.artist + '.' : head;
@@ -226,7 +235,7 @@ var reels = Array.prototype.slice.call(reelsBox.querySelectorAll('.reel'));
 function cell(face, mid) {
 	var c = document.createElement('div');
 	c.className = 'cell' + (mid ? ' mid' : '');
-	c.innerHTML = '<svg class="ic sym c-' + face + '" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-' + face + '"/></svg>';
+	c.innerHTML = '<svg class="ic sym c-' + face + '" viewBox="0 0 24 24" aria-hidden="true"><use href="' + symOf(face) + '"/></svg>';
 	return c;
 }
 function strip(faces) {
@@ -244,7 +253,7 @@ function rest3(i, settle) {
 	else mid.classList.add('mid');
 }
 function describe() {
-	reelsBox.setAttribute('aria-label', 'Three reels showing ' + NAMES[view[0][1]] + ', ' + NAMES[view[1][1]] + ' and ' + NAMES[view[2][1]]);
+	reelsBox.setAttribute('aria-label', 'Three reels showing ' + reelName(view[0][1]) + ', ' + reelName(view[1][1]) + ' and ' + reelName(view[2][1]));
 }
 function ty(pct) { return 'translateY(' + pct + '%)'; }
 
@@ -334,6 +343,7 @@ function setLast(out, song) {
 	var face = out.kind === 'jackpot' ? 'gold' : out.kind === 'genre' ? out.genre : 'wild';
 	var label = out.kind === 'jackpot' ? 'the jackpot' : out.kind === 'genre' ? NAMES[out.genre] : 'a wildcard';
 	var l = { face: face, label: label, title: song ? song.title : '', artist: song ? song.artist : '', id: song ? song.id : '', kind: out.kind };
+	if (song && song.themes && song.themes.length) l.h = song.themes[0]; // the theme whose file holds this song, so the card can be seen again
 	// Leg 7: "Last dealt" changes only when the card is dealt (after its song), not while the song is still to play.
 	// Without the player or the card, nothing will be dealt, so it changes at once as before.
 	if (song && on('card') && window.QF && QF.player) { pendingLast = l; return; }
@@ -375,7 +385,11 @@ function drawLast() {
 var lit = null, held = [false, false, false], nudgeReel = -1, busy = false;
 // While a song is on the screen or its card is out, the reels wait (player.js says when). Never a lost credit.
 var paused = false;
-function pause(flag) { paused = !!flag; cabinet.classList.toggle('paused', paused); }
+function pause(flag) {
+	var was = paused;
+	paused = !!flag; cabinet.classList.toggle('paused', paused);
+	if (was && !paused) emit('qf:free', {}); // the song and its card are done (a theme chosen meanwhile opens now: themes.js)
+}
 
 function unlight() {
 	lit = null;
@@ -402,9 +416,9 @@ function maybeLight(out) {
 		lit = 'nudge';
 		nudgeKey.disabled = false;
 		nudgeKey.classList.add('lit');
-		nudgeKey.setAttribute('aria-label', 'Nudge reel ' + (nudgeReel + 1) + ': drops ' + NAMES[view[nudgeReel][0]] + ' onto the line. Free.');
+		nudgeKey.setAttribute('aria-label', 'Nudge reel ' + (nudgeReel + 1) + ': drops ' + reelName(view[nudgeReel][0]) + ' onto the line. Free.');
 		reels[nudgeReel].classList.add('nudge-me');
-		return 'A nudge is lit: it is free, and drops ' + NAMES[view[nudgeReel][0]] + ' onto reel ' + (nudgeReel + 1) + '.';
+		return 'A nudge is lit: it is free, and drops ' + reelName(view[nudgeReel][0]) + ' onto reel ' + (nudgeReel + 1) + '.';
 	}
 	if (on('holds') && out.kind !== 'jackpot' && !out.zero && (!on('credits') || state.credits >= 1)) {
 		lit = 'holds';
@@ -651,6 +665,14 @@ QF.credits = {
 
 reels.forEach(function (r, i) { rest3(i, false); });
 describe();
+// A theme opened or changed: the reels are drawn again in its symbols (never while they are turning: a change waits
+// for the machine to be still, themes.js). The last card's song may live in a theme's own file: ask for it, once.
+document.addEventListener('qf:theme', function () {
+	if (!busy) reels.forEach(function (r, i) { rest3(i, false); });
+	describe();
+	drawLast();
+});
+if (state.last && state.last.h && !lastSong() && themes()) themes().need(state.last.h).then(drawLast, function () { /* that theme is off or away */ });
 buildCounter();
 drawCredits();
 drawLast();

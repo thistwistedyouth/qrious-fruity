@@ -62,5 +62,8 @@ window.QF_SWITCHES = {
 	spin_for: true,       // the FOR key: spin for me, a hard day or a party (tilts half the card wins to the cards that fit)
 	deck: true,           // the deck: a ticket for every card won, kept on the device
 	winter: true,         // the winter cabinet (frost, 1 December to 6 January) and its Solstice card
-	night_shift: true     // midnight to six on the visitor's clock: quieter neon
+	night_shift: true,    // midnight to six on the visitor's clock: quieter neon
+	// relay 2, leg 1 (brief 09): the themes. Off: the usual mix only, no THEME key, and the machine reads as it did before.
+	themes: true,         // the theme engine: the THEME key, its panel, theme links, and the theme in season opening by itself
+	theme_christmas: true // the Christmas theme (1 December to 6 January by itself; any day from the THEME key or /christmas)
 };

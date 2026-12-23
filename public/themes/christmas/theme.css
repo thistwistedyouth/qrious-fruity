@@ -1,0 +1,5 @@
+/* Qrious Fruity: the Christmas theme's styles (relay 2). Fetched with theme.js (public/themes.js).
+   Every rule sits under html[data-theme="christmas"], so nothing here touches another theme.
+   Leg 1 only names the theme on the sign and warms the curtains. Leg 2 decorates the machine. */
+html[data-theme="christmas"] .themeline .tbn{color:#ffd9a0;text-shadow:0 0 8px rgba(255,80,80,.7)}
+html[data-theme="christmas"] .drape{background:repeating-linear-gradient(90deg,#6b0f1a 0 14px,#8c1a28 14px 22px,#560b15 22px 30px)}

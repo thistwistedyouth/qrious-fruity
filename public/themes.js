@@ -1,0 +1,362 @@
+/* Qrious Fruity: the theme engine (relay 2, leg 1, brief 09; docs/RELAY-2.md).
+
+   A THEME IS DATA. It changes how the reels are drawn, what they are called on the reels, the jackpot's name,
+   the words on the displays, and which songs play. THE FIVE CARDS UNDERNEATH NEVER CHANGE (sun, star, moon,
+   lovers, strength, with wild and gold): the card that pops out keeps its tarot name, so the deck, the set of
+   five, share links, sealed spins, the chart and the database go on working in every theme.
+
+   What a theme may hold (the list below holds what the THEME panel needs; the rest arrives in its own file,
+   public/themes/<id>/theme.js, which calls QF.themes.add(id, {...}), fetched only when the theme is chosen):
+     id, name, banner, small      its name, the words on the sign, the small print
+     look, strong, advisory       its look (the styles are themes/<id>/theme.css), STRONG language, the advisory's words (leg 4)
+     from, to                     [month, day]: the theme opens by itself between these days, on the visitor's own clock
+     names                        what the cards are CALLED ON THE REELS: { sun: 'The Bauble', ... }
+     symbols                      how the reels are DRAWN: { sun: '<circle .../>', ... } on a 24 by 24 grid, line only.
+                                  A missing one falls back to the usual symbol.
+     jackpot                      the jackpot's name: "JACKPOT: a Ren song", "JACKPOT: The Sixpence"
+     ticker, tiles                lines for the ticker, and the odds board's first and third tiles when nothing else is on them
+     wait                         the words on the closed curtains while a song loads
+     messages, by                 the shared card messages, 3 a card, and who signs them. A song's own message wins.
+     songs                        the theme's songs, in the shape of public/library.js
+
+   WHICH SONGS A THEME PLAYS: a song's `themes` list names the themes it is in. An empty list is the usual mix.
+   A song in both says ['mix', 'ren']. A theme never plays a song from outside itself, and the usual mix never
+   plays a STRONG one.
+
+   WHICH THEME OPENS FIRST: a theme link (?t=christmas, from public/christmas/), then the visitor's last choice,
+   then a theme in season, then the usual mix. The choice is kept on this device only (qf.theme), never sent.
+
+   This file is in the page's head and runs before the page is drawn, so the theme that is to open can ask for
+   its own file in time for the reels to be drawn once, in the right look. */
+(function () {
+'use strict';
+
+var S = window.QF_SWITCHES || {};
+function on(name) { return S[name] !== false; }
+function $(id) { return document.getElementById(id); }
+var QF = window.QF = window.QF || {};
+var root = document.documentElement;
+var NS = 'http://www.w3.org/2000/svg';
+function reduced() { return !on('reels_motion') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function emit(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+/* ---------------------------------------------------------------- the themes */
+var THEMES = [
+	{ id: 'mix', name: 'The usual mix', banner: 'THE USUAL MIX', small: 'Every card. The songs the Department began with, and the ones players sent in.',
+		jackpot: 'a Ren song', strong: false, show: ['sun', 'star', 'moon'], names: {}, symbols: {}, ready: true },
+	{ id: 'christmas', name: 'Christmas', banner: 'CHRISTMAS', small: 'The big ones, the daft ones and the honest ones. No strong language.',
+		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 1, show: ['sun', 'star', 'gold'],
+		names: { sun: 'The Bauble', star: 'The Tree Star', moon: 'The Candle', lovers: 'The Mistletoe', strength: 'The Cracker', gold: 'The Sixpence' },
+		// the three the THEME panel shows; the other four are in themes/christmas/theme.js
+		symbols: {
+			sun: '<circle cx="12" cy="14.2" r="7.3"/><path d="M10.4 6.9V5.3h3.2v1.6M12 5.3V3.7a1.3 1.3 0 0 1 2.6 0M5.2 12.4c4.2 1.9 9.4 1.9 13.6 0M5.5 16.8c4 1.7 9 1.7 13 0"/>',
+			star: '<path d="M12 1.8l1.7 4.3 4.6.3-3.6 2.9 1.2 4.5L12 11.3l-3.9 2.5 1.2-4.5-3.6-2.9 4.6-.3z"/><path d="M12 14.6v2.2M6.8 22.2l5.2-5.4 5.2 5.4M9.2 19.7h5.6"/>',
+			gold: '<path d="M4.4 17a7.6 7.6 0 0 1 15.2 0z"/><path d="M5.3 13.4c1.1 1.5 2.3 1.5 3.3 0 1 1.6 2.3 1.6 3.4 0 1.1 1.6 2.4 1.6 3.4 0 1 1.5 2.2 1.5 3.3 0M2.6 19.6h18.8M12 9.4V6.8c-1.7-.1-2.9-.9-3.4-2.5 1.6-.4 2.9.4 3.4 2.5zM12 6.8c1.7-.1 2.9-.9 3.4-2.5-1.6-.4-2.9.4-3.4 2.5z"/><circle cx="12" cy="15.3" r="1.5"/>'
+		} }
+];
+function byId(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return null; }
+// only a name on the list, and only if its switch is on (public/switches.js: themes, theme_<id>)
+function known(id) { var t = byId(String(id || '')); return t && (t.id === 'mix' || (on('themes') && on('theme_' + t.id))) ? t : null; }
+function list() { return THEMES.filter(function (t) { return known(t.id); }); }
+
+/* ---------------------------------------------------------------- the season */
+function mmdd(m, d) { return m * 100 + d; }
+function inSeason(t, d) {
+	if (!t.from || !t.to) return false;
+	var a = mmdd(t.from[0], t.from[1]), b = mmdd(t.to[0], t.to[1]), n = mmdd(d.getMonth() + 1, d.getDate());
+	return a <= b ? n >= a && n <= b : n >= a || n <= b;
+}
+// the day this season began (a season may run over the new year)
+function seasonStart(t, d) {
+	var s = new Date(d.getFullYear(), t.from[0] - 1, t.from[1]);
+	if (s > d) s = new Date(d.getFullYear() - 1, t.from[0] - 1, t.from[1]);
+	return s.getTime();
+}
+function seasonal(d) { var l = list(); for (var i = 0; i < l.length; i++) if (inSeason(l[i], d)) return l[i]; return null; }
+
+/* ---------------------------------------------------------------- the choice, on this device */
+var KEY = 'qf.theme';
+function kept() { try { var k = JSON.parse(window.localStorage.getItem(KEY)); return k && typeof k.id === 'string' ? k : null; } catch (e) { return null; } }
+function keep(id) { try { window.localStorage.setItem(KEY, JSON.stringify({ id: id, at: Date.now() })); } catch (e) { /* this visit only */ } }
+function forget() { try { window.localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } }
+
+/* ---------------------------------------------------------------- which theme opens first */
+var opening = 'usual'; // why this one opened: link, choice, season or usual
+function first() {
+	var d = new Date(), link = null;
+	try {
+		var p = new URLSearchParams(window.location.search);
+		link = p.get('t');
+		if (link !== null && window.history && history.replaceState) {
+			p.delete('t'); // read once, then tidied out of the address
+			var q = p.toString();
+			history.replaceState(null, '', window.location.pathname + (q ? '?' + q : '') + window.location.hash);
+		}
+	} catch (e) { link = null; }
+	if (link && known(link)) { opening = 'link'; return link; }
+	var season = seasonal(d), k = kept(), t = k && known(k.id);
+	if (t) {
+		if (t.from && !inSeason(t, d)) forget();                                             // its season is over
+		else if (t.id === 'mix' && season && !(k.at >= seasonStart(season, d))) { /* chosen before this season began */ }
+		else { opening = 'choice'; return t.id; }
+	}
+	if (season) { opening = 'season'; return season.id; }
+	return 'mix';
+}
+
+/* ---------------------------------------------------------------- a theme's own file */
+var asked = {};
+function need(id) {
+	var t = known(id);
+	if (!t) return Promise.reject(new Error('no such theme'));
+	if (t.ready) { absorb(); return Promise.resolve(t); }
+	if (asked[id]) return asked[id];
+	asked[id] = new Promise(function (ok, no) {
+		var css = document.createElement('link'), js = document.createElement('script');
+		css.rel = 'stylesheet'; css.href = 'themes/' + id + '/theme.css?v=' + t.v;
+		js.src = 'themes/' + id + '/theme.js?v=' + t.v;
+		js.onload = function () { if (t.ready) ok(t); else { asked[id] = null; no(new Error('empty')); } };
+		js.onerror = function () { asked[id] = null; no(new Error('not loaded')); };
+		document.head.appendChild(css);
+		document.head.appendChild(js);
+	});
+	return asked[id];
+}
+function hash(s) { var n = 0; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0; return n; }
+// A theme's file hands its part over. Songs take the theme's name, and a song with no message of its own takes
+// one of the theme's shared three for its card (always the same one for the same song).
+function add(id, data) {
+	var t = byId(id);
+	if (!t || !data || t.ready) return;
+	Object.keys(data).forEach(function (k) { if (k !== 'songs' && k !== 'symbols' && k !== 'id') t[k] = data[k]; });
+	Object.keys(data.symbols || {}).forEach(function (k) { t.symbols[k] = data.symbols[k]; });
+	var shared = t.messages || {};
+	t.songs = (data.songs || []).filter(function (s) { return s && /^[A-Za-z0-9_-]{11}$/.test(s.id) && s.genre; }).map(function (s) {
+		var set = shared[s.genre] || [];
+		s.themes = [id];
+		s.strong = !!s.strong; s.dark = !!s.dark; s.jackpot = !!s.jackpot;
+		s.bpm = s.bpm || 100; s.start = s.start || 0;
+		if (!s.card && set.length) s.card = set[hash(s.id) % set.length];
+		s.card = s.card || ''; s.by = s.by || t.by || 'The Department';
+		return s;
+	});
+	t.ready = true;
+	absorb();
+	symbols(t);
+}
+// A theme's songs join the one library (window.QF_LIBRARY), once the library is there.
+function absorb() {
+	var lib = window.QF_LIBRARY;
+	if (!Array.isArray(lib)) return;
+	THEMES.forEach(function (t) {
+		if (!t.songs || t.joined) return;
+		t.joined = true;
+		t.songs.forEach(function (s) {
+			for (var i = 0; i < lib.length; i++) if (lib[i].id === s.id) {
+				var th = lib[i].themes && lib[i].themes.length ? lib[i].themes : ['mix'];   // already in the usual mix: it is now in both
+				if (th.indexOf(t.id) < 0) th = th.concat(t.id);
+				lib[i].themes = th;
+				return;
+			}
+			lib.push(s);
+		});
+	});
+}
+// A theme's reel symbols go into the page's own sheet of symbols as #s-<theme>-<card>.
+function symbols(t) {
+	var sprite = document.querySelector('svg.sprite');
+	if (!sprite || !t || !t.symbols) return;
+	Object.keys(t.symbols).forEach(function (k) {
+		var id = 's-' + t.id + '-' + k;
+		if ($(id)) return;
+		var s = document.createElementNS(NS, 'symbol');
+		s.id = id; s.setAttribute('viewBox', '0 0 24 24');
+		s.innerHTML = t.symbols[k];
+		sprite.appendChild(s);
+	});
+}
+
+/* ---------------------------------------------------------------- the theme that is open */
+var cur = byId(first()) || THEMES[0], pending = null;
+root.setAttribute('data-theme', cur.id);
+if (!cur.ready) {
+	var me = document.currentScript;
+	if (document.readyState === 'loading' && me && !me.async && !me.defer) {
+		// Written into the head as the page is read, so it runs before machine.js draws the reels: one look, never two.
+		document.write('<link rel="stylesheet" href="themes/' + cur.id + '/theme.css?v=' + cur.v + '"><script src="themes/' + cur.id + '/theme.js?v=' + cur.v + '" defer><\/script>');
+	} else need(cur.id).then(function () { change(cur); }, function () { change(THEMES[0]); });
+}
+
+function songs(id) {
+	absorb();
+	var lib = (on('library') && window.QF_LIBRARY) || [], t = id || cur.id;
+	return lib.filter(function (s) {
+		var th = s.themes || [];
+		return t === 'mix' ? !s.strong && (!th.length || th.indexOf('mix') > -1) : th.indexOf(t) > -1;
+	});
+}
+// where a reel symbol is drawn from: the theme's own, or the usual one
+function sym(face, id) {
+	var t = id ? byId(id) : cur;
+	if (t && t.id !== 'mix') {
+		symbols(t);
+		if ($('s-' + t.id + '-' + face)) return '#s-' + t.id + '-' + face;
+	}
+	return '#s-' + face;
+}
+function reelName(face) { return (cur.names && cur.names[face]) || ''; }
+// the theme a song belongs to: the open one if it is in it, or the first it names, or the usual mix
+function of(song) {
+	var th = (song && song.themes) || [];
+	if (th.indexOf(cur.id) > -1) return cur;
+	for (var i = 0; i < th.length; i++) if (byId(th[i])) return byId(th[i]);
+	return THEMES[0];
+}
+function jackpot(song) { return (song ? of(song) : cur).jackpot || THEMES[0].jackpot; }
+
+/* ---------------------------------------------------------------- changing the theme */
+function say(text) { if (QF.machine && QF.machine.say) QF.machine.say(text); }
+function change(t) {
+	cur = t;
+	pending = null;
+	root.setAttribute('data-theme', t.id);
+	symbols(t);
+	absorb();
+	draw();
+	emit('qf:theme', { id: t.id, theme: t });
+}
+// The curtains close over the reels, the machine changes behind them, and they open on the new look.
+// Under Less motion the curtains fade in and out and nothing slides.
+function swap(t) {
+	var c = $('tcurt'), w = $('tcurt-words');
+	if (!c || !root.classList.contains('door-open')) { change(t); return Promise.resolve(true); }
+	var still = reduced();
+	if (w) w.textContent = t.banner;
+	c.classList.toggle('still', still);
+	c.classList.add(still ? 'away' : 'open');
+	c.hidden = false;
+	void c.offsetWidth;
+	c.classList.remove(still ? 'away' : 'open');
+	return wait(still ? 450 : 1150).then(function () {
+		change(t);
+		return wait(still ? 500 : 700);
+	}).then(function () {
+		c.classList.add(still ? 'away' : 'open');
+		return wait(still ? 450 : 1000);
+	}).then(function () {
+		c.hidden = true;
+		say(t.id === 'mix' ? 'Back to the usual mix. ' + t.small : 'The machine is now in ' + t.name + '. ' + t.small);
+		return true;
+	});
+}
+var swapping = null;
+function set(id, opts) {
+	var t = known(id);
+	opts = opts || {};
+	if (!t) return Promise.resolve(false);
+	if (swapping) return swapping.then(function () { return set(id, opts); });
+	return need(t.id).then(function () {
+		if (!opts.quiet) keep(t.id);
+		if (t === cur) { pending = null; draw(); return true; }
+		var M = QF.machine;
+		if (M && (M.isBusy() || M.isPaused())) {
+			// a song is never cut short: the change waits for it
+			pending = t.id;
+			say(t.name + ' opens when this song and its card are done.');
+			draw();
+			return 'later';
+		}
+		swapping = swap(t).then(function (r) { swapping = null; return r; }, function () { swapping = null; return false; });
+		return swapping;
+	}, function () {
+		say('That theme would not load. The machine stays as it is.');
+		return false;
+	});
+}
+// machine.js says when the song and its card are done
+document.addEventListener('qf:free', function () {
+	if (!pending) return;
+	var id = pending;
+	pending = null;
+	setTimeout(function () { set(id, { quiet: true }); }, 400);
+});
+
+/* ---------------------------------------------------------------- the THEME key, its panel, and the line on the sign */
+function icon(href, face) {
+	var s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use');
+	s.setAttribute('class', 'ic sym c-' + face); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+	u.setAttribute('href', href);
+	s.appendChild(u);
+	return s;
+}
+function span(cls, text) { var e = document.createElement('span'); e.className = cls; e.textContent = text; return e; }
+function tiles() {
+	var box = $('themetiles');
+	if (!box) return;
+	box.textContent = '';
+	var now = new Date();
+	list().forEach(function (t) {
+		symbols(t);
+		var b = document.createElement('button'), row = span('ts', '');
+		b.type = 'button'; b.className = 'themetile'; b.setAttribute('data-theme', t.id);
+		b.setAttribute('aria-pressed', t === cur ? 'true' : 'false');
+		b.appendChild(span('tb', t.banner));
+		(t.show || []).forEach(function (f) { row.appendChild(icon(sym(f, t.id), f)); });
+		b.appendChild(row);
+		b.appendChild(span('tp', t.small));
+		var note = t === cur ? 'OPEN NOW' : pending === t.id ? 'OPENS AFTER THIS SONG' : inSeason(t, now) ? 'IN SEASON' : t.strong ? 'STRONG LANGUAGE' : '';
+		if (note) b.appendChild(span('tn', note));
+		b.addEventListener('click', function () { choose(t.id); });
+		box.appendChild(b);
+	});
+}
+function choose(id) {
+	if (window.location.hash === '#themes') window.location.hash = 'machine';
+	var key = $('themekey');
+	if (key && !key.hidden) key.focus({ preventScroll: true });
+	set(id);
+}
+function draw() {
+	var key = $('themekey'), line = $('themeline'), banner = $('theme-banner'), presents = document.querySelector('.marquee .presents');
+	var themed = cur.id !== 'mix';
+	if (key) {
+		key.hidden = list().length < 2;
+		key.classList.toggle('lit', themed);
+		key.setAttribute('aria-label', 'Themes. Open now: ' + cur.name + '.');
+	}
+	if (line && banner) {
+		line.hidden = !themed;
+		banner.textContent = cur.banner;
+		if (presents) presents.hidden = themed;
+	}
+	tiles();
+}
+function panelOpen() {
+	if (window.location.hash !== '#themes') return;
+	tiles();
+	var h = $('themes-h');
+	if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+function start() {
+	// the theme that was to open could not be fetched: the usual mix, quietly
+	if (!cur.ready) { cur = THEMES[0]; root.setAttribute('data-theme', 'mix'); emit('qf:theme', { id: 'mix', theme: cur }); }
+	absorb();
+	var off = $('themes-off'), back = $('theme-back');
+	if (off) off.hidden = true;
+	if (back) back.addEventListener('click', function () { set('mix'); });
+	draw();
+	window.addEventListener('hashchange', panelOpen);
+	panelOpen();
+	document.addEventListener('keydown', function (e) {
+		if ((e.key === 'Escape' || e.key === 'Esc') && window.location.hash === '#themes') { e.preventDefault(); window.location.hash = 'machine'; var k = $('themekey'); if (k) k.focus({ preventScroll: true }); }
+	});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
+
+QF.themes = {
+	list: list, get: byId, now: function () { return cur; }, id: function () { return cur.id; }, opening: function () { return opening; },
+	add: add, need: need, set: set, songs: songs, sym: sym, name: reelName, of: of, jackpot: jackpot, inSeason: function (id) { var t = byId(id); return !!t && inSeason(t, new Date()); }
+};
+})();

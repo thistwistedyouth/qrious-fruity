@@ -54,10 +54,13 @@ document.addEventListener('visibilitychange', function () {
 /* ---------------------------------------------------------------- the symbols as pictures (for canvases) */
 var SYM_COLOURS = { sun: '#e08a00', star: '#0b8fb0', moon: '#3b2a8f', lovers: '#c2185b', strength: '#c0392b', wild: '#9b59b6', gold: '#b8860b', zero: '#138a72' };
 var symCache = {};
+// Relay 2, leg 1: the open theme (public/themes.js) may draw a reel symbol its own way; a missing one is the usual one.
+function theme() { return window.QF && window.QF.themes && on('themes') ? window.QF.themes.now() : null; }
 function symbol(face, colour) {
-	var key = face + colour;
+	var href = window.QF && window.QF.themes && on('themes') ? window.QF.themes.sym(face) : '#s-' + face;
+	var key = href + colour;
 	if (symCache[key]) return symCache[key];
-	var src = document.getElementById('s-' + face), img = new Image();
+	var src = document.getElementById(href.slice(1)), img = new Image();
 	symCache[key] = img;
 	if (!src) return img;
 	img.onload = function () { img.ready = true; baseDirty = true; };
@@ -176,9 +179,14 @@ var made = {};
 function look(name) {
 	if (made[name]) return made[name];
 	var L = LOOKS[name] || LOOKS.house;
-	made[name] = { p: LVM.make('backdrop', L.id, L.o, 7 + name.length), k: L.kaleido ? LVM.make('mangle', 'kaleidoscope', {}, 11) : null };
-	return made[name];
+	var m = { p: LVM.make('backdrop', L.id, L.o, 7 + name.length), k: L.kaleido ? LVM.make('mangle', 'kaleidoscope', {}, 11) : null };
+	// Relay 2, leg 1: four of the five back panels arrive at the first pull (loadPieces, below). One that is still on
+	// its way draws nothing and is asked for again on the next frame, so it fades in when it lands.
+	if (m.p && (!L.kaleido || m.k)) made[name] = m;
+	return m;
 }
+// the cards whose back panel is here now (before the first pull: the paint swirl, so The Sun)
+function looksHere() { return RAINBOW.filter(function (n) { return LVM.pieces.backdrop && LVM.pieces.backdrop[LOOKS[n].id]; }); }
 var panel = $('backglass'), bgc = null, bgx = null, base = null, vis = null, kal = null, baseDirty = true;
 var cur = 'house', prev = null, mix = 1, bgDirty = true, bgW = 0, bgH = 0, bgDesk = false;
 var shift = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -364,8 +372,12 @@ var HOUSE_LINES = ['LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING', 'IT PAYS O
 // Never a promise of a real outcome, and nothing urges another pull when the credits are low or out.
 var TICKER_LINES = HOUSE_LINES;
 // Leg 6: approved card messages from the feed (crowd.js reads each through the gate again first). None: the house lines.
+var feedLines = null;
 function setTicker(lines) {
-	TICKER_LINES = lines && lines.length ? lines : HOUSE_LINES;
+	feedLines = lines && lines.length ? lines : null;
+	// a theme with ticker lines of its own shows those; the usual mix shows players' cards, or the house lines
+	var t = theme();
+	TICKER_LINES = t && t.ticker && t.ticker.length ? t.ticker : feedLines || HOUSE_LINES;
 	if (ticker && !attract) ticker.say(TICKER_LINES);
 	var run = !ticker && $('ticker') && $('ticker').querySelector('.run');
 	if (run) {
@@ -448,17 +460,22 @@ function update() {
 	// THE ODDS BOARD (PLAN section 16, leg 7): the first and third tiles change with what the player does. None of them
 	// grows with the number of spins: nothing here says the next pull is more likely to give anything.
 	var song = songOn || cabinet.classList.contains('songon');
+	var th = theme(), tt = th && th.tiles; // the theme's own first and third tiles, when nothing else is on them
 	if (song) setTile(0, 'ODDS OF AN EPIPHANY', 'IMMINENT', 'v-green');
 	else if (afterDark) setTile(0, 'EMOTIONAL WEATHER', 'OVERCAST', 'v-silver');
 	else if (m === 'night') setTile(0, 'NIGHT SHIFT', 'ON DUTY', 'v-silver');
+	else if (tt && tt[0]) setTile(0, tt[0][0], tt[0][1], 'v-green');
 	else setTile(0, 'ODDS OF AN EPIPHANY', won ? 'LIKELY' : 'IMPROVING', 'v-green');
 	var c = credits();
 	if (c < 1) setTile(2, 'MACHINE STATUS', 'RESTING', 'v-amber');
 	else if (c <= 2) setTile(2, 'RESERVES OF CURIOSITY', 'LOW', 'v-amber');
 	else if (dealtNow && on('set_five')) setTile(2, 'STIMULUS RECEIVED', setCount() + ' OF 5', 'v-amber');
 	else if (m === 'many') setTile(2, 'SUNK COST', 'NOT ACCEPTED', 'v-amber');
+	else if (tt && tt[2]) setTile(2, tt[2][0], tt[2][1], 'v-amber');
 	else setTile(2, 'PAYOUT RATE', '100% TRUTH', 'v-amber');
 }
+// the theme changed: its symbols, its ticker lines and its tiles
+document.addEventListener('qf:theme', function () { baseDirty = true; setTicker(feedLines); update(); });
 document.addEventListener('qf:spin', function () { spins++; spinning = true; afterDark = false; songOn = false; dealtNow = false; leaveAttract(); update(); });
 document.addEventListener('qf:win', function (e) {
 	var d = e.detail || {}, out = d.out || {};
@@ -499,7 +516,8 @@ function enterAttract() {
 	attract = true; attractAt = T; attractI = 0;
 	cabinet.classList.add('attract');
 	if (ticker) ticker.say(['INSERT CURIOSITY']);
-	if (!still()) setLook(RAINBOW[0]);
+	var here = looksHere();
+	if (!still() && here.length) setLook(here[0]);
 }
 function leaveAttract() {
 	if (!attract) return;
@@ -512,7 +530,7 @@ var knob = document.querySelector('#lever .knob'), reelEls = Array.prototype.sli
 job(function (t, dt) {
 	if (!attract && performance.now() - lastPoke > 20000 && canAttract()) enterAttract();
 	else if (attract && !canAttract()) leaveAttract();
-	if (attract && !still() && t - attractAt > 7) { attractAt = t; attractI = (attractI + 1) % RAINBOW.length; setLook(RAINBOW[attractI]); }
+	if (attract && !still() && t - attractAt > 7) { var here = looksHere(); attractAt = t; if (here.length) { attractI = (attractI + 1) % here.length; setLook(here[attractI]); } }
 	var target = attract && !still() ? 1 : 0;
 	if (attractLvl === 0 && target === 0) return;
 	attractLvl += (target - attractLvl) * Math.min(1, dt * 1.5);
@@ -529,8 +547,8 @@ document.addEventListener('qf:spin', function () { attractLvl = 0; reelEls.forEa
 // exits/stars.js from Fly By Words: the three symbols on the line break into pieces that fly out and become small soft
 // stars, over 1.3 s, before the curtains come down. Under Less motion it is left out. It sits UNDER the stage (z-index),
 // and is gone before the player arrives.
-var STARS = LVM.inPairs && LVM.inPairs.stars;
 function burst() {
+	var STARS = LVM.inPairs && LVM.inPairs.stars;   // fetched at the first pull; not here yet means no burst this once
 	if (!STARS || !on('win_stars') || still()) return;
 	var screen = $('screen'), old = screen && screen.querySelector('.burst');
 	if (!screen) return;
@@ -561,7 +579,6 @@ function burst() {
 // lighting up in turn as the card turns over ("Light up as sung"), in the card's own colour. The words stay in the page for
 // screen readers; the sign is drawn over the same place. Under Less motion every word is lit at once. If the message would
 // come out smaller than 10.5 px, the plain words stay instead.
-var NEON = LVM.pieces.words && LVM.pieces.words.neon;
 var CARD_COLOUR = { sun: '#ffb84d', star: '#7fd8ef', moon: '#c9d1ff', lovers: '#ff8fbf', strength: '#ff8a70', jackpot: '#e5b93c' };
 var neon = { c: null, job: null, g: null, colour: '#ffffff' };
 var FACE = 'ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", Verdana, sans-serif';
@@ -589,7 +606,12 @@ function stopNeon() {
 }
 function cardWords(d) {
 	stopNeon();
-	var front = $('card-front'), words = $('card-words');
+	var front = $('card-front'), words = $('card-words'), NEON = LVM.pieces.words && LVM.pieces.words.neon;
+	if (!NEON && on('card_words') && d.song && !d.retry) {
+		// A card opened before any pull (a shared song, the last card): the sign is fetched now and lights when it lands.
+		loadPieces().then(function () { if (QF.player && QF.player.phase() === 'card' && QF.player.song() === d.song) cardWords({ song: d.song, kind: d.kind, again: true, retry: true }); });
+		return;
+	}
 	if (!NEON || !on('card_words') || !front || !words || !d.song) return;
 	var text = String(d.song.card || '').trim();
 	if (!text) return;
@@ -623,7 +645,6 @@ function cardWords(d) {
 // exits/dust.js from Fly By Words: the card crumbles into grains from the left and a breeze carries them off to the right
 // and up. The grains are pieces of a picture of the card drawn here in code. player.js asks for it when the card is closed;
 // under Less motion, or with the switch off, it answers null and the card fades as before.
-var DUST = LVM.inPairs && LVM.inPairs.dust;
 function wrapText(x, text, maxW) {
 	var out = [], row = '';
 	String(text || '').split(/\s+/).forEach(function (wd) { var tr = row ? row + ' ' + wd : wd; if (row && x.measureText(tr).width > maxW) { out.push(row); row = wd; } else row = tr; });
@@ -664,6 +685,7 @@ function cardPicture(tarot, d) {
 	return { c: c, PW: PW, PH: PH, SW: SW, SH: SH, top: top };
 }
 function dust(tarot) {
+	var DUST = LVM.inPairs && LVM.inPairs.dust;   // fetched at the first pull; not here yet means the card fades instead
 	if (!DUST || !on('card_dust') || still() || !tarot || !tarot.offsetWidth) return null;
 	var d = Math.min(DPR, 2), pic;
 	try { pic = cardPicture(tarot, d); } catch (e) { return null; }
@@ -693,8 +715,28 @@ function dust(tarot) {
 	});
 }
 
+/* ---------------------------------------------------------------- the pieces that arrive at the first pull (relay 2, leg 1) */
+// Ten Fly By Words pieces are first needed by a win, so they are fetched when the reels first turn, not when the page
+// opens (tools/late-load.txt): four back panels and the kaleidoscope, the neon words, the star burst, the dust, and the
+// confetti and hearts of crowd.js. Each registers itself with LVM as it lands; anything asked for before then is skipped.
+var PIECES = ['backdrop-lasers', 'backdrop-night', 'backdrop-glass', 'backdrop-lissajous', 'mangle-kaleidoscope', 'words-neon', 'exit-stars', 'exit-dust', 'fx-confetti', 'fx-hearts'];
+var piecesAsked = null;
+function loadPieces() {
+	if (piecesAsked) return piecesAsked;
+	piecesAsked = Promise.all(PIECES.map(function (n) {
+		return new Promise(function (done) {
+			var s = document.createElement('script');
+			s.src = 'fx/' + n + '.js?v=5';
+			s.onload = s.onerror = function () { done(); };
+			document.head.appendChild(s);
+		});
+	})).then(function () { bgDirty = true; });
+	return piecesAsked;
+}
+
 /* ---------------------------------------------------------------- switch it on */
 QF.life = {
+	pieces: loadPieces,
 	dust: dust,
 	mood: function () { return mood; },
 	look: function () { return cur; },
@@ -726,12 +768,17 @@ var pearlsAsked = false;
 function loadPearls() {
 	if (pearlsAsked || !on('pearls')) return;
 	pearlsAsked = true;
+	var css = document.createElement('link');
+	css.rel = 'stylesheet'; css.href = 'pearls.css?v=1';
+	document.head.appendChild(css);
 	var a = document.createElement('script');
 	a.src = 'pearls.js?v=7';
 	a.onload = function () { var b = document.createElement('script'); b.src = 'pearl-show.js?v=7'; document.head.appendChild(b); };
 	document.head.appendChild(a);
 }
+setTicker(null); // the open theme's ticker lines, if it has its own (relay 2)
 document.addEventListener('qf:spin', loadPearls, { once: true });
+document.addEventListener('qf:spin', loadPieces, { once: true });
 update();
 start();
 })();

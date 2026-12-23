@@ -340,7 +340,9 @@ if (window.crypto && crypto.subtle && window.TextEncoder) {
 function home() { return window.location.origin + window.location.pathname.replace(/[^\/]*$/, ''); }
 function shareLink(song) {
 	var f = on('referral') && CODE.test(myCode) ? myCode : '';
-	if (song && ID.test(song.id) && NAMES[song.genre]) return home() + 'won/' + song.genre + '/?w=' + song.id + (f ? '&f=' + f : '');
+	// Relay 2, leg 1: a song that lives in a theme's own file carries the theme's name, so the friend's machine opens in it.
+	var th = song && song.themes && song.themes.length && song.themes.indexOf('mix') < 0 ? song.themes[0] : '';
+	if (song && ID.test(song.id) && NAMES[song.genre]) return home() + 'won/' + song.genre + '/?w=' + song.id + (f ? '&f=' + f : '') + (/^[a-z0-9-]{1,24}$/.test(th) ? '&t=' + th : '');
 	return home() + (f ? '?f=' + f : '');
 }
 function coarse() { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
@@ -380,7 +382,7 @@ function loadKeepsake() {
 	if (keepsake) return keepsake;
 	keepsake = new Promise(function (ok, no) {
 		var s = document.createElement('script');
-		s.src = 'keepsake.js?v=8';
+		s.src = 'keepsake.js?v=9';
 		s.onload = function () { if (QF.keepsake) ok(QF.keepsake); else no(new Error('keepsake')); };
 		s.onerror = function () { keepsake = null; no(new Error('keepsake')); };
 		document.head.appendChild(s);
@@ -414,7 +416,7 @@ QF.crowd = { share: share, sharePicture: sharePicture, send: send, code: functio
 if (picKey) picKey.addEventListener('click', function () {
 	var song = cardSong();
 	if (!song) return;
-	var info = { song: song, name: NAMES[song.genre] || 'The Sun', gold: tarot.classList.contains('rare') || tarot.classList.contains('gold'), jackpot: tarot.classList.contains('gold') };
+	var info = { song: song, name: NAMES[song.genre] || 'The Sun', gold: tarot.classList.contains('rare') || tarot.classList.contains('gold'), jackpot: tarot.classList.contains('gold'), jackName: QF.themes && on('themes') ? QF.themes.jackpot(song) : 'a Ren song' };
 	sharePicture(function (K) { return K.card(info); }, 'qrious-fruity-' + song.genre + '.jpg', status, 'I won ' + info.name + ' at qriousfruity.com: ' + credit(song) + '.');
 });
 

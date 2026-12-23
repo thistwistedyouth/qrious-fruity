@@ -1,6 +1,6 @@
 # The picks: the starter library, for your yes or no
 
-Purpose: every song in the machine, why it was picked, and the card message it carries | Read when: the one stop after leg 8 (stop question 2) | Made by `tools/library/build.py` on 2026-12-07
+Purpose: every song in the machine, why it was picked, and the card message it carries | Read when: the one stop after leg 8 (stop question 2) | Made by `tools/library/build.py` on 2026-12-23
 
 HOW TO ANSWER: for each song, yes or no, and for each card message, yes, no, or your own words. A no takes the song off, and a spare goes in.
 

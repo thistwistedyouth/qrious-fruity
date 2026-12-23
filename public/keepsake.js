@@ -75,7 +75,7 @@ function card(info) {
 		y += 360;
 		x.fillStyle = '#2a2140'; x.font = '700 70px Cinzel, Georgia, serif'; x.fillText((info.name || NAMES[g]).toUpperCase(), cx, y);
 		y += 70;
-		if (info.jackpot) { x.fillStyle = '#8a5a00'; x.font = '400 54px VT323, monospace'; x.fillText('JACKPOT: A REN SONG', cx, y); y += 60; }
+		if (info.jackpot) { x.fillStyle = '#8a5a00'; x.font = '400 54px VT323, monospace'; x.fillText('JACKPOT: ' + String(info.jackName || 'a Ren song').toUpperCase(), cx, y); y += 60; }
 		if (info.gold) { x.fillStyle = '#8a5a00'; x.font = '400 48px VT323, monospace'; x.fillText('A RARE GOLD CARD', cx, y); y += 56; }
 		if (said) {
 			x.fillStyle = '#3d3358'; x.font = '600 44px Cinzel, Georgia, serif';

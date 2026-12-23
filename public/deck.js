@@ -47,6 +47,7 @@ css.textContent = [
 document.head.appendChild(css);
 
 /* ---------------------------------------------------------------- the deck */
+var themeAsked = {};
 function drawDeck() {
 	var list = $('deck-list'), status = $('deck-status'), row = $('draw-row');
 	if (!list) return;
@@ -60,6 +61,9 @@ function drawDeck() {
 		row.hidden = !gifts.length;
 	}
 	var deck = B.deck();
+	// Relay 2, leg 1: a ticket for a song that lives in a theme's own file: that file is asked for once, then the deck is drawn again.
+	var TH = window.QF && window.QF.themes;
+	if (TH) deck.forEach(function (t) { if (t.h && !themeAsked[t.h] && !B.findSong(t.i)) { themeAsked[t.h] = true; TH.need(t.h).then(drawDeck, function () { /* that theme is off or away */ }); } });
 	list.textContent = '';
 	if (!deck.length) { list.appendChild(el('li', 'empty', 'The deck is empty. Your first win deals its first card, and its ticket lands here.')); return; }
 	deck.forEach(function (t) {

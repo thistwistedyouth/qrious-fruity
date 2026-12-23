@@ -115,10 +115,11 @@ All 10 of the Department notes for a sealed spin in `public/notes.js` (leg 8: th
 
 ## What the tests prove, every save
 
-- 2363 messages through both gates; the browser and the server agree on every one.
+- 2407 messages through both gates; the browser and the server agree on every one.
 - 537 phrases (every borrowed phrase and every phrase added since) fire in both gates, alone, inside a sentence and in capitals.
 - 72 danger messages get the safety card, 24 get the quiet card, 13 the gentle card.
 - 87 ordinary messages and song words pass; 7 messages with a phrase inside a longer word pass (the whole-word rule).
 - 22 nicknames are kept or become Anonymous as they should.
 - Leg 7 (card 6): 20 more danger messages get the safety card, 19 more the quiet card, 9 more the gentle card, and 10 song words near them pass.
 - 148 pearls, 147 book titles, 100 nuggets and 10 sealed spin notes pass, with no rude word.
+- Relay 2: 29 theme words (names, banners, small print, jackpots, reel names, ticker lines, odds tiles) and 15 theme card messages pass, with no rude word. The usual mix plays no theme's song and no STRONG one.

@@ -109,14 +109,17 @@ lines.append('   Every song answered 200 from YouTube\'s oEmbed check (it exists
 lines.append('   id: YouTube. genre: sun, star, moon, lovers, strength. bpm: estimated, rounded (Clive can correct it at the desk).')
 lines.append('   start: seconds of dead air to skip. dark: a content note first, the Samaritans line after. jackpot: in the Ren pool.')
 lines.append('   card: the starter card message, signed by. The artist is a credit, which is fact, and nothing more.')
+lines.append('   themes: the themes the song is in (relay 2; public/themes.js). An empty list is the usual mix; both is [\'mix\', \'ren\'].')
+lines.append('   strong: strong language. A STRONG song never plays in the usual mix. None of these is.')
 lines.append('   THE CARD MESSAGES ARE STARTER WORDS WRITTEN BY THE RELAY. Leg 5 runs every one through the safety gate. */')
 lines.append('window.QF_LIBRARY = [')
 for g in GENRES:
 	for p in songs:
 		if p['genre'] != g: continue
-		lines.append('\t{ id: %s, title: %s, artist: %s, genre: %s, bpm: %d, start: %d, dark: %s, jackpot: %s,\n\t  card: %s, by: %s },' % (
+		lines.append('\t{ id: %s, title: %s, artist: %s, genre: %s, bpm: %d, start: %d, dark: %s, jackpot: %s, themes: %s, strong: %s,\n\t  card: %s, by: %s },' % (
 			js(p['id']), js(p['title']), js(p['artist']), js(g), p['bpm'], p.get('start', 0),
-			'true' if p.get('dark') else 'false', 'true' if p.get('jackpot') else 'false', js(p['message']), js(SIGNED)))
+			'true' if p.get('dark') else 'false', 'true' if p.get('jackpot') else 'false',
+			json.dumps(p.get('themes', [])), 'true' if p.get('strong') else 'false', js(p['message']), js(SIGNED)))
 lines[-1] = lines[-1].rstrip(',')
 lines.append('];')
 (ROOT / 'public' / 'library.js').write_bytes(('\n'.join(lines) + '\n').encode('utf-8'))

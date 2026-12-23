@@ -186,7 +186,9 @@ document.addEventListener('qf:card', function (e) {
 	if (d.gift || !on('deck')) return;
 	var n = (Number(load('qf.deckn', 0)) || 0) + 1;
 	keep('qf.deckn', n);
-	deck.unshift({ i: song.id, g: song.genre, k: d.kind === 'jackpot' ? 'jackpot' : 'genre', d: today, n: n });
+	var ticket = { i: song.id, g: song.genre, k: d.kind === 'jackpot' ? 'jackpot' : 'genre', d: today, n: n };
+	if (song.themes && song.themes.length && song.themes.indexOf('mix') < 0) ticket.h = song.themes[0]; // the theme whose file holds the song (relay 2)
+	deck.unshift(ticket);
 	deck = deck.slice(0, 30);
 	keep('qf.deck', deck);
 	drawDeck();
@@ -198,7 +200,7 @@ function loadDeck() {
 	if (later) return later;
 	later = new Promise(function (ok, no) {
 		var s = document.createElement('script');
-		s.src = 'deck.js?v=8';
+		s.src = 'deck.js?v=9';
 		s.onload = function () { if (QF.deck) ok(QF.deck); else no(new Error('deck')); };
 		s.onerror = function () { later = null; no(new Error('deck')); };
 		document.head.appendChild(s);

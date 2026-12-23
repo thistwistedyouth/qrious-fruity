@@ -4,7 +4,7 @@ Someone who wants a song that means something, without scrolling for it. They pu
 # Qrious Fruity: the rules every session reads first
 
 ## What this is
-One page at qriousfruity.com: a retro neon fruit machine from the Department of Qrious Threads that pays out in message-led songs, never money. Pull the lever, the reels land on a tarot genre, a song plays in the cabinet's own screen, then a tarot card pops out with a message from the person who sent the song in. The plan is `docs/PLAN.md`. The relay is `docs/RELAY.md`.
+One page at qriousfruity.com: a retro neon fruit machine from the Department of Qrious Threads that pays out in message-led songs, never money. Pull the lever, the reels land on a tarot genre, a song plays in the cabinet's own screen, then a tarot card pops out with a message from the person who sent the song in. The plan is `docs/PLAN.md`. The relay is `docs/RELAY.md`, and relay 2 (themes, Christmas and the song manager) is `docs/RELAY-2.md`.
 
 ## Who I am
 Clive. I am not a coder. Explain every step in plain words, explain any jargon the first time, and give me exact things to paste or click. I type fast: correct my typos and spelling in anything that goes on the site, and never carry them over.
@@ -21,8 +21,11 @@ GO FAST: a save to `main` goes straight onto the live site. THE SAFETY GATE IS H
 - THE SAFETY GATE COMES FIRST for every word a person types that another person may read (the card message and the nickname). It runs in the browser and again on the server. A message that sounds like danger is never shown to anyone else: the sender gets the safety card, and it waits in my queue marked. Phrases are only ever added to the gate, never taken away.
 - I APPROVE EVERY SUBMISSION before it can play or be shown. Nothing a visitor sends goes live by itself.
 - Kept on the server, and only this: each submission (the link, the genre, the message, the nickname), counts (reactions, likes, plays) against a song, and anonymous codes for credits. No email addresses, no accounts, no raw IP addresses (a rate limit may keep a salted hash for a day), no analytics, no cookies. The privacy note on the site says exactly this.
-- Videos play in YouTube's own player in privacy mode (youtube-nocookie.com), click to play, never covered, never cut. The site never promises "no ads": YouTube may show them on some songs.
-- No artist's name, face or logo is used to promote the machine. A song shows its artist as a credit, which is fact. A label like "Powered by Ren" waits until his team says yes.
+- Videos play in YouTube's own player in privacy mode (youtube-nocookie.com), click to play, never covered, never cut. The site never promises "no ads": YouTube may show them on some songs. The privacy note and the terms link to YouTube's Terms of Service (https://www.youtube.com/t/terms) and Google's Privacy Policy (https://policies.google.com/privacy).
+- A theme may carry an artist's name under the banner DEPARTMENT APPROVED, always with the line "Chosen by the Department. Not run by, or connected to, the artist." No artist's face, logo, cover art or typeface is used, and nothing suggests they have agreed to anything. A song shows its artist as a credit, which is fact. A label like "Powered by Ren" waits until his team says yes.
+- Songs with strong language may play, marked STRONG, only in a theme whose advisory the visitor has accepted this visit. The usual mix stays free of them.
+- Song lists come from links Clive pastes, his own lists, or YouTube's official API. Nothing reads YouTube's pages by program.
+- OFFICIAL UPLOADS FIRST: the artist's own channel or label. If only a fan's upload exists, leave the song out or mark it for Clive.
 - No AI is called by the site, ever. "Would you burn a tree for this?"
 - Nothing flashes. Neon breathes: smooth changes over 300 ms or more. Under Less motion it stands nearly still.
 - It works for everyone: one page that fits the screen with no scrolling, by keyboard alone, with a screen reader (the win and the card are announced), on a phone held upright (390 by 664) and on a computer (1280 by 800). With scripts off it shows the cabinet, a plain list of the songs as links, and the privacy note.
@@ -52,6 +55,8 @@ The uploader only removes files it uploaded itself, so what the server makes (th
 | `IDEAS.md` | Parked ideas |
 | `docs/PLAN.md` | The plan |
 | `docs/RELAY.md` | How a leg runs, the legs, the baton |
+| `docs/RELAY-2.md` | Relay 2: themes, Christmas and the song manager. Its legs, its one stop, its baton |
+| `public/themes.js`, `public/themes/` | The theme engine, and one folder for each theme (from relay 2) |
 | `docs/ART.md` | The Ideogram prompts and where the painting goes |
 | `docs/SOURCES.md` | What was copied from my other projects (from leg 1) |
 | `PARTS.md` | What this project offers other builds, one line each; the garage on qriouscoding.com reads it. Keep a part's line true when it changes |
