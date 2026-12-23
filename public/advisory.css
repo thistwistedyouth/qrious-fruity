@@ -1,0 +1,17 @@
+/* Qrious Fruity: the advisory's styles (relay 2, leg 4, brief 12). Fetched with advisory.js, only when it is needed. */
+.advise{position:fixed;inset:0;z-index:28;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,4,15,.92);animation:advin .4s ease both}
+@keyframes advin{from{opacity:0}}
+.advbox{width:100%;max-width:440px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:22px 20px;text-align:center;border-radius:16px;background:linear-gradient(180deg,#1c1236,#120c26);border:2px solid #ffc857;box-shadow:0 0 0 4px #3a1d10,0 0 26px rgba(255,200,87,.35);color:#f3ecff}
+.advbox h2{font:400 26px/1.1 var(--led);letter-spacing:.05em;color:#ffd98a;text-shadow:0 0 8px #ff9d00;outline:0;border-radius:6px}
+.advbox h2:focus-visible{outline:2px solid #8be9ff;outline-offset:4px}
+.advw{font-size:18px;line-height:1.45}
+.advp{font-size:14px;line-height:1.45;color:#d8cdf0}
+.advkeys{display:grid;gap:10px}
+.advkeys button{min-height:52px;padding:6px 14px;border-radius:12px;font:700 16px/1.2 var(--text);cursor:pointer;transition:background .3s ease}
+.advyes{border:2px solid #ff9ccf;background:#a8125a;color:#fff}
+.advyes:hover{background:#c3166d}
+.advno{border:2px solid #8be9ff;background:#10284a;color:#e8fbff}
+.advno:hover{background:#17386a}
+.advkeys button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.advn{font-size:12px;line-height:1.4;color:#bdb2d6}
+@media (prefers-reduced-motion:reduce){.advise{animation:none}}

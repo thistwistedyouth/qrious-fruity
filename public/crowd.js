@@ -249,17 +249,39 @@ document.addEventListener('qf:spin', function () {
 var feedDone = false, giftWaiting = !!(giftId && ID.test(giftId) && on('share'));
 function tryGift() {
 	if (!giftWaiting || !root.classList.contains('door-open')) return;
+	var T = QF.themes && on('themes') ? QF.themes : null;
+	// A link that opens a STRONG theme (relay 2, leg 4): its advisory comes first, and the song waits for the answer.
+	if (T && T.lead && T.lead() && !leadDone) {
+		if (leadDone === null) { leadDone = false; T.lead().then(function (yes) { leadDone = true; leadYes = yes === true; leadPressed = Date.now(); tryGift(); }); }
+		return;
+	}
+	if (leadDone && !leadYes) { giftWaiting = false; QF.machine.say('No song was started. The calmer themes are first on the list.'); return; }
 	var song = findSong(giftId);
 	if (!song && !feedDone) return; // the feed may still bring it
+	// A STRONG song never plays before its theme's advisory is accepted, however its link was written.
+	if (song && song.strong) {
+		var home = T && T.of(song), theme = home && home.strong ? home.id : '';
+		if (!theme) { giftWaiting = false; QF.machine.say('That song waits behind a theme that is not open today. Pull the lever for one of your own.'); return; }
+		if (T.shut(theme) || T.now().id !== theme) {
+			giftWaiting = false;
+			T.set(theme, { quiet: true }).then(function (yes) {
+				if (yes === 'later') return;
+				if (yes === false || T.shut(theme)) { QF.machine.say('No song was started. The calmer themes are first on the list.'); return; }
+				leadPressed = Date.now(); giftWaiting = true; tryGift();
+			});
+			return;
+		}
+	}
 	giftWaiting = false;
 	if (!song) { QF.machine.say('The Department could not find that song any more. Pull the lever for one of your own.'); return; }
 	// "Someone won this and thought of you" (brief 11b). A new visitor has just pressed the 18+ door's key, and that
-	// press starts the song; a returning visitor gets one "Play it" key. A STRONG song waits for its theme's advisory
-	// (leg 4), so it shows its card and does not play from a link.
-	var pressed = newPlayer && doorPressed > 0 && Date.now() - doorPressed < 8000;
-	var go = function () { return song.strong ? QF.player.deal(song, 'genre', { gift: true }) : QF.player.gift(song, pressed); };
+	// press starts the song; a returning visitor gets one "Play it" key. In a STRONG theme the advisory's own yes key is
+	// that press (leg 4).
+	var pressed = (newPlayer && doorPressed > 0 && Date.now() - doorPressed < 8000) || (leadPressed > 0 && Date.now() - leadPressed < 8000);
+	var go = function () { return QF.player.gift(song, pressed); };
 	if (!go()) setTimeout(go, 900);
 }
+var leadDone = null, leadYes = false, leadPressed = 0;
 var doorPressed = 0;
 document.addEventListener('qf:door', function () { doorPressed = Date.now(); });
 document.addEventListener('qf:feed', function (e) { feedDone = true; tryGift(); ticker((e.detail || {}).songs || []); });

@@ -98,6 +98,11 @@ def draw(face):
 # Relay 2, leg 1: a theme link (public/<theme>/) has its own picture. The card shows the theme's first reel symbol.
 THEMES = {
     'christmas': ('CHRISTMAS', 'THE BAUBLE', 'AT CHRISTMAS', 'The big ones, the daft ones', 'and the honest ones.', '#c0392b', '#ff8a70'),
+    # relay 2, leg 4
+    'ren': ('REN', 'THE LAMP', 'THE REN THEME', 'A hospital corridor at 3am', 'that has learned to sing.', '#0d6b57', '#7fe6cc'),
+    'webby': ('CHRIS WEBBY', 'THE DESK LAMP', 'CHRIS WEBBY THEME', 'A late-night basement studio,', 'the tape still running.', '#a8500f', '#ffb469'),
+    'electric-six': ('ELECTRIC SIX', 'THE MIRROR BALL', 'ELECTRIC SIX THEME', 'A disco in a power station.', 'Too much red.', '#b00a1a', '#ff7a80'),
+    'comedy': ('COMEDY', 'THE CUSTARD PIE', 'THE COMEDY THEME', 'A tiny stage, a brick wall,', 'one microphone, one heckler.', '#8f1020', '#ffcf5a'),
 }
 
 
@@ -122,6 +127,42 @@ def bauble(d, cx, cy, s, ink):
         d.line(pts, fill=ink, width=lw, joint='curve')
 
 
+def theme_symbol(d, tid, cx, cy, s, ink):
+    """The first reel symbol of each theme (public/themes.js), drawn plainly."""
+    if tid == 'christmas':
+        return bauble(d, cx, cy, s, ink)
+    lw = max(3, round(s * 1.8))
+
+    def p(x, y):
+        return (cx + (x - 12) * s, cy + (y - 12) * s)
+
+    def line(*pts):
+        d.line([p(*q) for q in pts], fill=ink, width=lw, joint='curve')
+
+    def arc(x, y, rx, ry, a, b):
+        c0, c1 = p(x - rx, y - ry), p(x + rx, y + ry)
+        d.arc([c0[0], c0[1], c1[0], c1[1]], a, b, fill=ink, width=lw)
+
+    if tid == 'ren':
+        line((12, 1.8), (12, 7.4))
+        arc(12, 14.4, 6.8, 7, 180, 360)
+        line((5.0, 14.4), (19.0, 14.4))
+        arc(12, 14.4, 2.4, 2.4, 0, 180)
+        line((4.4, 18.2), (2.8, 20.8)); line((12, 19), (12, 22)); line((19.6, 18.2), (21.2, 20.8))
+    elif tid == 'webby':
+        line((6, 21.4), (15, 21.4)); line((10.4, 21.4), (6.6, 12.6), (13.2, 6.2))
+        line((11, 3.6), (18.2, 10.2), (15.4, 12), (9.4, 6.6), (11, 3.6))
+        line((17.8, 14.4), (19.2, 16.8)); line((14.6, 15), (15, 17.6)); line((20.4, 12.6), (22.4, 13.4))
+    elif tid == 'electric-six':
+        line((12, 1.6), (12, 5.6))
+        arc(12, 13.4, 7.8, 7.8, 0, 360); arc(12, 13.4, 3.4, 7.8, 0, 360)
+        line((4.8, 10.4), (19.2, 10.4)); line((4.6, 16), (19.4, 16))
+    elif tid == 'comedy':
+        line((2.4, 14.6), (21.6, 14.6), (19, 19.8), (5, 19.8), (2.4, 14.6))
+        arc(6.6, 13, 2.8, 2.6, 160, 330); arc(11.6, 10.6, 3.2, 3.2, 180, 350); arc(16.8, 12.8, 3, 2.8, 200, 380)
+        line((9, 19.4), (8.6, 17.6)); line((12, 19.4), (12, 17.6)); line((15, 19.4), (15.4, 17.6))
+
+
 def draw_theme(tid):
     banner, called, at, line1, line2, ink, glow = THEMES[tid]
     im = Image.new('RGB', (W, H), NIGHT)
@@ -133,17 +174,17 @@ def draw_theme(tid):
     d.rounded_rectangle([x0, y0, x1, y1], radius=12, fill=CREAM, outline=GOLD, width=3)
     cx = (x0 + x1) / 2
     d.text((cx, y0 + 24), banner, font=font(16), fill='#8a6a1f', anchor='mm')
-    bauble(d, cx, y0 + 108, 4.6, ink)
-    d.text((cx, y1 - 52), called, font=font(20), fill='#2a2140', anchor='mm')
+    theme_symbol(d, tid, cx, y0 + 108, 4.6, ink)
+    d.text((cx, y1 - 52), called, font=font(20 if len(called) < 14 else 16), fill='#2a2140', anchor='mm')
     d.text((cx, y1 - 26), 'THE SUN', font=font(14), fill='#6b5f86', anchor='mm')
     tx = 245
     d.text((tx, 40), 'THE DEPARTMENT OF QRIOUS THREADS', font=font(13), fill=AMBER, anchor='lt')
     d.text((tx, 64), 'QRIOUS FRUITY', font=font(46), fill=PINK, anchor='lt', stroke_width=2, stroke_fill=PINK_DEEP)
-    d.text((tx, 130), at, font=font(26), fill=glow, anchor='lt')
+    d.text((tx, 130), at, font=font(26 if len(at) < 15 else 24), fill=glow, anchor='lt')
     d.text((tx, 168), line1, font=font(18), fill=CREAM, anchor='lt')
     d.text((tx, 191), line2, font=font(18), fill=CREAM, anchor='lt')
     d.text((tx, 224), 'It pays out in songs, never money. 18+.', font=font(15), fill=DIM, anchor='lt')
-    d.text((tx, 264), 'qriousfruity.com/christmas', font=font(18), fill=AMBER, anchor='lt')
+    d.text((tx, 264), 'qriousfruity.com/' + tid, font=font(18), fill=AMBER, anchor='lt')
     small = im.quantize(colors=24, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     path = os.path.join(OUT, tid + '.png')
     small.save(path, optimize=True)

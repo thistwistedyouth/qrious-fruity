@@ -678,6 +678,11 @@ a.plate{text-decoration:none;color:#c9a86a}
 .themeline{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;line-height:1;letter-spacing:.22em;color:var(--amber)}
 .themeline[hidden],.marquee .presents[hidden]{display:none}
 .themeline .tbn{font-weight:700}
+.themeline.approved{letter-spacing:.1em}
+.themeline .tbn,.tback{white-space:nowrap}
+@media (max-width:899px){.themeline.approved{letter-spacing:.03em;gap:6px}}
+.themenote{position:relative;z-index:2;text-align:center;font-size:10.5px;line-height:1.2;color:var(--soft)}
+.themenote[hidden]{display:none}
 .tback{min-height:24px;margin:-7px 0;padding:0 8px;border-radius:999px;border:1px solid #4b5299;background:#141a3d;color:#eef0ff;font:inherit;font-size:10.5px;font-weight:600;line-height:1;letter-spacing:0;cursor:pointer;transition:background .3s ease,border-color .3s ease}
 .tback:hover{background:#1c2452;border-color:#8be9ff}
 /* THE THEME CURTAINS: over the reels, under the song's stage. They slide; under Less motion they fade. */
@@ -695,9 +700,23 @@ a.plate{text-decoration:none;color:#c9a86a}
 .themetile .ts .sym{width:26px;height:26px;opacity:1}
 .themetile .tp{font-size:11.5px;line-height:1.35;color:var(--dim)}
 .themetile .tn{grid-column:1 / -1;font:400 13px/1 var(--led);letter-spacing:.08em;color:#8be9ff}
+@media (max-width:899px){
+  /* six themes on a phone: a shorter row each */
+  #themes .sheet{padding:12px 14px;gap:7px}
+  #themes .sheet>.small{font-size:11.5px;line-height:1.3}
+  #themes .themetiles{gap:6px}
+  #themes .themetile{padding:6px 10px;min-height:56px}
+  #themes .themetile{gap:1px 8px}
+  #themes .themetile .ts{grid-row:1;grid-column:2}
+  #themes .themetile .ts .sym{width:20px;height:20px}
+  #themes .themetile .tp{grid-column:1 / -1;font-size:11px;line-height:1.2}
+  #themes .close{min-height:44px;margin-top:0}
+  #themes .themeshare{min-width:56px}
+}
 @media (min-width:900px){
   .themekey{height:auto;padding:0 10px;border-radius:6px;font-size:18px}
   .themeline{font-size:11px}
+  .themenote{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){.themekey{animation:none}}
 

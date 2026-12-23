@@ -9,7 +9,13 @@
 
    WHICH SONGS A THEME PLAYS: a song's `themes` list names the themes it is in. An empty list is the usual mix.
    A theme never plays a song from outside itself, the usual mix never plays a STRONG one, and a STRONG song plays
-   only in a STRONG theme whose advisory the visitor has accepted this visit (QF.themes.accept, for leg 4).
+   only in a STRONG theme whose advisory the visitor has accepted this visit (QF.themes.accept).
+
+   THE ADVISORY (relay 2, leg 4, brief 12): a STRONG theme never opens before its advisory is accepted, however it was
+   asked for: the THEME panel, a theme link, the last choice on this device, a shared song, or a theme made at the desk.
+   There is ONE door to a STRONG theme, set() below, and it asks. Until the yes, the machine stays in the calm theme it
+   was in. If the advisory cannot be shown, the theme does not open. A yes lasts for this visit (this tab, qf.ok in its
+   session storage). The advisory itself is public/advisory.js, fetched only when it is needed.
 
    WHICH THEME OPENS FIRST: a theme link (?t=christmas), then the visitor's last choice, then a theme in season, then
    the usual mix. The choice is kept on this device only (qf.theme), never sent.
@@ -65,6 +71,51 @@ var THEMES = [
 			sun: '<circle cx="12" cy="14.2" r="7.3"/><path d="M10.4 6.9V5.3h3.2v1.6M12 5.3V3.7a1.3 1.3 0 0 1 2.6 0M5.2 12.4c4.2 1.9 9.4 1.9 13.6 0M5.5 16.8c4 1.7 9 1.7 13 0"/>',
 			star: '<path d="M12 1.8l1.7 4.3 4.6.3-3.6 2.9 1.2 4.5L12 11.3l-3.9 2.5 1.2-4.5-3.6-2.9 4.6-.3z"/><path d="M12 14.6v2.2M6.8 22.2l5.2-5.4 5.2 5.4M9.2 19.7h5.6"/>',
 			gold: '<path d="M4.4 17a7.6 7.6 0 0 1 15.2 0z"/><path d="M5.3 13.4c1.1 1.5 2.3 1.5 3.3 0 1 1.6 2.3 1.6 3.4 0 1.1 1.6 2.4 1.6 3.4 0 1 1.5 2.2 1.5 3.3 0M2.6 19.6h18.8M12 9.4V6.8c-1.7-.1-2.9-.9-3.4-2.5 1.6-.4 2.9.4 3.4 2.5zM12 6.8c1.7-.1 2.9-.9 3.4-2.5-1.6-.4-2.9.4-3.4 2.5z"/><circle cx="12" cy="15.3" r="1.5"/>'
+		} },
+	// THE FOUR STRONG THEMES (relay 2, leg 4, brief 12). The three symbols here are for the THEME panel; the rest is in each theme's own file.
+	{ id: 'ren', name: 'Ren', banner: 'DEPARTMENT APPROVED: REN', small: 'A hospital corridor at 3am that has learned to sing.',
+		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
+		share: 'The Department has put the night lights on and filled a fruit machine with Ren songs. It pays out in songs, never money.', page: true,
+		jackpot: 'The Standing Ovation', strong: true, v: 1, show: ['sun', 'moon', 'gold'],
+		advisory: 'Some of these songs swear. Several of them go somewhere dark and come back carrying something. You may skip at any time, free.', yes: 'Go with him',
+		names: { sun: 'The Lamp', star: 'The Chart', moon: 'The Night Window', lovers: 'The Two Chairs', strength: 'The Double Doors', gold: 'The Standing Ovation' },
+		symbols: {
+			sun: '<path d="M12 1.8v5.6M5.2 14.4a6.8 6.8 0 0 1 13.6 0zM9.8 14.4a2.2 2.2 0 0 0 4.4 0M4.4 18.2l-1.6 2.6M12 19v3M19.6 18.2l1.6 2.6"/>',
+			moon: '<rect x="4" y="2.6" width="16" height="18.8" rx="1.4"/><path d="M4 12h3.2M16.8 12H20M12 2.6v2.8M12 18.6v2.8M14.6 8a4.7 4.7 0 1 0 2 6.9 4 4 0 0 1-2-6.9z"/>',
+			gold: '<path d="M12 21.6L7 12.4h10zM9.6 17h4.8"/><circle cx="7.4" cy="8.6" r="2.9"/><circle cx="16.6" cy="8.6" r="2.9"/><circle cx="12" cy="5.4" r="2.9"/><path d="M12 8.3v4.1"/>'
+		} },
+	{ id: 'webby', name: 'Chris Webby', banner: 'DEPARTMENT APPROVED: CHRIS WEBBY', small: 'A late-night basement studio with the tape still running.',
+		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
+		share: 'The Department has found a basement studio with the tape still running. This fruit machine pays out in Chris Webby songs, never money.', page: true,
+		jackpot: 'The Last Wednesday Tape', strong: true, v: 1, show: ['sun', 'star', 'gold'],
+		advisory: 'This artist may swear. This artist may also inspire. The Department has been unable to separate the two.', yes: 'I accept both',
+		names: { sun: 'The Desk Lamp', star: 'The Microphone', moon: 'The Headphones', lovers: 'The Two Mugs', strength: 'The Faders', gold: 'The Last Wednesday Tape' },
+		symbols: {
+			sun: '<path d="M6 21.4h9M10.4 21.4L6.6 12.6l6.6-6.4"/><path d="M11 3.6l7.2 6.6-2.8 1.8-6-5.4zM17.8 14.4l1.4 2.4M14.6 15l.4 2.6M20.4 12.6l2 .8"/>',
+			star: '<rect x="8.4" y="1.8" width="7.2" height="12" rx="3.6"/><path d="M8.4 6.4h7.2M8.4 9.6h7.2M5 10.6a7 7 0 0 0 14 0M12 17.6v4M8.2 21.8h7.6"/>',
+			gold: '<rect x="1.8" y="4.8" width="20.4" height="14.4" rx="1.8"/><circle cx="7.8" cy="11" r="2.4"/><circle cx="16.2" cy="11" r="2.4"/><path d="M10.2 11h3.6M6 19.2l1.4-3.4h9.2l1.4 3.4"/>'
+		} },
+	{ id: 'electric-six', name: 'Electric Six', banner: 'DEPARTMENT APPROVED: ELECTRIC SIX', small: 'A disco in a power station. Too much red. Nobody has complained.',
+		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
+		share: 'The Department has opened a disco in a power station. This fruit machine pays out in Electric Six songs, never money.', page: true,
+		jackpot: 'Danger, High Voltage Area', strong: true, v: 1, show: ['sun', 'lovers', 'gold'],
+		advisory: 'Contains disco, innuendo and unreasonable confidence. Exposure may cause dancing that you will later describe as ironic.', yes: 'I understand the risk',
+		names: { sun: 'The Mirror Ball', star: 'The Gauge', moon: 'The Blown Fuse', lovers: 'The Plug and Socket', strength: 'The Pylon', gold: 'High Voltage' },
+		symbols: {
+			sun: '<path d="M12 1.6v4"/><circle cx="12" cy="13.4" r="7.8"/><path d="M4.8 10.4h14.4M4.6 16h14.8M12 5.6c-4.4 4.6-4.4 11 0 15.6M12 5.6c4.4 4.6 4.4 11 0 15.6"/>',
+			lovers: '<path d="M1.6 12h3.2M4.8 8v8h3.4a4 4 0 0 0 0-8zM12 10.2h-1M12 13.8h-1M22.4 12h-3.2M19.2 7.4h-4.4v9.2h4.4zM14.8 10.2h-1.6M14.8 13.8h-1.6"/>',
+			gold: '<path d="M12 2.4L22.4 20.8H1.6z"/><path d="M12.9 7.6l-3.4 6h4.6l-2.6 5"/>'
+		} },
+	{ id: 'comedy', name: 'Comedy', banner: 'DEPARTMENT APPROVED: COMEDY', small: 'A tiny stage, a brick wall, one microphone, one heckler.',
+		note: 'Chosen by the Department. Not run by, or connected to, the artists.',
+		share: 'The Department has booked a tiny stage and one heckler. This fruit machine pays out in funny songs, never money.', page: true,
+		jackpot: 'The Fool', strong: true, v: 1, show: ['sun', 'moon', 'gold'],
+		advisory: 'Strong language is present, mostly in the correct places. Laughter may dislodge something you were holding on to.', yes: 'Dislodge it',
+		names: { sun: 'The Custard Pie', star: 'The Open Mic', moon: 'The Sad Mask', lovers: 'The Double Act', strength: 'The Brick Wall', gold: 'The Fool' },
+		symbols: {
+			sun: '<path d="M2.4 14.6h19.2l-2.6 5.2H5zM4 14.6c-.6-3 1.4-4.4 3.4-3.8.4-3 3-4.2 4.8-2.8 2.4-1.2 4.6.4 4.6 2.6 2.4-.4 3.8 1.6 3.2 4"/><path d="M10.6 7.6c-.6-1.6.4-3.2 2-3.8M8 19.8l-.6-2.4M12 19.8v-2.4M16 19.8l.6-2.4"/>',
+			moon: '<path d="M4.4 3.4c5 1.6 10.2 1.6 15.2 0 .8 8.6-1.8 15.2-7.6 18.2C6.2 18.6 3.6 12 4.4 3.4z"/><path d="M7.4 9.8c1-1.2 2.4-1.2 3.2 0M13.4 9.8c.8-1.2 2.2-1.2 3.2 0M8.8 16.2c1.8-2.2 4.6-2.2 6.4 0M8.6 12.2v1.6"/>',
+			gold: '<path d="M5 16.6c-.4-5-1.6-7.8-3-9.4 3-1 5.4.2 6.8 2.8C9.2 6.6 10.4 4 12 2.6c1.6 1.4 2.8 4 3.2 7.4 1.4-2.6 3.8-3.8 6.8-2.8-1.4 1.6-2.6 4.4-3 9.4z"/><path d="M4.6 19.8h14.8"/><circle cx="2.4" cy="7" r="1"/><circle cx="21.6" cy="7" r="1"/><circle cx="12" cy="2.6" r="1"/>'
 		} }
 ];
 function byId(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return null; }
@@ -97,6 +148,15 @@ var KEY = 'qf.theme';
 function kept() { try { var k = JSON.parse(window.localStorage.getItem(KEY)); return k && typeof k.id === 'string' ? k : null; } catch (e) { return null; } }
 function keep(id) { try { window.localStorage.setItem(KEY, JSON.stringify({ id: id, at: Date.now() })); } catch (e) { /* this visit only */ } }
 function forget() { try { window.localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } }
+
+/* ---------------------------------------------------------------- the advisories accepted, for this visit only (this tab) */
+var accepted = {}, OKD = 'qf.ok';
+try { (JSON.parse(window.sessionStorage.getItem(OKD)) || []).forEach(function (id) { accepted[String(id)] = true; }); } catch (e) { accepted = {}; }
+function accept(id) {
+	accepted[id] = true;
+	try { window.sessionStorage.setItem(OKD, JSON.stringify(Object.keys(accepted))); } catch (e) { /* until the page is left */ }
+}
+function shut(t) { return !!t && !!t.strong && !accepted[t.id]; } // STRONG, and its advisory has not been accepted yet
 
 /* ---------------------------------------------------------------- which theme opens first */
 var opening = 'usual'; // why this one opened: link, choice, season or usual
@@ -183,7 +243,10 @@ function absorb() {
 				lib[i].themes = th;
 				return;
 			}
-			lib.push(s);
+			// a copy, so a song that is in two themes (Ren with Chris Webby) keeps each theme's own list as its file has it
+			var c = {};
+			Object.keys(s).forEach(function (k) { c[k] = s[k]; });
+			lib.push(c);
 		});
 	});
 	lay();
@@ -204,6 +267,15 @@ function symbols(t) {
 
 /* ---------------------------------------------------------------- the theme that is open */
 var cur = byId(first()) || THEMES[0], pending = null;
+// A STRONG theme that a link or the last choice asked for: its advisory comes first (start(), below). Until the yes the
+// machine is in the theme of the season, or the usual mix.
+var ahead = null;
+function calm() {
+	var k = kept(), t = k && known(k.id);
+	if (!t || shut(t) || (t.from && !inSeason(t, new Date()))) t = seasonal(new Date());
+	return t && !shut(t) ? t : THEMES[0];
+}
+if (shut(cur)) { ahead = cur; cur = calm(); }
 root.setAttribute('data-theme', lk(cur));
 if (!cur.ready) {
 	var me = document.currentScript;
@@ -213,7 +285,6 @@ if (!cur.ready) {
 	} else need(cur.id).then(function () { change(cur); }, function () { change(THEMES[0]); });
 }
 
-var accepted = {}; // STRONG themes whose advisory the visitor has accepted this visit (leg 4 calls QF.themes.accept)
 function songs(id) {
 	absorb();
 	var lib = (on('library') && window.QF_LIBRARY) || [], t = byId(id || cur.id) || cur;
@@ -280,7 +351,7 @@ function desk(d, G) {
 			t.page = false; t.share = ''; // a made theme has no page of its own: its Share key sends a ?t= link with plain words
 			t.curator = String(o.curator || '').slice(0, 30);
 			t.small = t.curator ? 'Songs chosen by ' + t.curator + '.' : 'A theme from the Department.';
-			t.jackpot = "the curator's pick"; t.strong = !!o.strong; t.advisory = '';
+			t.jackpot = "the curator's pick"; t.strong = !!o.strong; t.advisory = ''; t.yes = ''; t.note = '';
 			t.c = [hex(o.c1), hex(o.c2)]; t.songs = null; t.joined = true; t.from = t.to = null;
 			THEMES.push(t);
 		}
@@ -349,12 +420,15 @@ function swap(t) {
 	});
 }
 var swapping = null;
+var lead = null; // the answer to the advisory of the theme that a link or the last choice asked for (crowd.js waits for it before a shared song)
 function set(id, opts) {
 	var t = known(id);
 	opts = opts || {};
 	if (!t) return Promise.resolve(false);
 	if (swapping) return swapping.then(function () { return set(id, opts); });
 	return need(t.id).then(function () {
+		// THE ADVISORY: the one door to a STRONG theme. Nothing below runs until it is accepted.
+		if (shut(t)) return ask(t).then(function (yes) { return yes && known(t.id) && !shut(t) ? set(id, opts) : false; });
 		if (!opts.quiet) keep(t.id);
 		if (t === cur) { pending = null; draw(); return true; }
 		var M = QF.machine;
@@ -372,6 +446,42 @@ function set(id, opts) {
 		return false;
 	});
 }
+/* ---------------------------------------------------------------- THE ADVISORY (brief 12): public/advisory.js draws it and gives the answer */
+var asking = null, mellow = false, box = null;
+function doorOpen() { return root.classList.contains('door-open'); }
+function atDoor() { return new Promise(function (ok) { if (doorOpen()) ok(); else document.addEventListener('qf:door', function () { setTimeout(ok, 350); }, { once: true }); }); }
+function advisory() {
+	if (window.QF_ADVISORY) return Promise.resolve(window.QF_ADVISORY);
+	if (box) return box;
+	box = new Promise(function (ok, no) {
+		var css = document.createElement('link'), js = document.createElement('script');
+		var bad = function () { box = null; no(new Error('not loaded')); };
+		css.rel = 'stylesheet'; css.href = 'advisory.css?v=1';
+		js.src = 'advisory.js?v=1'; js.onerror = bad;
+		js.onload = function () { if (window.QF_ADVISORY) ok(window.QF_ADVISORY); else bad(); };
+		document.head.appendChild(css); document.head.appendChild(js);
+	});
+	return box;
+}
+// One question at a time. The answer is true only for the yes key.
+function ask(t) {
+	if (asking) return asking.then(function () { return shut(t) ? ask(t) : true; });
+	asking = atDoor().then(advisory).then(function (show) { return show(t); }).then(function (yes) {
+		asking = null;
+		if (yes === true) { accept(t.id); return true; }
+		var k = kept();
+		if (k && k.id === t.id) forget();         // it is not asked for again on the next visit
+		mellow = true;                            // "Something mellower, please": the panel of themes, the calm ones first
+		window.location.hash = 'themes';
+		return false;
+	}, function () {
+		asking = null;
+		say('The advisory for ' + t.name + ' would not load, so that theme stays shut. The machine stays as it is.');
+		return false;
+	});
+	return asking;
+}
+
 // machine.js says when the song and its card are done
 document.addEventListener('qf:free', function () {
 	if (!pending) return;
@@ -394,13 +504,15 @@ function tiles() {
 	if (!box) return;
 	box.textContent = '';
 	var now = new Date();
-	list().forEach(function (t) {
+	var all = list();
+	if (mellow) all = all.filter(function (t) { return !t.strong; }).concat(all.filter(function (t) { return t.strong; }));
+	all.forEach(function (t) {
 		symbols(t);
 		var rowBox = document.createElement('div'), b = document.createElement('button'), row = span('ts', ''), sh = document.createElement('button');
 		rowBox.className = 'themerow';
 		b.type = 'button'; b.className = 'themetile'; b.setAttribute('data-theme', t.id);
 		b.setAttribute('aria-pressed', t === cur ? 'true' : 'false');
-		b.appendChild(span('tb', t.banner));
+		b.appendChild(span('tb', t.note ? t.name.toUpperCase() : t.banner)); // the DEPARTMENT APPROVED banner is on the sign; here the name alone, so the list stays short
 		if (t.c && t.c[0]) b.firstChild.style.color = t.c[0];
 		(t.show || []).forEach(function (f) { row.appendChild(icon(sym(f, t.id), f)); });
 		b.appendChild(row);
@@ -433,13 +545,16 @@ function draw() {
 	if (line && banner) {
 		line.hidden = !themed;
 		banner.textContent = cur.banner;
+		line.classList.toggle('approved', !!cur.note);
 		banner.style.color = (cur.c && cur.c[0]) || '';
 		if (presents) presents.hidden = themed;
 	}
+	var note = $('theme-note');
+	if (note) { note.hidden = !themed || !cur.note; note.textContent = cur.note || ''; }
 	tiles();
 }
 function panelOpen() {
-	if (window.location.hash !== '#themes') return;
+	if (window.location.hash !== '#themes') { mellow = false; return; }
 	tiles();
 	var h = $('themes-h');
 	if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -454,6 +569,7 @@ function start() {
 	draw();
 	window.addEventListener('hashchange', panelOpen);
 	panelOpen();
+	if (ahead) { var a = ahead; ahead = null; lead = set(a.id, { quiet: true }); }
 	document.addEventListener('keydown', function (e) {
 		if ((e.key === 'Escape' || e.key === 'Esc') && window.location.hash === '#themes') { e.preventDefault(); window.location.hash = 'machine'; var k = $('themekey'); if (k) k.focus({ preventScroll: true }); }
 	});
@@ -465,6 +581,8 @@ QF.themes = {
 	// id() is the LOOK the machine is wearing (what the snow, the sounds and the styles go by); now().id is the theme's own name
 	list: list, get: byId, now: function () { return cur; }, id: function () { return lk(cur); }, opening: function () { return opening; },
 	add: add, need: need, set: set, songs: songs, sym: sym, name: reelName, of: of, jackpot: jackpot, inSeason: function (id) { var t = byId(id); return !!t && inSeason(t, new Date()); },
-	desk: desk, accept: function (id) { accepted[id] = true; }
+	desk: desk, accept: accept,
+	// (leg 4) shut(id): STRONG, and not accepted this visit. lead(): the promise of the opening advisory's answer, or null.
+	shut: function (id) { return shut(byId(id)); }, lead: function () { return lead; }
 };
 })();

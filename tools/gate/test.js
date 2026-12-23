@@ -223,7 +223,8 @@ const themeWords = [], themeMessages = [], themeFacts = [];
     if (!T.get(d).ready) themeFacts.push('public/themes/' + d + '/theme.js did not hand its part to the theme engine.');
   });
   T.list().forEach((t) => {
-    [t.name, t.banner, t.small, t.jackpot, t.wait, t.by].concat(Object.keys(t.names || {}).map((k) => t.names[k]), t.ticker || [],
+    // ADDED in relay 2, leg 4: the advisory's words, its yes key, the line under the banner and the Share words.
+    [t.name, t.banner, t.small, t.jackpot, t.wait, t.by, t.advisory, t.yes, t.note, t.share].concat(Object.keys(t.names || {}).map((k) => t.names[k]), t.ticker || [],
       [].concat.apply([], t.tiles || [])).forEach((w) => { if (w) themeWords.push(w); });
     Object.keys(t.messages || {}).forEach((k) => {
       if (t.messages[k].length !== 3) themeFacts.push('The ' + t.name + ' theme has ' + t.messages[k].length + ' shared card messages for ' + k + '; the relay asks for 3.');
@@ -240,7 +241,13 @@ const themeWords = [], themeMessages = [], themeFacts = [];
       // ADDED in relay 2, leg 3: a STRONG song plays only once its theme's advisory has been accepted this visit
       // (QF.themes.accept). Before that not one may play; after it every song the theme holds must.
       if (T.songs(t.id).some((x) => x.strong)) themeFacts.push('The ' + t.name + ' theme would play a STRONG song before its advisory is accepted.');
+      if (t.strong && !T.shut(t.id)) themeFacts.push('THE ADVISORY: the ' + t.name + ' theme is open before its advisory is accepted.');
       if (T.accept) T.accept(t.id);
+      if (T.shut(t.id)) themeFacts.push('THE ADVISORY: the ' + t.name + ' theme stays shut after its advisory is accepted.');
+      // ADDED in relay 2, leg 4: EVERY STRONG THEME HAS ITS ADVISORY, and it is shut until the advisory is accepted.
+      if (t.strong && (!t.advisory || !t.yes)) themeFacts.push('The ' + t.name + ' theme is STRONG and has no advisory of its own.');
+      if (t.strong && (t.songs || []).length && !t.songs.some((x) => x.strong)) themeFacts.push('The ' + t.name + ' theme says it has strong language and has no STRONG song.');
+      if (/^DEPARTMENT APPROVED/.test(t.banner || '') && !/^Chosen by the Department\. Not run by, or connected to, the artists?\.$/.test(t.note || '')) themeFacts.push('The ' + t.name + ' theme says DEPARTMENT APPROVED without the line that says it is not connected to the artist.');
       const mine = win.QF_LIBRARY.filter((x) => x.themes.indexOf(t.id) > -1).length, plays = T.songs(t.id).length;
       if (!mine || mine !== plays) themeFacts.push('The ' + t.name + ' theme plays ' + plays + ' songs but holds ' + mine + '.');
     }

@@ -86,6 +86,8 @@ var mood = 'house', rainbowAt = 0, rainbowI = 0;
 function paintMood(name) {
 	var m = MOODS[name] || MOODS.house, th = theme(), c = th && th.c;
 	// a theme made at the desk with two colours of its own: they are the machine's resting colours in that theme (relay 2, leg 3)
+	// (relay 2, leg 4: a theme's own file may give all six, as `mood`)
+	if (m === MOODS.house && th && th.mood && !(c && c[0] && c[1])) m = th.mood;
 	if (m === MOODS.house && c && c[0] && c[1]) m = { sign: c[0], hi: c[0], deep: c[0], glow: c[1], b1: c[1], b2: c[0] };
 	['sign', 'hi', 'deep', 'glow', 'b1', 'b2'].forEach(function (k) { root.style.setProperty('--m-' + k, m[k]); });
 }
@@ -177,14 +179,19 @@ var LOOKS = {
 	jackpot: { id: 'paint', o: { colours: '#e5b93c #fff4d6 #b8860b #3a2a08', style: 'Marble', speed: 0.4, light: 0.8 } },
 	wild: { id: 'paint', o: { colours: '#ff2bd6 #00f5ff #b4ff00 #7a00ff', speed: 0.45, light: 0.75 } }
 };
+// Relay 2, leg 4: a theme may draw its own back panel. `looks` changes a visual's settings; `scene` is its picture:
+// base(x, w, h, s) once, under the visual, and live(x, w, h, f) on every drawing, over it; `fx` is how strong the visual
+// is over that picture (0 to 1).
+function scene() { var th = theme(); return (th && th.scene) || null; }
 var made = {};
 function look(name) {
-	if (made[name]) return made[name];
-	var L = LOOKS[name] || LOOKS.house;
+	var th = theme(), own = th && th.looks && th.looks[name], key = own ? th.id + '.' + name : name;
+	if (made[key]) return made[key];
+	var L = own || LOOKS[name] || LOOKS.house;
 	var m = { p: LVM.make('backdrop', L.id, L.o, 7 + name.length), k: L.kaleido ? LVM.make('mangle', 'kaleidoscope', {}, 11) : null };
 	// Relay 2, leg 1: four of the five back panels arrive at the first pull (loadPieces, below). One that is still on
 	// its way draws nothing and is asked for again on the next frame, so it fades in when it lands.
-	if (m.p && (!L.kaleido || m.k)) made[name] = m;
+	if (m.p && (!L.kaleido || m.k)) made[key] = m;
 	return m;
 }
 // the cards whose back panel is here now (before the first pull: the paint swirl, so The Sun)
@@ -222,6 +229,8 @@ function drawBase() {
 		x.drawImage(painting, (w - pw) / 2, (h - ph) / 2, pw, ph);
 		return;
 	}
+	var sc = scene();
+	if (sc && sc.base) { x.save(); try { sc.base(x, w, h, s); } catch (e) { /* the plain dark panel */ } x.restore(); return; }
 	var cx = w / 2, cy = h * 0.42, g = x.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) * 0.6);
 	g.addColorStop(0, '#2a0f4a'); g.addColorStop(0.55, '#0b0820'); g.addColorStop(1, '#05040f');
 	x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -286,14 +295,16 @@ if (panel && on('fx')) {
 		if (baseDirty) { baseDirty = false; drawBase(); }
 		bgDirty = false;
 		var f = { t: t, reduce: calm, bass: pulse, mid: 0.35, high: 0.3, drive: pulse, wave: null, bands: null, lite: !bgDesk };
-		var w = bgc.width, h = bgc.height, x = bgx, a = bgDesk ? 0.85 : 0.5;
+		var w = bgc.width, h = bgc.height, x = bgx, a = bgDesk ? 0.85 : 0.5, sc = scene();
+		if (sc && sc.fx !== undefined) a *= sc.fx;
 		x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
 		x.drawImage(base, 0, 0);
 		x.globalCompositeOperation = 'screen';
 		if (prev && mix < 1) { x.globalAlpha = a * (1 - ease(mix)); x.drawImage(drawLook(prev, f), 0, 0); }
 		x.globalAlpha = a * (prev && mix < 1 ? ease(mix) : 1); x.drawImage(drawLook(cur, f), 0, 0);
 		x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
-		if (!bgDesk) { x.fillStyle = 'rgba(5,4,15,.42)'; x.fillRect(0, 0, w, h); }   // on a phone the words sit over it: kept dim
+		if (sc && sc.live) { x.save(); try { sc.live(x, w, h, f); } catch (e) { /* skipped */ } x.restore(); }
+		if (!bgDesk) { x.fillStyle = sc ? 'rgba(5,4,15,.66)' : 'rgba(5,4,15,.42)'; x.fillRect(0, 0, w, h); }   // on a phone the words sit over it: kept dim
 		if (on('glass')) {
 			// the glass: a faint diagonal reflection that drifts against the mouse
 			var ox = -shift.x * 2 * (w / 300), gr = x.createLinearGradient(ox + w * 0.1, 0, ox + w * 0.9, h);
@@ -369,7 +380,7 @@ function Board(box, colour, opts) {
 	return b;
 }
 var ticker = null, advisory = null;
-var HOUSE_LINES = ['LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING', 'IT PAYS OUT IN SONGS, NEVER MONEY', 'EVERY PULL WINS SOMETHING', 'THE SONG PLAYS RIGHT HERE, THEN A CARD POPS OUT'];
+var HOUSE_LINES = ['LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING', 'IT PAYS OUT IN SONGS, NEVER MONEY', 'LAND A LINE, WIN A SONG', 'A WIN IS CERTAIN WITHIN FOUR PULLS', 'THE SONG PLAYS RIGHT HERE, WITH ITS CARD'];
 // THE NUGGETS, a stand-in set until leg 7: only the examples in PLAN section 16, and the Department's own plain advice.
 // Never a promise of a real outcome, and nothing urges another pull when the credits are low or out.
 var TICKER_LINES = HOUSE_LINES;
@@ -391,7 +402,7 @@ function setTicker(lines) {
 // Leg 7: the nuggets come from public/nuggets.js (about 100, each tagged with its moment). This small set stands in
 // only if that file did not load.
 var NUGGETS = window.QF_NUGGETS || {
-	idle: ['GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL.', 'JACKPOTS ARE PAID IN GOOSEBUMPS.', 'EVERY PULL WINS A SONG. SKIP IS FREE.'],
+	idle: ['GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL.', 'JACKPOTS ARE PAID IN GOOSEBUMPS.', 'LAND A LINE, WIN A SONG. SKIP IS FREE.'],
 	pull: ['STIMULUS IN. RESPONSE PENDING.'],
 	win: ['STIMULUS DELIVERED. EYES ON THE SCREEN.', 'SKIP IS FREE. LISTENING IS FREER.'],
 	many: ['SUNK COST FALLACY NOT ACCEPTED: EVERY SPIN FORGETS THE LAST.'],

@@ -238,6 +238,11 @@ $shelf = qf_shelf(true);
 $tc = qf_desk_theme_counts();
 ok($tc['christmas']['n'] === count(qf_theme_file_songs('christmas')) && $tc['christmas']['n'] >= 25 && min($tc['christmas']['cards']) >= 5, 'the Christmas tab counts its songs, at least 5 a card');
 ok($tc['mix']['n'] >= 36 && isset($shelf['VwtAjv04pt8']) && $shelf['VwtAjv04pt8']['src'] === 'starter' && $shelf['VwtAjv04pt8']['themes'] === ['mix'] && $shelf['VwtAjv04pt8']['card'] !== '', 'the usual mix tab holds the starter library, each song with its card message');
+// Relay 2, leg 4: the four STRONG themes. A song in two themes, or in the usual mix as well, is counted in each.
+foreach (['ren', 'webby', 'electric-six', 'comedy'] as $tid) {
+    ok(isset($themesNow[$tid]) && $themesNow[$tid]['strong'] === true && $themesNow[$tid]['from'] === null, "the $tid theme is STRONG, and never opens by itself");
+    ok($tc[$tid]['n'] === count(qf_theme_file_songs($tid)) && $tc[$tid]['n'] >= 25 && min($tc[$tid]['cards']) >= 5, "the $tid tab counts its songs, at least 5 a card");
+}
 $xmas = array_key_first(qf_theme_file_songs('christmas'));
 ok($shelf[$xmas]['src'] === 'theme' && $shelf[$xmas]['themes'] === ['christmas'], 'a song from a theme file is in its theme');
 [$st] = qf_count(['song' => $xmas], 'play'); ok($st === 200, 'a play on a theme song is counted (it was refused before the desk knew the theme files)');
@@ -350,7 +355,10 @@ qf_desk_edit($fifty[5], ['themes' => ['guest-night']]);
 $tf = null; foreach (qf_feed()[1]['themes'] as $x) { if ($x['id'] === 'guest-night') { $tf = $x; } }
 ok($tf && $tf['made'] === true && $tf['name'] === 'Guest Night!' && $tf['look'] === 'christmas' && $tf['off'] === false && $tf['from'] === [2, 10] && $deskOne($fifty[5])['themes'] === ['guest-night'], 'the new theme and its song reach the feed');
 $order = array_keys(qf_themes(true));
-ok(qf_desk_theme_move('guest-night', true) === 'saved' && array_keys(qf_themes(true)) === [$order[0], $order[2], $order[1]], 'a theme moves up the order');
+// (relay 2, leg 4: there are more themes now, so this says it for any number: it was last, and it swaps with the one above, and nothing else moves)
+$n = count($order); $want = $order; $want[$n - 2] = $order[$n - 1]; $want[$n - 1] = $order[$n - 2];
+ok($n >= 3 && $order[$n - 1] === 'guest-night', 'a new theme starts at the end of the order');
+ok(qf_desk_theme_move('guest-night', true) === 'saved' && array_keys(qf_themes(true)) === $want, 'a theme moves up the order');
 
 // APPROVING A SENT-IN SONG NOW ALSO ASKS WHICH THEMES IT GOES IN.
 $_SERVER['REMOTE_ADDR'] = '198.51.100.201';

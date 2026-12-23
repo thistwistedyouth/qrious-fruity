@@ -1,0 +1,19 @@
+/* Qrious Fruity: the Electric Six theme's styles (relay 2, leg 4, brief 12). Fetched with theme.js, only when the theme is asked for.
+   Every rule sits under html[data-theme=electric-six], so nothing here touches another theme. Nothing is ever over YouTube's player.
+   The resting neon colours are `mood` in theme.js; the back panel is its `scene`. Nothing flashes. */
+html[data-theme=electric-six]{--panel:#23060a;--panel-2:#3d0a11;--plum:#6b0a16;--night:#0d0103;--night-2:#1c0307;--rule:#a8444a}
+html[data-theme=electric-six] .themeline .tbn{color:#ffd23a;text-shadow:0 0 8px rgba(255,40,60,.9)}
+/* the hold keys: hazard bands along the top, chrome underneath */
+html[data-theme=electric-six] .hold{border-radius:5px;border-color:#fff;padding-top:7px;background:repeating-linear-gradient(-45deg,#ffd23a 0 8px,#1a0a02 8px 16px) 0 0/100% 7px no-repeat,linear-gradient(180deg,#fff2f0,#c79a98);color:#2a0308}
+html[data-theme=electric-six] .hold:disabled{border-color:#a8444a;background:linear-gradient(180deg,#4a1016,#2e080d);color:#f0b9b6}
+html[data-theme=electric-six] .hold.held{border-color:#fff3c0;background:linear-gradient(180deg,#ffe27a,#ffb92e);color:#2a0308}
+html[data-theme=electric-six] .back{border-color:#ffd23a;background:repeating-linear-gradient(-45deg,#ffd23a 0 12px,#1a0a02 12px 24px) 0 0/100% 14px no-repeat,repeating-linear-gradient(-45deg,#ffd23a 0 12px,#1a0a02 12px 24px) 0 100%/100% 14px no-repeat,linear-gradient(160deg,#a00c1a,#2a0308)}
+html[data-theme=electric-six] .back .ic{color:#ffe27a}
+html[data-theme=electric-six] .back span{color:#ffd3d0;text-shadow:0 0 8px #ff2f3f}
+@media (min-width:900px){
+  /* chrome round the cabinet */
+  html[data-theme=electric-six] .machine{box-shadow:0 0 0 3px #ffe9e6,0 0 0 6px #8a4a4e,0 0 0 8px #ffd9d6,0 0 38px rgba(255,40,60,.45)}
+  /* the lever: a mirror ball on a chrome rod */
+  html[data-theme=electric-six] .lever .arm{background:linear-gradient(90deg,#6b3a3e,#fff 40%,#8a5a5e 60%,#f3d3d0)}
+  html[data-theme=electric-six] .lever .knob{background:repeating-linear-gradient(0deg,rgba(60,8,16,.55) 0 1px,transparent 1px 6px),repeating-linear-gradient(90deg,rgba(60,8,16,.55) 0 1px,transparent 1px 6px),radial-gradient(circle at 34% 30%,#fff,#ffb9c0 40%,#a03a48 80%);box-shadow:0 0 calc(12px + 20px*var(--lv)) #ff5a68}
+}

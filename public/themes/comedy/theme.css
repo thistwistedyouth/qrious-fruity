@@ -1,0 +1,18 @@
+/* Qrious Fruity: the Comedy theme's styles (relay 2, leg 4, brief 12). Fetched with theme.js, only when the theme is asked for.
+   Every rule sits under html[data-theme=comedy], so nothing here touches another theme. Nothing is ever over YouTube's player.
+   The resting neon colours are `mood` in theme.js; the back panel is its `scene`. Nothing flashes. */
+html[data-theme=comedy]{--panel:#210a0c;--panel-2:#381114;--plum:#5e1420;--night:#0c0304;--night-2:#180608;--rule:#8f4a42}
+html[data-theme=comedy] .themeline .tbn{color:#ffe9b8;text-shadow:0 0 8px rgba(255,120,90,.8)}
+/* the hold keys: tickets, with a bite out of each side */
+html[data-theme=comedy] .hold{border-radius:4px;border-color:transparent;background:radial-gradient(circle at 0 50%,#210a0c 6px,transparent 6.5px),radial-gradient(circle at 100% 50%,#210a0c 6px,transparent 6.5px),linear-gradient(90deg,transparent 80%,rgba(33,10,12,.35) 80% 81%,transparent 81%),#ffe6ae;color:#5a0d16;box-shadow:none}
+html[data-theme=comedy] .hold:disabled{background:radial-gradient(circle at 0 50%,#210a0c 6px,transparent 6.5px),radial-gradient(circle at 100% 50%,#210a0c 6px,transparent 6.5px),linear-gradient(90deg,transparent 80%,rgba(33,10,12,.35) 80% 81%,transparent 81%),#4a1c1c;color:#eebfb0}
+html[data-theme=comedy] .hold.held{background:radial-gradient(circle at 0 50%,#210a0c 6px,transparent 6.5px),radial-gradient(circle at 100% 50%,#210a0c 6px,transparent 6.5px),linear-gradient(90deg,transparent 80%,rgba(33,10,12,.35) 80% 81%,transparent 81%),#ff9c7a;color:#2d0509}
+html[data-theme=comedy] .back{border-color:#ffcf5a;background:repeating-linear-gradient(90deg,#6d0a16 0,#c21a2c 14px,#6d0a16 28px)}
+html[data-theme=comedy] .back .ic{color:#ffe9b8}
+html[data-theme=comedy] .back span{color:#ffe9b8;text-shadow:0 0 6px #4a0610}
+@media (min-width:900px){
+  html[data-theme=comedy] .machine{box-shadow:0 0 0 5px #7a0f1c,0 0 0 7px #ffcf5a,0 0 34px rgba(255,190,90,.3)}
+  /* the lever: a microphone on its stand */
+  html[data-theme=comedy] .lever .arm{background:linear-gradient(90deg,#3a3744,#d9d4e2 45%,#4a4656)}
+  html[data-theme=comedy] .lever .knob{background:repeating-linear-gradient(45deg,rgba(30,26,40,.45) 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,rgba(30,26,40,.45) 0 1px,transparent 1px 5px),radial-gradient(circle at 34% 30%,#fff,#bdb7ca 50%,#5a5568);box-shadow:0 0 calc(12px + 18px*var(--lv)) #ffcf5a}
+}

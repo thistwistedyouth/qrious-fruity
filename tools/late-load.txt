@@ -32,3 +32,18 @@ christmas/     # the Christmas theme link own page (relay 2): opened from a link
 # themes/christmas/theme.js, theme.css and snow.js are first load, because Christmas opens by itself in season.
 themes/christmas/late.js   # The Sixpence (the jackpot's show) and the sleigh bells, chime, cracker and bells: fetched by snow.js at the first press or key anywhere on the page, never before
 themes/christmas/late.css  # the jackpot show's styles: fetched by late.js
+
+# Relay 2, leg 4 (brief 12, 23 Dec 2026): the four STRONG themes and the advisory. A plain first visit fetches none of these.
+advisory.js     # the advisory shown before a STRONG theme opens: fetched by themes.js when such a theme is asked for
+advisory.css    # its styles: fetched with advisory.js
+themes/ren/           # the Ren theme: fetched when it is chosen in the THEME panel
+themes/webby/         # the Chris Webby theme, the same
+themes/electric-six/  # the Electric Six theme, the same
+themes/comedy/        # the Comedy theme, the same
+ren/            # the Ren theme link's own page: opened from a link, then it hands on to the machine
+webby/          # the Chris Webby theme link's own page
+electric-six/   # the Electric Six theme link's own page
+comedy/         # the Comedy theme link's own page
+# Honest edge: a visitor who follows a theme's own link, or whose device remembers one of these as its last choice, fetches
+# that one theme and the advisory as the page opens (about 30 KB), for those two kinds of visit. YouTube is still not
+# touched until the advisory is accepted and a song is won.

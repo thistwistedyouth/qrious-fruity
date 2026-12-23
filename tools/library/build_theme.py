@@ -44,7 +44,16 @@ for p in PICKS:
 	if not re.fullmatch(r'[A-Za-z0-9_-]{11}', i): problem('%s is not a YouTube id.' % i)
 	if i in seen: problem('%s is picked twice.' % i)
 	seen.add(i)
-	if ('"%s"' % i) in main: problem('%s (%s) is already in the usual mix.' % (i, p['title']))
+	# both=True (relay 2, leg 4): a song of the usual mix that belongs in this theme too. It keeps the card, the marks and
+	# the message the usual mix gives it, so it must be the same here, and it can never be STRONG.
+	row = re.search(r'\{ id: "%s", title: ("(?:[^"\\]|\\.)*"), artist: ("(?:[^"\\]|\\.)*"), genre: "(\w+)".*?dark: (\w+), jackpot: (\w+)' % re.escape(i), main)
+	if row and not p.get('both'): problem('%s (%s) is already in the usual mix. Say both=True if it belongs in this theme too.' % (i, p['title']))
+	if p.get('both'):
+		if not row: problem('%s says both=True and is not in the usual mix.' % i)
+		else:
+			same = (json.loads(row.group(1)), json.loads(row.group(2)), row.group(3), row.group(4) == 'true', row.group(5) == 'true')
+			if same != (p['title'], p['artist'], p['genre'], bool(p.get('dark')), bool(p.get('jackpot'))): problem('%s is not as the usual mix has it: %s' % (i, same))
+		if p.get('strong'): problem('%s is in the usual mix, so it cannot be STRONG.' % i)
 	if p['genre'] not in GENRES: problem('%s has an unknown card: %s' % (i, p['genre']))
 	for field in ('title', 'artist', 'reason', 'message'):
 		if DASH in p.get(field, ''): problem('%s: an em dash in its %s.' % (i, field))
@@ -147,12 +156,13 @@ out.append('Purpose: every song in the %s theme, why it was picked, and where it
 out.append('')
 out.append('HOW TO ANSWER: for each song, yes or no. A no takes the song off, and a spare from the foot of this file goes in. From leg 3 you can also bin a song yourself at your desk.')
 out.append('')
-out.append('%d songs: %s. %d in the jackpot pool ("JACKPOT: %s"). %d carry the Dark content note.' % (
+out.append('%d songs: %s. %d in the jackpot pool ("JACKPOT: %s"). %d are Dark (the Samaritans line on the card).' % (
 	len(songs), ', '.join('%s %d' % (CARD[g], count[g]) for g in GENRES), len(pool), spec.get('JACKPOT', ''), sum(1 for p in songs if p.get('dark'))))
 out.append('')
-out.append('FOUR THINGS TO KNOW:')
+out.append('THINGS TO KNOW:')
 out.append('- NOBODY HAS LISTENED TO OR WATCHED THESE. The relay works from text. "clean" means no strong language to the relay\'s knowledge of the song. "LISTEN FIRST" means the relay is not sure of the words. "WATCH FIRST" means the words are fine but the video may show something hard. Please do those first.')
 out.append('- EVERY ONE IS AN OFFICIAL UPLOAD: the artist\'s own channel, their label, a Vevo channel, or YouTube\'s own "Topic" channel for the artist (those show a still picture, not a video). The channel is named on each line, as YouTube gave it on %s.' % max(cache[p['id']]['checked'] for p in songs))
+if STRONG_THEME: out.append('- STRONG means it has strong language, or may have: any song the relay could not be sure of is marked STRONG to be safe. Every song here plays only after the advisory.')
 out.append('- THE CARD MESSAGES ARE SHARED: three for each card, listed once below. A song takes one of its card\'s three, always the same one. They are the relay\'s own words in the Department\'s voice, and every one goes through both safety gates on every save.')
 out.append('- BPM IS A GUESS, rounded, used only for the neon\'s breathing. Start times are 0 unless said.')
 out.append('')
@@ -174,8 +184,9 @@ for g in GENRES:
 		n += 1
 		marks = []
 		if p.get('jackpot'): marks.append('JACKPOT POOL')
-		if p.get('dark'): marks.append('DARK (content note, then Samaritans line)')
+		if p.get('dark'): marks.append('DARK (the Samaritans line on its card)')
 		if p.get('strong'): marks.append('STRONG')
+		if p.get('both'): marks.append('ALSO IN THE USUAL MIX')
 		marks.append({'clean': 'clean', 'listen': 'LISTEN FIRST', 'watch': 'WATCH FIRST'}[p['lang']])
 		out.append('%d. **%s**, by %s. BPM about %d. %s. https://www.youtube.com/watch?v=%s' % (n, p['title'], p['artist'], p['bpm'], ', '.join(marks), p['id']))
 		out.append('   - Why: %s' % p['reason'])

@@ -103,7 +103,9 @@ var KIT = { tone: tone, hiss: hiss, now: function () { return ctx.currentTime; }
 function play(name, sub) {
 	if (!live()) return;
 	var T = window.QF && QF.themes, th = (T && on('themes') ? T.id() : '') + '.' + name;
-	try { (SOUNDS[th + '.' + sub] || SOUNDS[th] || SOUNDS[name])(KIT); } catch (e) { /* a sound that fails is skipped */ }
+	// relay 2, leg 4: or in its own file, as `sounds: { coin: fn, chime: fn, 'chime.moon': fn, jackpot: fn }`
+	var look = T && on('themes') && T.get(T.id()), own = (look && look.sounds) || {};
+	try { (SOUNDS[th + '.' + sub] || SOUNDS[th] || own[name + '.' + sub] || own[name] || SOUNDS[name])(KIT); } catch (e) { /* a sound that fails is skipped */ }
 }
 // A phone lets a page buzz only after a finger has touched it, so the buzz waits for the first touch.
 var touched = false;

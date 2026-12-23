@@ -66,6 +66,11 @@ window.QF_SWITCHES = {
 	// relay 2, leg 1 (brief 09): the themes. Off: the usual mix only, no THEME key, and the machine reads as it did before.
 	themes: true,         // the theme engine: the THEME key, its panel, theme links, and the theme in season opening by itself
 	theme_christmas: true, // the Christmas theme (1 December to 6 January by itself; any day from the THEME key or /christmas)
+	// relay 2, leg 4 (brief 12): the four STRONG themes, each behind its own advisory. The advisory has no switch: it is a rule.
+	theme_ren: true,
+	theme_webby: true,
+	'theme_electric-six': true,
+	theme_comedy: true,
 	// relay 2, leg 2 (brief 10)
 	snow: true            // falling snow in the Christmas theme, and its snowflake key (off: the decorations stay, with settled snow only)
 };
