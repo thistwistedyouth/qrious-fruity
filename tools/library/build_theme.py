@@ -9,6 +9,8 @@
 # Run it from the top of this repo:
 #     python -I -X utf8 tools/library/build_theme.py christmas
 # It asks YouTube only about songs it has not asked about before. Add --check to ask about every song again.
+# "May be embedded" is only what oEmbed says: it said yes to seven songs YouTube then refused to play (brief 17). So try
+# new picks and spares for real as well:  node tools/library/plays.mjs ID ID
 # Then run:  bash tools/check.sh
 import json, re, runpy, sys, time, urllib.error, urllib.request
 from datetime import date

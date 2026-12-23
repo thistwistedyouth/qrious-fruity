@@ -59,6 +59,7 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 2026-12-23: Sharing: "make sharing prettier for themes, say on WhatsApp, for each setting. And add a share the fruit machine on this setting button."
 - 2026-12-23: Themes: "When someone selects a theme can it load straight away."
 - 2026-12-23: The top: "I think we can get rid of the top display and buttons and put another fly by words display that displays eg The X-mas Song Machine or The Webby Song Machine etc, but displays really funky, and with change in display as the lever is pulled, and when video loads saying what the video is. Change Theme button at side of the display. Drops down menu."
+- 2026-12-23: The songs: "Check every song and take out any that won't play."
 
 ## Made for him with brief 07b, between legs 7 and 8 (each easy to undo; the why is in `docs/steps/07b-credits-200-spin-during-a-song.md`)
 - 200 is both the start and the most a device can hold; the 5 a day and every other way to earn are unchanged.
@@ -247,3 +248,4 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Brief 16: the old ticker's and odds board's words were kept, and pass across the top display between the machine's name.
 - Brief 16: sound, falling snow and (on a phone) the chart live in the CHANGE THEME menu.
 - Brief 16: every share picture with an artist's name on it carries the line that they are not connected.
+- Brief 17: seven Electric Six uploads came off because YouTube refuses to play them on other sites. Dance Epidemic, Down At McDonaldz and Jimmy Carter came back through another official upload that plays. Dark Politics, Turquoise and Remote Control (Me) are new, marked STRONG until somebody listens, so every card still has five. Undo: `tools/library/electric-six.py`.

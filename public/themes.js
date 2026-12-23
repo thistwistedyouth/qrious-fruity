@@ -74,7 +74,7 @@ var THEMES = [
 	{ id: 'electric-six', name: 'Electric Six', title: 'The Electric Six Song Machine', banner: 'DEPARTMENT APPROVED: ELECTRIC SIX', small: 'A disco in a power station. Too much red. Nobody has complained.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
 		share: 'The Department has opened a disco in a power station. This fruit machine pays out in Electric Six songs, never money.', page: true,
-		jackpot: 'Danger, High Voltage Area', strong: true, v: 3, show: ['sun', 'lovers', 'gold'],
+		jackpot: 'Danger, High Voltage Area', strong: true, v: 4, show: ['sun', 'lovers', 'gold'],
 		advisory: 'Contains disco, innuendo and unreasonable confidence. Exposure may cause dancing that you will later describe as ironic.', yes: 'I understand the risk',
 		names: { sun: 'The Mirror Ball', star: 'The Gauge', moon: 'The Blown Fuse', lovers: 'The Plug and Socket', strength: 'The Pylon', gold: 'High Voltage' },
 		symbols: {

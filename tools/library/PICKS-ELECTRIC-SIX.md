@@ -4,7 +4,7 @@ Purpose: every song in the Electric Six theme, why it was picked, and where its 
 
 HOW TO ANSWER: for each song, yes or no. A no takes the song off, and a spare from the foot of this file goes in. From leg 3 you can also bin a song yourself at your desk.
 
-30 songs: The Sun 8, The Star 5, The Moon 5, The Lovers 6, Strength 6. 7 in the jackpot pool ("JACKPOT: Danger, High Voltage Area"). 5 are Dark (the Samaritans line on the card).
+29 songs: The Sun 8, The Star 5, The Moon 5, The Lovers 5, Strength 6. 7 in the jackpot pool ("JACKPOT: Danger, High Voltage Area"). 5 are Dark (the Samaritans line on the card).
 
 THINGS TO KNOW:
 - NOBODY HAS LISTENED TO OR WATCHED THESE. The relay works from text. "clean" means no strong language to the relay's knowledge of the song. "LISTEN FIRST" means the relay is not sure of the words. "WATCH FIRST" means the words are fine but the video may show something hard. Please do those first.
@@ -64,11 +64,11 @@ Your answer (yes, or your own words for any of them):
    - Why: The other one everybody knows: short, loud and pleased to be there. LISTEN FIRST, and watch it: very cheeky.
    - Uploaded by: Beggars Banquet Records
    - Your answer: 
-6. **Dance Epidemic**, by Electric Six. BPM about 124. JACKPOT POOL, LISTEN FIRST. https://www.youtube.com/watch?v=7hP9xlxbN0Y
+6. **Dance Epidemic**, by Electric Six. BPM about 124. JACKPOT POOL, LISTEN FIRST. https://www.youtube.com/watch?v=0FWbmPcNfqE
    - Why: It is catching.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-7. **Down At McDonnelzzz**, by Electric Six. BPM about 120. STRONG, LISTEN FIRST. https://www.youtube.com/watch?v=GpNzG4fmWfU
+7. **Down At McDonaldz**, by Electric Six. BPM about 120. STRONG, LISTEN FIRST. https://www.youtube.com/watch?v=8d1ieJaAYlM
    - Why: A night out that ends under strip lights. LISTEN FIRST.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
@@ -79,31 +79,31 @@ Your answer (yes, or your own words for any of them):
 
 ## The Star (truth)
 
-9. **Future Is in the Future**, by Electric Six. BPM about 122. LISTEN FIRST. https://www.youtube.com/watch?v=ZgFyPv5u9C0
-   - Why: True, and it needed saying.
-   - Uploaded by: Electric Six - Topic
-   - Your answer: 
-10. **We Use the Same Products**, by Electric Six. BPM about 118. LISTEN FIRST. https://www.youtube.com/watch?v=JakVze7QXPE
-   - Why: Two strangers with the same shopping. Picked by its title.
-   - Uploaded by: Electric Six - Topic
-   - Your answer: 
-11. **That's Entertainment**, by Electric Six. BPM about 120. LISTEN FIRST. https://www.youtube.com/watch?v=IsJOsxmm4uU
+9. **That's Entertainment**, by Electric Six. BPM about 120. LISTEN FIRST. https://www.youtube.com/watch?v=IsJOsxmm4uU
    - Why: Their version of the song by The Jam: ordinary life, looked at hard.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-12. **Lenny Kravitz**, by Electric Six. BPM about 120. STRONG, LISTEN FIRST. https://www.youtube.com/watch?v=3_2rhSSyRZ8
+10. **Lenny Kravitz**, by Electric Six. BPM about 120. STRONG, LISTEN FIRST. https://www.youtube.com/watch?v=3_2rhSSyRZ8
    - Why: Named after somebody else entirely. LISTEN FIRST.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-13. **Units of Time**, by Electric Six. BPM about 118. LISTEN FIRST. https://www.youtube.com/watch?v=O_Z_1bUOxZA
+11. **Units of Time**, by Electric Six. BPM about 118. LISTEN FIRST. https://www.youtube.com/watch?v=O_Z_1bUOxZA
    - Why: Picked by its title.
    - Uploaded by: Metropolis Records
+   - Your answer: 
+12. **Dark Politics**, by Electric Six. BPM about 120. STRONG, LISTEN FIRST. https://www.youtube.com/watch?v=rgraDDDOzB0
+   - Why: New in brief 17, for a refused song. Picked by its title. LISTEN FIRST.
+   - Uploaded by: Electric Six - Topic
+   - Your answer: 
+13. **Turquoise**, by Electric Six. BPM about 120. STRONG, LISTEN FIRST. https://www.youtube.com/watch?v=A3JAeVqy6Es
+   - Why: New in brief 17, for a refused song. Picked by its title: true colours. LISTEN FIRST.
+   - Uploaded by: Electric Six - Topic
    - Your answer: 
 
 ## The Moon (dark)
 
-14. **Jimmy Carter**, by Electric Six. BPM about 84. DARK (the Samaritans line on its card), LISTEN FIRST. https://www.youtube.com/watch?v=duTHJieiuoQ
-   - Why: A slow, sad one. They can do that too.
+14. **Jimmy Carter (Fall of Saigon Sessions, 2002)**, by Electric Six. BPM about 84. DARK (the Samaritans line on its card), LISTEN FIRST. https://www.youtube.com/watch?v=RdvfCiXhtyY
+   - Why: A slow, sad one. They can do that too. An earlier recording: YouTube refuses the album one here.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
 15. **Nuclear War (On the Dance Floor)**, by Electric Six. BPM about 132. DARK (the Samaritans line on its card), LISTEN FIRST. https://www.youtube.com/watch?v=g4L2pnWNXYs
@@ -133,46 +133,42 @@ Your answer (yes, or your own words for any of them):
    - Why: Picked by its title.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-21. **Heartbeats and Brainwaves**, by Electric Six. BPM about 122. LISTEN FIRST. https://www.youtube.com/watch?v=c8nfYj3Cy0E
-   - Why: The two things worth measuring.
-   - Uploaded by: Electric Six - Topic
-   - Your answer: 
-22. **Yah Mo B There**, by Electric Six. BPM about 110. LISTEN FIRST. https://www.youtube.com/watch?v=4SFns-6_e_Q
+21. **Yah Mo B There**, by Electric Six. BPM about 110. LISTEN FIRST. https://www.youtube.com/watch?v=4SFns-6_e_Q
    - Why: Their version of the James Ingram and Michael McDonald promise to turn up.
    - Uploaded by: Cleopatra Records
    - Your answer: 
-23. **I'll Be In Touch**, by Electric Six. BPM about 118. LISTEN FIRST. https://www.youtube.com/watch?v=NNzQg1z0kuw
+22. **I'll Be In Touch**, by Electric Six. BPM about 118. LISTEN FIRST. https://www.youtube.com/watch?v=NNzQg1z0kuw
    - Why: Picked by its title.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-24. **The Rubberband Man**, by Electric Six. BPM about 108. LISTEN FIRST. https://www.youtube.com/watch?v=HHjNS7xnDL8
-   - Why: Their version of the soul song by The Spinners.
+23. **Remote Control (Me)**, by Electric Six. BPM about 122. STRONG, LISTEN FIRST. https://www.youtube.com/watch?v=Mu0zBBblOZs
+   - Why: A spare that came in for a refused song (brief 17). Picked by its title. LISTEN FIRST.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
 
 ## Strength (fight)
 
-25. **There's Something Very Wrong With Us, So Let's Go Out Tonight**, by Electric Six. BPM about 128. JACKPOT POOL, LISTEN FIRST. https://www.youtube.com/watch?v=m3zPlvT6unM
+24. **There's Something Very Wrong With Us, So Let's Go Out Tonight**, by Electric Six. BPM about 128. JACKPOT POOL, LISTEN FIRST. https://www.youtube.com/watch?v=m3zPlvT6unM
    - Why: The whole Department in one title.
    - Uploaded by: Metropolis Records
    - Your answer: 
-26. **Skyrocketing**, by Electric Six. BPM about 126. LISTEN FIRST. https://www.youtube.com/watch?v=KZKZzx7jpEw
+25. **Skyrocketing**, by Electric Six. BPM about 126. LISTEN FIRST. https://www.youtube.com/watch?v=KZKZzx7jpEw
    - Why: Up, and quickly.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-27. **The Wheel Finds a Way**, by Electric Six. BPM about 118. LISTEN FIRST. https://www.youtube.com/watch?v=MUrBM8Fd46s
+26. **The Wheel Finds a Way**, by Electric Six. BPM about 118. LISTEN FIRST. https://www.youtube.com/watch?v=MUrBM8Fd46s
    - Why: Picked by its title: it gets there.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-28. **Born to Be Ridiculed**, by Electric Six. BPM about 124. LISTEN FIRST. https://www.youtube.com/watch?v=fnKy2Ay-OQE
+27. **Born to Be Ridiculed**, by Electric Six. BPM about 124. LISTEN FIRST. https://www.youtube.com/watch?v=fnKy2Ay-OQE
    - Why: Then do it anyway.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-29. **Showtime**, by Electric Six. BPM about 128. LISTEN FIRST. https://www.youtube.com/watch?v=GtcNmghL0b0
+28. **Showtime**, by Electric Six. BPM about 128. LISTEN FIRST. https://www.youtube.com/watch?v=GtcNmghL0b0
    - Why: Picked by its title.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
-30. **Strutter**, by Electric Six. BPM about 126. LISTEN FIRST. https://www.youtube.com/watch?v=8UsM8l7haFY
+29. **Strutter**, by Electric Six. BPM about 126. LISTEN FIRST. https://www.youtube.com/watch?v=8UsM8l7haFY
    - Why: Their version of the KISS song about walking in like you mean it.
    - Uploaded by: Electric Six - Topic
    - Your answer: 
@@ -181,13 +177,20 @@ Your answer (yes, or your own words for any of them):
 
 - **I Buy the Drugs**, by Electric Six. Drugs in the title. For your yes. https://www.youtube.com/watch?v=olKXXF6iw2s
 - **Gay Bar (Re-Recorded)**, by Electric Six. The original is in.
+- **Dance Epidemic**, by Electric Six. This upload only; another official one is in. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=7hP9xlxbN0Y
+- **Down At McDonnelzzz**, by Electric Six. This upload only; another official one is in. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=GpNzG4fmWfU
+- **Future Is in the Future**, by Electric Six. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=ZgFyPv5u9C0
+- **We Use the Same Products**, by Electric Six. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=JakVze7QXPE
+- **Jimmy Carter**, by Electric Six. The album recording only; an earlier one is in. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=duTHJieiuoQ
+- **Heartbeats and Brainwaves**, by Electric Six. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=c8nfYj3Cy0E
+- **The Rubberband Man**, by Electric Six. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=HHjNS7xnDL8
+- **Egyptian Cowboy (a spare)**, by Electric Six. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=Ue5-YtLqpcw
+- **Body Shot (a spare)**, by Electric Six. YouTube says it exists but refuses to play it on any other site (error 150, tried 23 Dec 2026). https://www.youtube.com/watch?v=rpHYruJ88bY
 
 ## Spares, checked and ready
 
-- The Sun: **Randy's Hot Tonight**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=lnFMRHASUaY
-- The Sun: **Egyptian Cowboy**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=Ue5-YtLqpcw
-- The Sun: **Rubber Rocket**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=QW2JWhO3x9U
+- The Moon: **Nightwaves**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=IOjUis0r-YQ
 - The Moon: **Dr. K**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=4CKJvA4stSo
+- The Sun: **Randy's Hot Tonight**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=lnFMRHASUaY
+- The Sun: **Rubber Rocket**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=QW2JWhO3x9U
 - The Moon: **The Browning of Her Bones**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=9RXiRNh6-q8
-- The Lovers: **Body Shot**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=rpHYruJ88bY
-- The Lovers: **Remote Control (Me)**, by Electric Six. Uploaded by: Electric Six - Topic. https://www.youtube.com/watch?v=Mu0zBBblOZs
