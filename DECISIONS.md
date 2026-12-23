@@ -161,3 +161,14 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 1: the Christmas card messages are a shared set, 3 a card, in the Department's voice. All 15, and every theme word, go through both gates on every save (added to `tools/gate/test.js`; nothing was taken out of it).
 - Leg 1: the terms gained a seventh clause for YouTube's Terms of Service and Google's Privacy Policy, and the privacy note says credits are never given for watching, liking or subscribing on YouTube.
 - Leg 1: new switches `themes` and `theme_christmas`. No change to the database, the gate's phrases or `tools/check.sh`.
+- Leg 2: Christmas is decorated with Clive's own six pictures wherever one exists (hat, robin, garland, holly, pudding, tree); the rest is drawn in code. The back panel paintings and the painted present were not sent, and nothing waits for them.
+- Leg 2: in Christmas the machine sits a little lower (8 pixels on a phone, 30 on a computer) so the robin and the snow have a ledge; on a phone the player is 338 by 240 (it was 338 by 256).
+- Leg 2: the garland runs along the top row of bulbs only, with holly at the corners; the fairy lights breathe one colour after another and no longer to the song's beat (the sign and frame still do).
+- Leg 2: the robin hops on every win and tilts his head after 12 quiet seconds (a painting cannot turn its head).
+- Leg 2: the snow starts partly settled, is full after about four minutes, and a pull shakes it down to a thin layer. The snowflake key stops the falling only; the device remembers (`qf.snow`); the privacy note says so. New switch `snow`.
+- Leg 2: under Less motion: no flakes, steady lights, no hop, no swing, a still jackpot picture, and the card fades in face up with no wrapping.
+- Leg 2: the present is the card's back (blue paper, gold stars, red ribbon); the ribbon takes about a second to fall, so a Christmas card turns over about a second later.
+- Leg 2: THE SIXPENCE plays over the reels for about five and a half seconds before the curtains; a pull ends it. A theme may now say how long its jackpot show needs (`jackwait`).
+- Leg 2: Christmas sounds, made in code: sleigh bells for a pull (in the coin's place), a soft bell for a win, a cracker's snap for Strength, a peal for the jackpot. The reel ticks stay. The mute key governs them.
+- Leg 2: the jackpot show and the sounds load at the first press or key (`tools/late-load.txt`), so the first load is 484 KB of 500. If someone's very first press is the pull itself, that one pull may ring the usual coin.
+- Leg 2: 21 new Christmas ticker lines (28 in all), all through both gates. The winter frost stays on in Christmas. No change to the database, the gate's phrases or `tools/check.sh`.

@@ -97,7 +97,14 @@ var SOUNDS = {
 		[1047, 1319, 1568].forEach(function (f) { tone('sine', f, 0, t + 0.6, 0.06, 1.5, 0.08); });
 	}
 };
-function play(name) { if (live()) { try { SOUNDS[name](); } catch (e) { /* a sound that fails is skipped */ } } }
+// Relay 2, leg 2: a theme may bring its own sound for a moment (QF.sound.add('christmas.coin', fn)); `sub` is the card
+// that won, so Christmas can snap a cracker for Strength. A theme with none of its own gets the usual sound.
+var KIT = { tone: tone, hiss: hiss, now: function () { return ctx.currentTime; } };
+function play(name, sub) {
+	if (!live()) return;
+	var T = window.QF && QF.themes, th = (T && on('themes') ? T.id() : '') + '.' + name;
+	try { (SOUNDS[th + '.' + sub] || SOUNDS[th] || SOUNDS[name])(KIT); } catch (e) { /* a sound that fails is skipped */ }
+}
 // A phone lets a page buzz only after a finger has touched it, so the buzz waits for the first touch.
 var touched = false;
 window.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' || e.pointerType === 'pen') touched = true; }, { passive: true, capture: true });
@@ -123,7 +130,7 @@ document.addEventListener('qf:land', function () {
 });
 document.addEventListener('qf:win', function (e) {
 	var d = e.detail || {};
-	play(d.out && d.out.kind === 'jackpot' ? 'jackpot' : 'chime');
+	play(d.out && d.out.kind === 'jackpot' ? 'jackpot' : 'chime', d.out && d.out.genre);
 });
 
 // Quiet while the page is hidden.
@@ -135,6 +142,7 @@ document.addEventListener('visibilitychange', function () {
 
 window.QF = window.QF || {};
 QF.sound = {
+	add: function (name, fn) { if (typeof fn === 'function') SOUNDS[name] = fn; },
 	started: function () { return !!ctx; },
 	state: function () { return ctx ? ctx.state : 'not made'; },
 	muted: function () { return muted; },

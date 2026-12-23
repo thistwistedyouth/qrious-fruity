@@ -40,7 +40,7 @@ A leg starts the next one with the same baton. If it cannot start a new session,
 | Leg | What | Model | State |
 |---|---|---|---|
 | 1 | Make room, the theme engine, Christmas songs | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/09-make-room-the-theme-engine-christmas-songs.md`) |
-| 2 | Christmas: decorate the machine and make it snow | Opus, high | waiting |
+| 2 | Christmas: decorate the machine and make it snow | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/10-christmas-decorate-the-machine-and-make-it-snow.md`) |
 | 3 | The song manager on the desk (SAFE) | Opus, high | waiting |
 | 4 | Ren, Webby, Electric Six and Comedy, and the advisory | Opus, high | waiting |
 | 5 | "I need...", theme jackpots, dedications, party mode | Opus, high | waiting |

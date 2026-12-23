@@ -31,3 +31,8 @@ fx/fx-hearts.js            # a like's hearts (crowd.js), on a card
 # A card opened before any pull (a shared song arriving, or the last card from the foot) fetches the ten pieces then;
 # for a shared song that is as the page opens, for that one kind of visit.
 christmas/     # the Christmas theme link own page (relay 2): opened from a link, then it hands on to the machine. NOT the theme itself: themes/christmas/ is first load, because Christmas opens by itself in season.
+
+# Relay 2, leg 2 (brief 10, 23 Dec 2026): the Christmas jackpot show and the Christmas sounds. NOT the snow or the decorations:
+# themes/christmas/theme.js, theme.css and snow.js are first load, because Christmas opens by itself in season.
+themes/christmas/late.js   # The Sixpence (the jackpot's show) and the sleigh bells, chime, cracker and bells: fetched by snow.js at the first press or key anywhere on the page, never before
+themes/christmas/late.css  # the jackpot show's styles: fetched by late.js

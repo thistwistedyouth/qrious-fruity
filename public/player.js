@@ -66,6 +66,8 @@ function credit(song) { return song.title + ', by ' + song.artist; }
 function themeOf(song) { return QF.themes && on('themes') ? QF.themes.of(song) : null; }
 function jackName(song) { var t = themeOf(song); return (t && t.jackpot) || 'a Ren song'; }
 function waitWords(song) { var t = themeOf(song); return (t && t.wait) || 'Warming the valves'; }
+// Relay 2, leg 2: a theme's own jackpot show (Christmas: The Sixpence) plays over the reels first, so the curtains wait for it.
+function showWait(song, kind) { var t = kind === 'jackpot' && themeOf(song); return (t && t.jackwait > 0 && Math.min(8000, t.jackwait)) || 0; }
 function moodLine(song, kind) {
 	if (kind === 'jackpot') return 'JACKPOT: ' + jackName(song).toUpperCase();
 	var c = CARDS[song.genre] || CARDS.sun;
@@ -115,7 +117,7 @@ document.addEventListener('qf:win', function (e) {
 		return;
 	}
 	if (!on('player')) { timer = setTimeout(finish, reduced() ? 900 : 1500); return; }
-	timer = setTimeout(openStage, reduced() ? 900 : 1500);
+	timer = setTimeout(openStage, (reduced() ? 900 : 1500) + showWait(d.song, now.kind));
 });
 // A free respin or any other spin clears whatever was on the screen.
 document.addEventListener('qf:spin', function () { if (now && now.phase !== 'card') { tearDown(); now = null; } });

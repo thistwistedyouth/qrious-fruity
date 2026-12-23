@@ -65,5 +65,7 @@ window.QF_SWITCHES = {
 	night_shift: true,    // midnight to six on the visitor's clock: quieter neon
 	// relay 2, leg 1 (brief 09): the themes. Off: the usual mix only, no THEME key, and the machine reads as it did before.
 	themes: true,         // the theme engine: the THEME key, its panel, theme links, and the theme in season opening by itself
-	theme_christmas: true // the Christmas theme (1 December to 6 January by itself; any day from the THEME key or /christmas)
+	theme_christmas: true, // the Christmas theme (1 December to 6 January by itself; any day from the THEME key or /christmas)
+	// relay 2, leg 2 (brief 10)
+	snow: true            // falling snow in the Christmas theme, and its snowflake key (off: the decorations stay, with settled snow only)
 };

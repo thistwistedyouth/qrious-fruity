@@ -16,6 +16,7 @@
      jackpot                      the jackpot's name: "JACKPOT: a Ren song", "JACKPOT: The Sixpence"
      ticker, tiles                lines for the ticker, and the odds board's first and third tiles when nothing else is on them
      wait                         the words on the closed curtains while a song loads
+     jackwait                     how long (ms) the curtains wait for the theme's own jackpot show, if it has one
      messages, by                 the shared card messages, 3 a card, and who signs them. A song's own message wins.
      songs                        the theme's songs, in the shape of public/library.js
 
@@ -46,7 +47,7 @@ var THEMES = [
 	{ id: 'mix', name: 'The usual mix', banner: 'THE USUAL MIX', small: 'Every card. The songs the Department began with, and the ones players sent in.',
 		jackpot: 'a Ren song', strong: false, show: ['sun', 'star', 'moon'], names: {}, symbols: {}, ready: true },
 	{ id: 'christmas', name: 'Christmas', banner: 'CHRISTMAS', small: 'The big ones, the daft ones and the honest ones. No strong language.',
-		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 1, show: ['sun', 'star', 'gold'],
+		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 2, show: ['sun', 'star', 'gold'],
 		names: { sun: 'The Bauble', star: 'The Tree Star', moon: 'The Candle', lovers: 'The Mistletoe', strength: 'The Cracker', gold: 'The Sixpence' },
 		// the three the THEME panel shows; the other four are in themes/christmas/theme.js
 		symbols: {

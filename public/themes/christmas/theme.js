@@ -1,6 +1,7 @@
-/* Qrious Fruity: the Christmas theme (relay 2, leg 1, brief 09; leg 2 decorates it).
+/* Qrious Fruity: the Christmas theme (relay 2, leg 1, brief 09; leg 2, brief 10, decorates it).
    Fetched when Christmas is chosen, or by itself from 1 December to 6 January (public/themes.js). Because it can
-   open by itself, this file and theme.css count as first load: under 35 KB together.
+   open by itself, this file, theme.css and snow.js count as first load: under 35 KB together. (late.js and late.css
+   are fetched only after a press: tools/late-load.txt.)
    THE SONGS between the two markers are MADE BY tools/library/build_theme.py from tools/library/christmas.py.
    Do not edit them by hand: change that file and run the builder, or the next build undoes it.
    Every word here that a visitor reads goes through both safety gates on every save (tools/gate/test.js). */
@@ -10,6 +11,7 @@ if (!window.QF || !window.QF.themes) return;
 window.QF.themes.add('christmas', {
 	wait: 'Warming the mince pies',
 	by: 'The Department',
+	jackwait: 4200, // The Sixpence's show (late.js): the curtains wait this many thousandths of a second for it
 	// how the reels are drawn (the bauble, the tree star and the pudding are in themes.js, for the THEME panel)
 	symbols: {
 		moon: '<path d="M5 21V9.5a7 7 0 0 1 14 0V21M3.4 21h17.2M10.6 21v-5.6h2.8V21M12 15.4v-1.2"/><path d="M12 9.3c1.3 1.5 1.6 2.3 1.6 3a1.6 1.6 0 0 1-3.2 0c0-.7.3-1.5 1.6-3z"/>',
@@ -17,7 +19,7 @@ window.QF.themes.add('christmas', {
 		strength: '<path d="M8.5 8h7v8h-7zM11 8v8M13 8v8M8.5 9.6L6.6 12l1.9 2.4M6.6 12L2.5 7.6v8.8zM15.5 9.6l1.9 2.4-1.9 2.4M17.4 12l4.1-4.4v8.8z"/>',
 		wild: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.6 4.2L12 6.4l2.4-2.2M9.6 19.8l2.4-2.2 2.4 2.2M4 10.7l3.1-.5-1.2-2.9M20 13.3l-3.1.5 1.2 2.9M4 13.3l3.1.5-1.2 2.9M20 10.7l-3.1-.5 1.2-2.9"/>'
 	},
-	// the ticker's lines (leg 2 writes about twenty more in the same voice)
+	// the ticker's lines
 	ticker: [
 		'DEPARTMENT ADVISORY: GOODWILL HAS BEEN DETECTED IN SEVERAL HOUSEHOLDS. REMAIN CALM.',
 		'NAUGHTY OR NICE: THE DEPARTMENT HAS REVIEWED YOUR FILE AND FOUND A PERSON.',
@@ -25,7 +27,28 @@ window.QF.themes.add('christmas', {
 		'SOMEONE IS MISSING FROM MOST TABLES. THE DEPARTMENT HAS SET A PLACE.',
 		'PEACE ON EARTH: DELAYED. PEACE IN THIS CHAIR: AVAILABLE NOW.',
 		'YOU ARE PERMITTED TO GO AND STAND IN THE KITCHEN FOR A MINUTE.',
-		'BATTERIES NOT INCLUDED. NEITHER WERE YOU, ONCE. YOU ARE NOW.'
+		'BATTERIES NOT INCLUDED. NEITHER WERE YOU, ONCE. YOU ARE NOW.',
+		'THE DEPARTMENT HAS COUNTED THE FAIRY LIGHTS. ONE IS OUT. IT IS NOT YOUR FAULT.',
+		'LAST POSTING DATE FOR SECOND CLASS FEELINGS HAS PASSED. FIRST CLASS STILL AVAILABLE.',
+		'THE GOOD SCISSORS HAVE BEEN LOCATED. STAND DOWN.',
+		'YOU DO NOT HAVE TO FINISH THE CHEESE BOARD. THIS IS NOT A TEST.',
+		'ROBIN ON THE CABINET: AUTHORISED. HE IS HERE IN AN ADVISORY CAPACITY.',
+		'THE END OF THE STICKY TAPE IS A STATE OF MIND.',
+		'REPEATS ARE PERMITTED. THAT INCLUDES SONGS, FILMS AND SECOND HELPINGS.',
+		'IF THE HOUSE IS LOUD, THE DEPARTMENT RECOMMENDS HEADPHONES AND ONE SONG.',
+		'SNOW FORECAST FOR THIS CABINET: CONTINUOUS. PULL THE LEVER TO CLEAR IT.',
+		'GIFT RECEIPTS ARE NOT REQUIRED HERE. NOTHING WAS SOLD.',
+		'THE DEPARTMENT REMINDS YOU THAT TURNING UP COUNTS AS A PRESENT.',
+		'ONE PAPER HAT PER PERSON. WEARING IT IS OPTIONAL. DIGNITY IS NOT AT RISK.',
+		'IT IS FINE IF THIS YEAR IS A SMALL ONE. SMALL ONES STILL COUNT.',
+		'THE SIXPENCE IS IN THE PUDDING. THE DEPARTMENT WILL NOT SAY WHICH SLICE.',
+		'CRACKER JOKES ARE REVIEWED ANNUALLY. NONE HAVE IMPROVED. ALL ARE APPROVED.',
+		'SOME ASSEMBLY REQUIRED. THIS ALSO APPLIES TO FAMILIES.',
+		'THE MACHINE IS OPEN ON THE 25TH. NO BOOKING. NO DRESS CODE.',
+		'WRAPPING STANDARDS HAVE BEEN RELAXED. A BAG WITH A BOW IS A GIFT.',
+		'THE YEAR IS NEARLY FILED. YOU MAY PUT YOUR PEN DOWN.',
+		'CAROLS ARE BEING SUNG SOMEWHERE, SLIGHTLY TOO HIGH. THE DEPARTMENT SALUTES THE ATTEMPT.',
+		'LEFTOVERS ARE NOT A FAILURE OF PLANNING. THEY ARE TOMORROW, SORTED.'
 	],
 	// the odds board: the first and third tiles when nothing else is on them (the middle one stays Today's Draw)
 	tiles: [['CHANCE OF SNOW', 'CERTAIN'], ['NAUGHTY OR NICE', 'BOTH'], ['PEACE ON EARTH', 'PENDING']],
@@ -104,4 +127,8 @@ window.QF.themes.add('christmas', {
 	]
 	/* SONGS:END */
 });
+// the snow and the decorations that need a script (leg 2): asked for here, so they arrive with the theme
+var me = window.QF.themes.get('christmas'), s = document.createElement('script');
+s.src = 'themes/christmas/snow.js?v=' + (me ? me.v : 1);
+if (document.head) document.head.appendChild(s);
 })();

@@ -1,6 +1,6 @@
 # PARTS: what Qrious Fruity offers other builds
 
-Purpose: the parts of this project worth taking into another build, one line each | Read when: planning a new build that could borrow from here, or changing a part listed below (keep its line true) | Last true: 2026-12-08
+Purpose: the parts of this project worth taking into another build, one line each | Read when: planning a new build that could borrow from here, or changing a part listed below (keep its line true) | Last true: 2026-12-23
 
 This file is read by the garage on qriouscoding.com (behind the members' door), which lists the parts of every project in one place and points back here. Keep the facts here, not there.
 
@@ -15,6 +15,7 @@ THIS REPO IS PUBLIC, so anyone can read these files. A part made of Clive's own 
 | Part | What it does | Files | Needs | Watch for |
 |---|---|---|---|---|
 | The keepsakes | Story-sized pictures drawn on the device: a prize card, a certificate, a ticket. Nothing sent to make them | `public/keepsake.js` | The site's own fonts and symbols | Any typed words go through the safety gate again before they are drawn |
+| Falling snow | Soft flakes in three depths on one canvas, a slow breeze, 30 frames a second at most, stopped when the tab is hidden or under Less motion; a box can be cut out of it so it never covers a video; it settles and can be shaken off | `public/themes/christmas/snow.js` (with the `.xm-snow` and snow cap rules in `theme.css` beside it) | Nothing | It also puts the theme's robin, holly and trees on the page: take the snow part only. Clive's pictures in `public/art/christmas/` are his |
 | The life | The breathing neon, the bulbs, the glass, the colour mood of each win, a Fly By Words visual behind | `public/life.js` (with `public/fx/`) | `public/fx/lvm-lite.js`, the small stand-in for Fly By Words' engine | Nothing flashes; still under Less motion |
 | The spinning reaction words | "Oh Yeah!", "Let's Go!" spinning in with an amber glow, a plain fade for Less motion | `sw-spin` and `sw-fade` in `public/style.css` | Nothing | First made in Qrious Therapy (`docs/SOURCES.md`) |
 | The Department's nuggets | About 100 short advisory lines in the Department's voice, tagged by moment, for an LED display | `public/nuggets.js` (all shown in `tools/library/NUGGETS.md`) | Nothing | They play with gambling words: reword them for a site that is not a game of chance |
@@ -23,7 +24,7 @@ THIS REPO IS PUBLIC, so anyone can read these files. A part made of Clive's own 
 
 | Part | What it does | Files | Needs | Watch for |
 |---|---|---|---|---|
-| Made sounds | Ticks, thunks, a coin, chimes, a buzz on phones that allow it, all made in the browser with no sound files; mute remembered on the device | `public/sound.js` | Nothing | Starts only after the visitor's first press, and goes quiet when the page is hidden |
+| Made sounds | Ticks, thunks, a coin, chimes, a buzz on phones that allow it, all made in the browser with no sound files; mute remembered on the device. A theme can add its own (Christmas: sleigh bells, a bell, a cracker's snap, in `public/themes/christmas/late.js`) | `public/sound.js` | Nothing | Starts only after the visitor's first press, and goes quiet when the page is hidden |
 
 ## Content (lists to reuse)
 
