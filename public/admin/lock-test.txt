@@ -1,0 +1,2 @@
+THE LOCK TEST (relay 2, leg 3). If you can read this without typing a password, the lock on this folder is NOT on.
+Nothing here is private. Everything else in this folder is refused to everyone.

@@ -1,4 +1,8 @@
-# CLIVE'S DESK: nobody may open this folder until Clive puts his own lock on it at the host
-# (20i: password-protect the folder /admin/). Then, and only then, this line comes off.
-# The desk's scripts live in this folder, so the lock covers them all.
+# CLIVE'S DESK. THE LOCK TEST, step 1 (relay 2, leg 3; docs/RELAY-2.md).
+# Everything in this folder is refused to everyone, EXCEPT one harmless file, lock-test.txt.
+# If the host's lock is on, asking for that file with no password answers 401 (a password is asked for).
+# If its words come back instead, the lock is not on, and the full refusal goes back.
+# Nothing here ever says "granted": that could switch the host's own lock off.
+<FilesMatch "^(?!lock-test\.txt$)">
 Require all denied
+</FilesMatch>
