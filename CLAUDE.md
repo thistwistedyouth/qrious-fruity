@@ -20,7 +20,7 @@ GO FAST: a save to `main` goes straight onto the live site. THE SAFETY GATE IS H
 - 18+: a one-tap door before the machine, and nothing about the site aimed at children.
 - THE SAFETY GATE COMES FIRST for every word a person types that another person may read (the card message and the nickname). It runs in the browser and again on the server. A message that sounds like danger is never shown to anyone else: the sender gets the safety card, and it waits in my queue marked. Phrases are only ever added to the gate, never taken away.
 - I APPROVE EVERY SUBMISSION before it can play or be shown. Nothing a visitor sends goes live by itself.
-- Kept on the server, and only this: each submission (the link, the genre, the message, the nickname), counts (reactions, likes, plays) against a song, and anonymous codes for credits. No email addresses, no accounts, no raw IP addresses (a rate limit may keep a salted hash for a day), no analytics, no cookies. The privacy note on the site says exactly this.
+- Kept on the server, and only this: each submission (the link, the genre, the message, the nickname), counts (reactions, likes, plays) against a song, and anonymous codes for credits. Also what Clive sets at his desk (his own songs, edits and themes), which holds nothing about any visitor. No email addresses, no accounts, no raw IP addresses (a rate limit may keep a salted hash for a day), no analytics, no cookies. The privacy note on the site says exactly this.
 - Videos play in YouTube's own player in privacy mode (youtube-nocookie.com), never covered, never cut. THE PULL IS THE PRESS: a song starts when you pull the lever or press Spin, and YouTube's player loads then, never before. The song is told to start only once the player is in full view. A Dark song still asks first, a STRONG theme still shows its advisory first, and a song opened from a shared link or the deck still waits for a press. The site never promises "no ads": YouTube may show them on some songs. The privacy note and the terms link to YouTube's Terms of Service (https://www.youtube.com/t/terms) and Google's Privacy Policy (https://policies.google.com/privacy).
 - A theme may carry an artist's name under the banner DEPARTMENT APPROVED, always with the line "Chosen by the Department. Not run by, or connected to, the artist." No artist's face, logo, cover art or typeface is used, and nothing suggests they have agreed to anything. A song shows its artist as a credit, which is fact. A label like "Powered by Ren" waits until his team says yes.
 - Songs with strong language may play, marked STRONG, only in a theme whose advisory the visitor has accepted this visit. The usual mix stays free of them.
@@ -65,7 +65,8 @@ The uploader only removes files it uploaded itself, so what the server makes (th
 | `docs/BRIEF.md`, `docs/REPORT.md` | The blank brief, and the shape of every report |
 | `public/` | The live site |
 | `public/api/` | The small server scripts (from leg 5) |
-| `public/admin/` | My approval desk, behind the host's lock (from leg 5) |
+| `public/admin/` | My approval desk and song manager, behind the host's lock (from leg 5; the manager from relay 2, leg 3) |
+| `public/api/shelf.php` | The shelf: every song and theme as the files say, with my desk's changes laid over (relay 2, leg 3) |
 | `retired/` | What was replaced |
 | `tools/check.sh` | The quick round |
 | `.github/workflows/publish.yml` | What GitHub does on every save to `main` |

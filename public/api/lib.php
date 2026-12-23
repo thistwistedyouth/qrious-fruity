@@ -160,7 +160,94 @@ function qf_db(): PDO
     $v = (int) $db->query('PRAGMA user_version')->fetchColumn();
     if ($v < 1) { qf_schema($db); }
     if ($v < 2) { qf_schema_2($db); }
+    if ($v < 3) {
+        // Relay 2, leg 3: the desk's song manager. A database that already holds rows is COPIED FIRST, to a dated
+        // file beside it. If the copy cannot be made the step is not taken, and the machine carries on as it was.
+        try { qf_schema_3($db, $v >= 1); } catch (Throwable $e) { /* stays at version 2; the feed and the queue still work */ }
+    }
     return $db;
+}
+
+/** THE DATED COPY (relay 2, leg 3): before any database step the whole database is copied to a dated file inside
+    the data folder, which refuses every web request, and only the last three copies are kept. Returns the copy's
+    name, or '' if it could not be made. Never called inside a transaction. */
+function qf_db_copy(PDO $db, string $why): string
+{
+    $dir = qf_data_dir();
+    $main = $dir . '/qrious-fruity.sqlite';
+    if (!is_file($main)) { return ''; }
+    $why = (string) preg_replace('/[^a-z0-9-]/', '', strtolower($why));
+    if ($why === '') { $why = 'copy'; }
+    // The date, then a count for copies made in the same second, so the names always sort oldest first.
+    $stamp = gmdate('Ymd-His');
+    $i = 0;
+    foreach (glob($dir . '/qrious-fruity-copy-' . $stamp . '-*.sqlite') ?: [] as $f) {
+        if (preg_match('/-' . $stamp . '-(\d{2})-/', basename($f), $m)) { $i = max($i, (int) $m[1] + 1); }
+    }
+    $name = sprintf('qrious-fruity-copy-%s-%02d-%s.sqlite', $stamp, min(99, $i), $why);
+    $made = false;
+    try {
+        // SQLite's own way: a whole, steady copy even while the database is in use.
+        $db->exec('VACUUM INTO ' . $db->quote($dir . '/' . $name));
+        $made = is_file($dir . '/' . $name) && filesize($dir . '/' . $name) > 0;
+    } catch (Throwable $e) { $made = false; }
+    if (!$made) {
+        @unlink($dir . '/' . $name);
+        $made = @copy($main, $dir . '/' . $name) && filesize($dir . '/' . $name) > 0;
+        if (!$made) { @unlink($dir . '/' . $name); return ''; }
+    }
+    $copies = glob($dir . '/qrious-fruity-copy-*.sqlite') ?: [];
+    sort($copies); // the date is in the name, so the oldest come first
+    foreach (array_slice($copies, 0, max(0, count($copies) - 3)) as $old) { @unlink($old); }
+    return $name;
+}
+
+/** The dated copies that are kept, newest first: name, size, when. For the desk. */
+function qf_db_copies(): array
+{
+    $out = [];
+    $copies = glob(qf_data_dir() . '/qrious-fruity-copy-*.sqlite') ?: [];
+    rsort($copies);
+    foreach ($copies as $f) { $out[] = ['name' => basename($f), 'bytes' => (int) @filesize($f), 'at' => (int) @filemtime($f)]; }
+    return $out;
+}
+
+/** Version 3 (relay 2, leg 3, brief 11): ONE ADDITIVE STEP. Three new tables for the desk's song manager;
+    nothing renamed, nothing removed, no existing row or table touched. $copyFirst: the database already holds
+    rows, so it is copied to a dated file first, and the step is refused if that copy cannot be made. */
+function qf_schema_3(PDO $db, bool $copyFirst): void
+{
+    if ((int) $db->query('PRAGMA user_version')->fetchColumn() >= 3) { return; }
+    if ($copyFirst && qf_db_copy($db, 'before-version-3') === '') { throw new RuntimeException('no copy, no step'); }
+    $db->exec('BEGIN IMMEDIATE');
+    try {
+        if ((int) $db->query('PRAGMA user_version')->fetchColumn() >= 3) { $db->exec('COMMIT'); return; }
+        // What the desk says about a song. mine = 1: a song Clive added at the desk (every column filled).
+        // mine = 0: laid over a song from the files or one sent in; an empty (NULL) column means "as it was".
+        $db->exec("CREATE TABLE IF NOT EXISTS desk_songs (
+            video TEXT PRIMARY KEY,
+            mine INTEGER NOT NULL DEFAULT 0,
+            title TEXT, artist TEXT, genre TEXT, bpm INTEGER, start INTEGER, dark INTEGER, strong INTEGER, jackpot INTEGER,
+            message TEXT, signed TEXT, themes TEXT,
+            at INTEGER NOT NULL
+        ) WITHOUT ROWID");
+        // The bin: songs Clive removed. gone = 1: the bin was emptied, and a song that lives in the files stays off for good.
+        $db->exec("CREATE TABLE IF NOT EXISTS desk_bin (video TEXT PRIMARY KEY, at INTEGER NOT NULL, gone INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID");
+        // What the desk says about a theme. made = 1: a theme made at the desk. made = 0: laid over a theme from the
+        // files (NULL: as the file says). from_md and to_md: NULL as the file says, '' no dates, or 'month-day'.
+        $db->exec("CREATE TABLE IF NOT EXISTS desk_themes (
+            id TEXT PRIMARY KEY,
+            made INTEGER NOT NULL DEFAULT 0,
+            name TEXT, curator TEXT, look TEXT, c1 TEXT, c2 TEXT,
+            off INTEGER, from_md TEXT, to_md TEXT, banner TEXT, small TEXT, advisory TEXT, strong INTEGER, ord INTEGER,
+            at INTEGER NOT NULL
+        ) WITHOUT ROWID");
+        $db->exec('PRAGMA user_version = 3');
+        $db->exec('COMMIT');
+    } catch (Throwable $e) {
+        $db->exec('ROLLBACK');
+        throw $e;
+    }
 }
 
 /** Version 2 (leg 6, brief 06): ONE ADDITIVE STEP. New tables and two new numbers with a default of 0;
@@ -404,17 +491,24 @@ function qf_cap_words(string $s, int $max): string
     return function_exists('mb_substr') ? mb_substr($s, 0, $max, 'UTF-8') : substr($s, 0, $max);
 }
 
-/** Every song the machine can play: the starter library (read from public/library.js) and the approved. */
-function qf_known_songs(): array
+/** Every song the machine can play: the starter library (public/library.js), each theme's own file, the
+    approved, and the songs Clive added at his desk (relay 2, leg 3). Counts are kept only for these. */
+function qf_known_songs(bool $fresh = false): array
 {
     static $known = null;
-    if ($known !== null) { return $known; }
+    if ($known !== null && !$fresh) { return $known; }
     $known = [];
     $lib = @file_get_contents(dirname(__DIR__) . '/library.js');
     if (is_string($lib) && preg_match_all('/\bid:\s*"([A-Za-z0-9_-]{11})"/', $lib, $m)) {
         foreach ($m[1] as $id) { $known[$id] = 'starter'; }
     }
+    foreach (array_keys(qf_file_themes()) as $t) {
+        foreach (array_keys(qf_theme_file_songs((string) $t)) as $id) { $known[$id] = $known[$id] ?? 'theme'; }
+    }
     foreach (qf_db()->query('SELECT DISTINCT video FROM songs') as $row) { $known[$row['video']] = $known[$row['video']] ?? 'sent'; }
+    try {
+        foreach (qf_db()->query('SELECT video FROM desk_songs WHERE mine = 1') as $row) { $known[$row['video']] = $known[$row['video']] ?? 'desk'; }
+    } catch (Throwable $e) { /* a database still at version 2 has no desk songs */ }
     return $known;
 }
 
@@ -679,18 +773,14 @@ function qf_chart(): array
     return [200, ['ok' => true, 'week' => qf_week(), 'songs' => $out]];
 }
 
-/** The songs Clive approved, still clean by today's gate, and the songs taken off. */
-function qf_feed(): array
+/** The songs Clive approved from those sent in, still clean by today's gate, in the feed's shape. */
+function qf_sent_songs(): array
 {
-    $db = qf_db();
-    $hidden = [];
-    foreach ($db->query('SELECT video FROM hidden ORDER BY video') as $r) { $hidden[] = $r['video']; }
     $songs = [];
-    $q = $db->query("SELECT s.id, s.submission, s.video, s.title, s.artist, s.genre, s.bpm, s.start, s.dark, s.message, s.nickname
+    $q = qf_db()->query("SELECT s.id, s.submission, s.video, s.title, s.artist, s.genre, s.bpm, s.start, s.dark, s.message, s.nickname
                      FROM songs s JOIN submissions u ON u.id = s.submission
                      WHERE u.state = 'approved' AND u.gate = 'clear' ORDER BY s.id");
     foreach ($q as $r) {
-        if (in_array($r['video'], $hidden, true)) { continue; }
         // Read by the gate again, every time: a phrase added since approval still keeps it off.
         if (qf_gate_check($r['message']) !== 'clear') { continue; }
         $n = qf_gate_nickname($r['nickname']);
@@ -701,7 +791,33 @@ function qf_feed(): array
             'card' => $r['message'], 'by' => $n['shown'], 'ref' => 'QF-' . $r['submission'],
         ];
     }
-    return [200, ['ok' => true, 'songs' => $songs, 'hidden' => $hidden]];
+    return $songs;
+}
+
+/** The songs Clive approved, still clean by today's gate, and the songs taken off. Relay 2, leg 3: also what
+    Clive changed at his desk (songs he added or edited, the bin, the themes), each of his messages read by the
+    gate on the way out. If the desk's part cannot be read, the feed is what it was before the desk had one. */
+function qf_feed(): array
+{
+    $db = qf_db();
+    $hidden = [];
+    foreach ($db->query('SELECT video FROM hidden ORDER BY video') as $r) { $hidden[] = $r['video']; }
+    $songs = [];
+    foreach (qf_sent_songs() as $s) {
+        if (in_array($s['id'], $hidden, true)) { continue; }
+        $songs[] = $s;
+    }
+    $out = ['ok' => true, 'songs' => $songs, 'hidden' => $hidden];
+    try {
+        $desk = qf_shelf_feed();
+        foreach ($desk['bin'] as $id) { if (!in_array($id, $hidden, true)) { $hidden[] = $id; } }
+        sort($hidden);
+        $out['songs'] = array_values(array_filter($songs, function ($s) use ($hidden) { return !in_array($s['id'], $hidden, true); }));
+        $out['hidden'] = $hidden;
+        $out['desk'] = $desk['desk'];
+        $out['themes'] = $desk['themes'];
+    } catch (Throwable $e) { /* the desk's part is left out; the machine plays its files */ }
+    return [200, $out];
 }
 
 /** One count against a song: a play, a like, or a reaction in its 5 second slot (at: -1 is a reaction
@@ -744,3 +860,5 @@ function qf_count(array $in, string $what, string $who = ''): array
     }
     return [200, ['ok' => true, 'counted' => true]];
 }
+
+require_once __DIR__ . '/shelf.php';

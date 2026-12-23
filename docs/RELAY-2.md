@@ -50,12 +50,37 @@ A leg starts the next one with the same baton. If it cannot start a new session,
 
 HOW IT IS BUILT, for later legs (`public/player.js`): a win sets `now.auto = true`, and only then is the player told to play, after the curtains have gone. ANYTHING A LATER LEG ADDS THAT PUTS A SONG ON THE SCREEN WITHOUT A PULL (a shared link, the deck, a dedication opened from a link) MUST LEAVE `auto` FALSE, so it waits for a press. A sealed spin or a dedication that the friend opens with a press and that spins the reels is a pull like any other. Leg 4's advisory comes before the theme opens, so no STRONG song can win, load or start before the visitor has said yes this visit. A theme's own jackpot show still plays before the curtains (`jackwait`), then the song starts by itself. Clive tests it on his own phone at the stop: it is on the checklist.
 
+## Clive's twelve changes, between legs 3 and 4 (EVERY LATER LEG KEEPS THESE)
+"Changes from me, 23 Dec 2026. Add them to DECISIONS.md and docs/RELAY-2.md. Finish what you are in the middle of, then do this before leg 4. My yes covers the rule changes." (Clive. The brief is `docs/steps/11b-clives-twelve-changes.md`.)
+
+1. WINNING LINES. "Every spin wins something" is replaced by: a pull must land a winning line to win a song. Chance of a win: 40% on the first pull, 50% after one miss, 60% after two, certain after three. A win starts the count again. Keep the jackpot at about 1 pull in 40, as part of the wins. A losing line is always three different cards with no wild and no gold, so there is never a near miss. Three different cards no longer win a wildcard song. A miss gives its credit back. Free spins, the Daily Draw, sealed spins and the set of five's jackpot always win. State the odds in How it works, and fix every "every pull wins" line, including CLAUDE.md, the terms, the tickers and the page descriptions. Test 10,000 pulls: about 1 win in 2, never 4 misses in a row.
+2. NO CURTAINS. Remove the red curtains and their words. The reels stay in view until YouTube's player is ready, then a quick fade to the video and it plays. Keep "Tap to play" for browsers that block it.
+3. NO WARNING BEFORE A DARK SONG. It plays like any other. One short line says it instead when a theme opens, and on the 18+ door for the usual mix: "Some of these songs go somewhere deep. Skip is always free." Keep the small Samaritans line on the card of songs marked Dark. The STRONG theme advisory stays.
+4. THE CARD. Remove the neon sign, the glow and the tilt: they make it blurry. Plain, sharp, dark text at a good size. Show only the card's name and symbol, the message, and the song. Show "Signed" only if a real person sent it. Take the LineSwiper pearl off the card.
+5. REMOVE THE REACTIONS: Hit My Core, Made Me Laugh, Touched My Heart, Thanks to the Creator, Oh Yeah and Let's Go, with the hot moments. Keep Like. The weekly chart counts Likes instead. Update the privacy note. Leave the old counts in the database.
+6. THE CARD'S PLACE ON A COMPUTER. It appears in the right-hand column as the song starts, and stays there while it plays. It never covers the machine, and SPIN works throughout. Shrink "Send a song in" to one small button and use the Last dealt space at the bottom too. On a phone the card comes up after the song, or on Skip. Keys on the card: Share (the biggest), Like, As a picture, Send a spin. Every card is kept in the deck by itself, so "Keep the card" can go.
+7. THE CANDY CANE LEVER. In `public/themes/christmas/theme.css`, xm-swing uses the "rotate" property on the knob, which tilts its downward travel, so it slides left. Move the swing to an inner part, or swing only once the knob is back at the top. The knob must stay centred on the cane all the way down. Look at still pictures at a quarter, half and full pull.
+8. SHARING.
+   - A won song shares as: "I won this song on Qrious Fruity and it made me think of you: <song>, by <artist>." The friend sees "Someone won this and thought of you", and the song plays once they pass the 18+ door. A returning visitor gets one "Play it" key. In a STRONG theme the advisory comes first.
+   - Each theme has its own Share key in the THEME panel, with its own link, words and preview picture. Christmas: "The Department has decorated a fruit machine. It pays out in Christmas songs."
+9. HOLD CHOOSES THE CARD. Holding a reel means the next win is that card. It does not change the chance of winning. Say so on the key's label.
+10. NUDGE RESCUES A MISS. On about 1 miss in 4 the nudge lights, and pressing it always turns the line into a win. Say plainly that it wins.
+11. FOUR SMALL LIGHTS by SPIN fill with each miss, so people can see that a win is certain by the fourth pull.
+12. TAP TO STOP. A second press while the reels turn stops them at once. The result was already chosen, so it changes nothing.
+
+"Never loosen tools/check.sh. Retire what is removed, do not delete it. Look at both sizes, then carry on with the relay."
+
+WHAT THIS CHANGES IN THE LEGS BELOW: wherever a later leg says "curtains", read "the quick fade". Wherever it says a Dark song asks first, read change 3. Leg 4's advisory for a STRONG theme stays exactly as written. Leg 5's party mode: one pull that wins starts the next song. The reactions named in older briefs are gone; Like stays.
+
+---
+
 ## The legs
 | Leg | What | Model | State |
 |---|---|---|---|
 | 1 | Make room, the theme engine, Christmas songs | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/09-make-room-the-theme-engine-christmas-songs.md`) |
 | 2 | Christmas: decorate the machine and make it snow | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/10-christmas-decorate-the-machine-and-make-it-snow.md`) |
-| 3 | The song manager on the desk (SAFE) | Opus, high | waiting |
+| 3 | The song manager on the desk (SAFE) | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/11-the-song-manager-on-the-desk.md`). THE LOCK TEST SAID NOT ON, so the desk stays shut and the manager waits behind it |
+| 3b | Clive's twelve changes (winning lines, no curtains, the plain card, and nine more) | the leg 3 session | waiting (brief `docs/steps/11b-clives-twelve-changes.md`) |
 | 4 | Ren, Webby, Electric Six and Comedy, and the advisory | Opus, high | waiting |
 | 5 | "I need...", theme jackpots, dedications, party mode | Opus, high | waiting |
 | 6 | "What this song did for me" (SAFE), the last walk. THEN THE ONE STOP | Opus, high | waiting |
@@ -236,7 +261,7 @@ AGE-RESTRICTED VIDEOS usually will not play outside YouTube. If one fails, the f
 
 ## THE ONE STOP: what to ask Clive, with a link for each
 1. Five minutes on your phone, sound on, starting at https://qriousfruity.com/christmas. What is not fun? WHILE YOU ARE THERE: does the song start by itself after a pull, or does your phone ask for "Tap to play"? If you tap it and the song still does not start, say so (brief 10b).
-2. Open your desk. Is it easy to add a song? Try pasting three links.
+2. Open your desk. Is it easy to add a song? Try pasting three links. FIRST PUT YOUR LOCK ON: leg 3's test found no lock on `/admin/` (STATUS.md, card 18), so the desk is shut to everyone, you included, until you set it at 20i and say so.
 3. Listen to the songs marked LISTEN FIRST. Bin any you do not want, on the desk.
 4. The banners and advisories: right tone?
 5. The gate holds 9 of 20 hopeful test messages, such as "I listen to this song to keep me alive". Keep it that careful?

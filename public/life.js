@@ -84,7 +84,9 @@ var MOODS = {
 var RAINBOW = ['sun', 'star', 'moon', 'lovers', 'strength'];
 var mood = 'house', rainbowAt = 0, rainbowI = 0;
 function paintMood(name) {
-	var m = MOODS[name] || MOODS.house;
+	var m = MOODS[name] || MOODS.house, th = theme(), c = th && th.c;
+	// a theme made at the desk with two colours of its own: they are the machine's resting colours in that theme (relay 2, leg 3)
+	if (m === MOODS.house && c && c[0] && c[1]) m = { sign: c[0], hi: c[0], deep: c[0], glow: c[1], b1: c[1], b2: c[0] };
 	['sign', 'hi', 'deep', 'glow', 'b1', 'b2'].forEach(function (k) { root.style.setProperty('--m-' + k, m[k]); });
 }
 function setMood(name) {
@@ -475,7 +477,7 @@ function update() {
 	else setTile(2, 'PAYOUT RATE', '100% TRUTH', 'v-amber');
 }
 // the theme changed: its symbols, its ticker lines and its tiles
-document.addEventListener('qf:theme', function () { baseDirty = true; setTicker(feedLines); update(); });
+document.addEventListener('qf:theme', function () { baseDirty = true; setTicker(feedLines); update(); if (mood === 'house' && on('mood')) paintMood('house'); });
 document.addEventListener('qf:spin', function () { spins++; spinning = true; afterDark = false; songOn = false; dealtNow = false; leaveAttract(); update(); });
 document.addEventListener('qf:win', function (e) {
 	var d = e.detail || {}, out = d.out || {};

@@ -24,7 +24,7 @@
 <script src="door.js?v=2"></script>
 <!-- the theme engine (relay 2, leg 1). Here in the head so the theme that is to open (a theme link, your last choice,
      Christmas in season, or the usual mix) can ask for its own file before the reels are drawn. -->
-<script src="themes.js?v=2"></script>
+<script src="themes.js?v=3"></script>
 <script src="library.js?v=4" defer></script>
 <script src="machine.js?v=10" defer></script>
 <script src="player.js?v=12" defer></script>
@@ -35,12 +35,12 @@
 <script src="fx/words-ledticker.js?v=4" defer></script>
 <!-- the Department's nuggets for the advisory display (leg 7): the moment picks them -->
 <script src="nuggets.js?v=8" defer></script>
-<script src="life.js?v=11" defer></script>
+<script src="life.js?v=12" defer></script>
 <script src="sound.js?v=5" defer></script>
 <!-- the server (leg 5): the safety gate first, then the feed, the free-credit codes and the three safety cards.
      The send panel itself (send-panel.js) is fetched when it is opened. -->
 <script src="gate.js?v=7" defer></script>
-<script src="send.js?v=10" defer></script>
+<script src="send.js?v=11" defer></script>
 <!-- coming back (leg 8). Before crowd.js, which tidies the address. -->
 <script src="notes.js?v=8" defer></script>
 <script src="return.js?v=9" defer></script>
@@ -349,7 +349,7 @@
 <div class="sheet">
 <h2 id="privacy-h">Privacy</h2>
 <p>No accounts. No email addresses. No cookies. No analytics.</p>
-<p>The server keeps only this: the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays; a reaction in the 5 second slot of the song it was pressed in, and Hit My Core also by week, for the chart), and anonymous codes for free credits (one-time codes, and a note of +5 against a share link's anonymous code when a new player comes through it, gone after 30 days). To slow robots down it keeps a scrambled form of your address for one day, never the address itself. Messages the safety gate holds are kept for Clive to read and are never shown to anyone else.</p>
+<p>The server keeps only this: the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays; a reaction in the 5 second slot of the song it was pressed in, and Hit My Core also by week, for the chart), and anonymous codes for free credits (one-time codes, and a note of +5 against a share link's anonymous code when a new player comes through it, gone after 30 days). To slow robots down it keeps a scrambled form of your address for one day, never the address itself. Messages the safety gate holds are kept for Clive to read and are never shown to anyone else. The server also keeps the Department's own song lists and theme settings, which hold nothing about you.</p>
 <p>Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off, whether you stopped the Christmas snow, that it has warmed up once, the tickets for songs you sent in (so it can collect your credits if Clive approves one, and for its likes), the cards you liked, your set of five, the theme you last chose, whether you turned on pearls during songs, the tickets for the cards you won (the song, the card, the date and a number, the last 30), the days the Daily Draw was last shown to you and last taken, a sealed spin a friend sent you until you open it, the references of your approved songs until it has shown you them, and a secret of its own behind your share links, in its own storage (not a cookie). A share link carries only the song, its card and an anonymous code made from that secret, never anything about you. A sealed spin's link carries only its card, the number of the Department's note and that code. Clearing your browser's data clears them, and you start again with 200 free credits.</p>
 <p>A pearl's Read further link opens Clive's LineSwiper site, only when you press it.</p>
 <p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com). A song starts when you pull the lever or press Spin, and YouTube's player loads then, never before (a song that sits with something heavy asks first). From that moment YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>

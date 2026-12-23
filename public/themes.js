@@ -1,34 +1,25 @@
 /* Qrious Fruity: the theme engine (relay 2, leg 1, brief 09; docs/RELAY-2.md).
 
-   A THEME IS DATA. It changes how the reels are drawn, what they are called on the reels, the jackpot's name,
-   the words on the displays, and which songs play. THE FIVE CARDS UNDERNEATH NEVER CHANGE (sun, star, moon,
-   lovers, strength, with wild and gold): the card that pops out keeps its tarot name, so the deck, the set of
-   five, share links, sealed spins, the chart and the database go on working in every theme.
-
-   What a theme may hold (the list below holds what the THEME panel needs; the rest arrives in its own file,
-   public/themes/<id>/theme.js, which calls QF.themes.add(id, {...}), fetched only when the theme is chosen):
-     id, name, banner, small      its name, the words on the sign, the small print
-     look, strong, advisory       its look (the styles are themes/<id>/theme.css), STRONG language, the advisory's words (leg 4)
-     from, to                     [month, day]: the theme opens by itself between these days, on the visitor's own clock
-     names                        what the cards are CALLED ON THE REELS: { sun: 'The Bauble', ... }
-     symbols                      how the reels are DRAWN: { sun: '<circle .../>', ... } on a 24 by 24 grid, line only.
-                                  A missing one falls back to the usual symbol.
-     jackpot                      the jackpot's name: "JACKPOT: a Ren song", "JACKPOT: The Sixpence"
-     ticker, tiles                lines for the ticker, and the odds board's first and third tiles when nothing else is on them
-     wait                         the words on the closed curtains while a song loads
-     jackwait                     how long (ms) the curtains wait for the theme's own jackpot show, if it has one
-     messages, by                 the shared card messages, 3 a card, and who signs them. A song's own message wins.
-     songs                        the theme's songs, in the shape of public/library.js
+   A THEME IS DATA. It changes how the reels are drawn, what they are called on the reels, the jackpot's name, the
+   words on the displays, and which songs play. THE FIVE CARDS UNDERNEATH NEVER CHANGE (sun, star, moon, lovers,
+   strength, with wild and gold), so the deck, the set of five, share links, sealed spins, the chart and the database
+   go on working in every theme. The list below holds what the THEME panel needs; the rest of a theme arrives in
+   public/themes/<id>/theme.js, which calls QF.themes.add(id, {...}), fetched only when the theme is chosen. What a
+   theme may hold is written out in docs/steps/09-make-room-the-theme-engine-christmas-songs.md.
 
    WHICH SONGS A THEME PLAYS: a song's `themes` list names the themes it is in. An empty list is the usual mix.
-   A song in both says ['mix', 'ren']. A theme never plays a song from outside itself, and the usual mix never
-   plays a STRONG one.
+   A theme never plays a song from outside itself, the usual mix never plays a STRONG one, and a STRONG song plays
+   only in a STRONG theme whose advisory the visitor has accepted this visit (QF.themes.accept, for leg 4).
 
-   WHICH THEME OPENS FIRST: a theme link (?t=christmas, from public/christmas/), then the visitor's last choice,
-   then a theme in season, then the usual mix. The choice is kept on this device only (qf.theme), never sent.
+   WHICH THEME OPENS FIRST: a theme link (?t=christmas), then the visitor's last choice, then a theme in season, then
+   the usual mix. The choice is kept on this device only (qf.theme), never sent.
 
-   This file is in the page's head and runs before the page is drawn, so the theme that is to open can ask for
-   its own file in time for the reels to be drawn once, in the right look. */
+   THE DESK (relay 2, leg 3, brief 11): what Clive changes at his desk arrives with the feed (send.js hands it to
+   QF.themes.desk) and is LAID OVER the files: songs added or edited, the bin, a theme switched off, its words, dates
+   and order, and themes made at the desk, which borrow the look of a theme from the files.
+
+   This file is in the page's head and runs before the page is drawn, so the theme that is to open can ask for its
+   own file in time for the reels to be drawn once, in the right look. */
 (function () {
 'use strict';
 
@@ -45,7 +36,25 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 /* ---------------------------------------------------------------- the themes */
 var THEMES = [
 	{ id: 'mix', name: 'The usual mix', banner: 'THE USUAL MIX', small: 'Every card. The songs the Department began with, and the ones players sent in.',
-		jackpot: 'a Ren song', strong: false, show: ['sun', 'star', 'moon'], names: {}, symbols: {}, ready: true },
+		jackpot: 'a Ren song', strong: false, show: ['sun', 'star', 'moon'], names: {}, symbols: {}, ready: true,
+		// for a song Clive adds at his desk without a message of its own (every word through both gates, tools/gate/test.js)
+		messages: {
+			sun: ['Issued by the Department with no conditions attached. Joy is not a trick. You may keep this one.',
+				'The Department checked the weather inside this song. Bright, with a strong chance of singing.',
+				'Filed under good days. If today is not one, this is on loan until it is.'],
+			star: ['The Department files this under true things. Handle it gently. It will hold.',
+				'One honest song, issued to one honest listener. No forms to fill in.',
+				'The Department has read the small print of this song. It means what it says.'],
+			moon: ['This one sits with the heavy things and does not look away. You are not carrying it by yourself.',
+				'Issued for the late hours. The Department left a light on.',
+				'Some songs go into the dark so that nobody has to go there by themselves. This is one.'],
+			lovers: ['Filed under love, in all its paperwork. The Department has stamped it twice.',
+				'For whoever came to mind just now. The Department noticed, and approves.',
+				'Love, issued in the usual way: no receipt, and no way to send it back.'],
+			strength: ['Issued for the hard part. The Department has watched you get through worse than this.',
+				'Stand up slowly. Take the song with you. The Department is holding the door.',
+				'Filed under getting back up. The form has been filled in for you.']
+		} },
 	{ id: 'christmas', name: 'Christmas', banner: 'CHRISTMAS', small: 'The big ones, the daft ones and the honest ones. No strong language.',
 		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 2, show: ['sun', 'star', 'gold'],
 		names: { sun: 'The Bauble', star: 'The Tree Star', moon: 'The Candle', lovers: 'The Mistletoe', strength: 'The Cracker', gold: 'The Sixpence' },
@@ -58,8 +67,13 @@ var THEMES = [
 ];
 function byId(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return null; }
 // only a name on the list, and only if its switch is on (public/switches.js: themes, theme_<id>)
-function known(id) { var t = byId(String(id || '')); return t && (t.id === 'mix' || (on('themes') && on('theme_' + t.id))) ? t : null; }
-function list() { return THEMES.filter(function (t) { return known(t.id); }); }
+// (and, since the desk, only if Clive has not switched it off there)
+function known(id) { var t = byId(String(id || '')); return t && (t.id === 'mix' || (on('themes') && on('theme_' + t.id) && !t.off)) ? t : null; }
+THEMES.forEach(function (t, i) { t.ord = i * 10; });
+// in the order of the THEME panel (the desk can change it)
+function list() { return THEMES.filter(function (t) { return known(t.id); }).sort(function (a, b) { return a.ord - b.ord; }); }
+// the look a theme wears: its own, or for a theme made at the desk the one it borrows
+function lk(t) { return t.look || t.id; }
 
 /* ---------------------------------------------------------------- the season */
 function mmdd(m, d) { return m * 100 + d; }
@@ -84,6 +98,7 @@ function forget() { try { window.localStorage.removeItem(KEY); } catch (e) { /* 
 
 /* ---------------------------------------------------------------- which theme opens first */
 var opening = 'usual'; // why this one opened: link, choice, season or usual
+var late = null;       // a theme asked for that is not on the list yet: it may be one made at the desk, which the feed brings
 function first() {
 	var d = new Date(), link = null;
 	try {
@@ -97,6 +112,7 @@ function first() {
 	} catch (e) { link = null; }
 	if (link && known(link)) { opening = 'link'; return link; }
 	var season = seasonal(d), k = kept(), t = k && known(k.id);
+	if (link && !byId(link)) late = link; else if (k && !byId(k.id)) late = k.id;
 	if (t) {
 		if (t.from && !inSeason(t, d)) forget();                                             // its season is over
 		else if (t.id === 'mix' && season && !(k.at >= seasonStart(season, d))) { /* chosen before this season began */ }
@@ -111,6 +127,11 @@ var asked = {};
 function need(id) {
 	var t = known(id);
 	if (!t) return Promise.reject(new Error('no such theme'));
+	if (t.look) return file(byId(t.look)).then(function () { return t; });
+	return file(t);
+}
+function file(t) {
+	var id = t.id;
 	if (t.ready) { absorb(); return Promise.resolve(t); }
 	if (asked[id]) return asked[id];
 	asked[id] = new Promise(function (ok, no) {
@@ -163,13 +184,14 @@ function absorb() {
 			lib.push(s);
 		});
 	});
+	lay();
 }
 // A theme's reel symbols go into the page's own sheet of symbols as #s-<theme>-<card>.
 function symbols(t) {
 	var sprite = document.querySelector('svg.sprite');
 	if (!sprite || !t || !t.symbols) return;
 	Object.keys(t.symbols).forEach(function (k) {
-		var id = 's-' + t.id + '-' + k;
+		var id = 's-' + lk(t) + '-' + k;
 		if ($(id)) return;
 		var s = document.createElementNS(NS, 'symbol');
 		s.id = id; s.setAttribute('viewBox', '0 0 24 24');
@@ -180,7 +202,7 @@ function symbols(t) {
 
 /* ---------------------------------------------------------------- the theme that is open */
 var cur = byId(first()) || THEMES[0], pending = null;
-root.setAttribute('data-theme', cur.id);
+root.setAttribute('data-theme', lk(cur));
 if (!cur.ready) {
 	var me = document.currentScript;
 	if (document.readyState === 'loading' && me && !me.async && !me.defer) {
@@ -189,20 +211,98 @@ if (!cur.ready) {
 	} else need(cur.id).then(function () { change(cur); }, function () { change(THEMES[0]); });
 }
 
+var accepted = {}; // STRONG themes whose advisory the visitor has accepted this visit (leg 4 calls QF.themes.accept)
 function songs(id) {
 	absorb();
-	var lib = (on('library') && window.QF_LIBRARY) || [], t = id || cur.id;
+	var lib = (on('library') && window.QF_LIBRARY) || [], t = byId(id || cur.id) || cur;
 	return lib.filter(function (s) {
 		var th = s.themes || [];
-		return t === 'mix' ? !s.strong && (!th.length || th.indexOf('mix') > -1) : th.indexOf(t) > -1;
+		if (t.id === 'mix') return !s.strong && (!th.length || th.indexOf('mix') > -1);
+		return th.indexOf(t.id) > -1 && (!s.strong || (!!t.strong && !!accepted[t.id]));
 	});
+}
+
+/* ---------------------------------------------------------------- THE DESK (relay 2, leg 3): what Clive changed, laid over the files */
+var D = { gone: {}, songs: {} }, VID = /^[A-Za-z0-9_-]{11}$/, CARDS = { sun: 1, star: 1, moon: 1, lovers: 1, strength: 1 };
+// a song with no message of its own takes one of its theme's shared three, or one of the usual mix's
+function shared(d) {
+	for (var i = 0, t, set; i < d.themes.length; i++) {
+		t = byId(d.themes[i]); set = t && t.messages && t.messages[d.genre];
+		if (set && set.length) return set[hash(d.id) % set.length];
+	}
+	set = THEMES[0].messages[d.genre];
+	return set[hash(d.id) % set.length];
+}
+// Songs in the bin leave the library (never fewer than 12 left, as send.js has it); the desk's songs join it or are laid
+// over the song that is there. Run again whenever a theme's own file arrives, so its songs obey the desk too.
+function lay() {
+	var lib = window.QF_LIBRARY, at = {};
+	if (!Array.isArray(lib)) return;
+	for (var i = lib.length - 1; i >= 0; i--) if (D.gone[lib[i].id] && lib.length > 12) lib.splice(i, 1);
+	lib.forEach(function (s) { if (!at[s.id]) at[s.id] = s; });
+	Object.keys(D.songs).forEach(function (id) {
+		var d = D.songs[id], s = at[id];
+		if (D.gone[id]) return;
+		if (!s) { s = {}; lib.push(s); }
+		var card = d.card || s.card || shared(d);
+		Object.keys(d).forEach(function (k) { s[k] = d[k]; });
+		s.card = card;
+	});
+}
+function pair(v) { return Array.isArray(v) && v[0] >= 1 && v[0] <= 12 && v[1] >= 1 && v[1] <= 31 ? [+v[0], +v[1]] : null; }
+function hex(v) { return /^#[0-9a-f]{6}$/.test(v) ? v : ''; }
+// d is the feed's answer; G is the safety gate (public/gate.js), which reads Clive's words again here, as it reads everyone's.
+function desk(d, G) {
+	if (!d) return;
+	var held = function (w) { return !!w && !!G && G.check(String(w)) !== 'clear'; };
+	(d.hidden || []).forEach(function (id) { D.gone[id] = 1; });
+	(d.desk || []).forEach(function (s) {
+		if (!s || !VID.test(s.id) || !CARDS[s.genre] || !Array.isArray(s.themes)) return;
+		var o = D.songs[s.id] = {
+			id: s.id, title: String(s.title || 'A song').slice(0, 150), artist: String(s.artist || 'YouTube').slice(0, 80), genre: s.genre,
+			bpm: Math.max(40, Math.min(220, +s.bpm || 100)), start: Math.max(0, +s.start || 0), dark: !!s.dark || s.genre === 'moon',
+			strong: !!s.strong, jackpot: !!s.jackpot, card: held(s.card) ? '' : String(s.card || '').slice(0, 125),
+			by: held(s.by) ? 'The Department' : String(s.by || 'The Department').slice(0, 24), themes: s.themes.map(String)
+		};
+		if (s.ref) o.ref = String(s.ref);
+	});
+	(d.themes || []).forEach(function (o) {
+		if (!o || !/^[a-z][a-z0-9-]{1,23}$/.test(o.id)) return;
+		if ([o.name, o.banner, o.small, o.advisory, o.curator].some(held)) return; // the gate holds one of its words: as the files say
+		var t = byId(o.id), look = byId(o.look) || THEMES[0];
+		if (!t) {
+			// A THEME MADE AT THE DESK borrows a look from the files: its reels, its words on the displays, its sounds.
+			if (!o.made || !o.name || look.look) return;
+			t = Object.create(look);
+			t.id = o.id; t.look = look.id; t.name = String(o.name).slice(0, 30); t.banner = t.name.toUpperCase();
+			t.curator = String(o.curator || '').slice(0, 30);
+			t.small = t.curator ? 'Songs chosen by ' + t.curator + '.' : 'A theme from the Department.';
+			t.jackpot = "the curator's pick"; t.strong = !!o.strong; t.advisory = '';
+			t.c = [hex(o.c1), hex(o.c2)]; t.songs = null; t.joined = true; t.from = t.to = null;
+			THEMES.push(t);
+		}
+		t.off = !!o.off && t.id !== 'mix';
+		if (o.banner) t.banner = String(o.banner).slice(0, 40);
+		if (o.small) t.small = String(o.small).slice(0, 140);
+		if (o.advisory) t.advisory = String(o.advisory).slice(0, 300);
+		if (typeof o.ord === 'number') t.ord = o.ord;
+		t.from = pair(o.from); t.to = pair(o.to);
+		if (!t.from || !t.to) t.from = t.to = null;
+	});
+	lay();
+	var s = seasonal(new Date()), l = late;
+	late = null;
+	if (cur.off) set('mix', { quiet: true });                                 // switched off at the desk: back to the usual mix
+	else if (l && known(l)) set(l, { quiet: true });                          // the theme the link or the last choice asked for has arrived
+	else if (opening === 'usual' && s && s !== cur && cur.id === 'mix' && !kept()) set(s.id, { quiet: true }); // the desk's dates say it is in season
+	else { draw(); if ((d.themes || []).length) emit('qf:theme', { id: lk(cur), theme: cur }); }
 }
 // where a reel symbol is drawn from: the theme's own, or the usual one
 function sym(face, id) {
 	var t = id ? byId(id) : cur;
-	if (t && t.id !== 'mix') {
+	if (t && lk(t) !== 'mix') {
 		symbols(t);
-		if ($('s-' + t.id + '-' + face)) return '#s-' + t.id + '-' + face;
+		if ($('s-' + lk(t) + '-' + face)) return '#s-' + lk(t) + '-' + face;
 	}
 	return '#s-' + face;
 }
@@ -221,11 +321,11 @@ function say(text) { if (QF.machine && QF.machine.say) QF.machine.say(text); }
 function change(t) {
 	cur = t;
 	pending = null;
-	root.setAttribute('data-theme', t.id);
+	root.setAttribute('data-theme', lk(t));
 	symbols(t);
 	absorb();
 	draw();
-	emit('qf:theme', { id: t.id, theme: t });
+	emit('qf:theme', { id: lk(t), theme: t });
 }
 // The curtains close over the reels, the machine changes behind them, and they open on the new look.
 // Under Less motion the curtains fade in and out and nothing slides.
@@ -303,6 +403,7 @@ function tiles() {
 		b.type = 'button'; b.className = 'themetile'; b.setAttribute('data-theme', t.id);
 		b.setAttribute('aria-pressed', t === cur ? 'true' : 'false');
 		b.appendChild(span('tb', t.banner));
+		if (t.c && t.c[0]) b.firstChild.style.color = t.c[0];
 		(t.show || []).forEach(function (f) { row.appendChild(icon(sym(f, t.id), f)); });
 		b.appendChild(row);
 		b.appendChild(span('tp', t.small));
@@ -329,6 +430,7 @@ function draw() {
 	if (line && banner) {
 		line.hidden = !themed;
 		banner.textContent = cur.banner;
+		banner.style.color = (cur.c && cur.c[0]) || '';
 		if (presents) presents.hidden = themed;
 	}
 	tiles();
@@ -357,7 +459,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else start();
 
 QF.themes = {
-	list: list, get: byId, now: function () { return cur; }, id: function () { return cur.id; }, opening: function () { return opening; },
-	add: add, need: need, set: set, songs: songs, sym: sym, name: reelName, of: of, jackpot: jackpot, inSeason: function (id) { var t = byId(id); return !!t && inSeason(t, new Date()); }
+	// id() is the LOOK the machine is wearing (what the snow, the sounds and the styles go by); now().id is the theme's own name
+	list: list, get: byId, now: function () { return cur; }, id: function () { return lk(cur); }, opening: function () { return opening; },
+	add: add, need: need, set: set, songs: songs, sym: sym, name: reelName, of: of, jackpot: jackpot, inSeason: function (id) { var t = byId(id); return !!t && inSeason(t, new Date()); },
+	desk: desk, accept: function (id) { accepted[id] = true; }
 };
 })();

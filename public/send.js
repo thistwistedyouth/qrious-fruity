@@ -73,6 +73,9 @@ function feed() {
 			});
 		});
 		fresh.forEach(function (s) { lib.push(s); });
+		// Relay 2, leg 3: what Clive changed at his desk (songs, the bin, themes) is laid over the files by the theme engine.
+		// The gate reads his words again there, as it reads everyone's.
+		if (window.QF && QF.themes && QF.themes.desk) QF.themes.desk(d, G);
 		told(fresh);
 	}).catch(function () { told([]); /* no server today: the starter library plays on */ });
 }

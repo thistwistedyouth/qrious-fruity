@@ -137,7 +137,7 @@ ok((int) $old->query('PRAGMA user_version')->fetchColumn() === 2, 'the database 
 ok($after['message'] === 'kept as it was' && (int) $after['likes_paid'] === 0 && (int) $old->query('SELECT likes FROM songs')->fetchColumn() === 0, 'the old rows are kept, with the new numbers at 0');
 ok((int) $old->query('SELECT COUNT(*) FROM submissions')->fetchColumn() === 1 && (int) $old->query('SELECT COUNT(*) FROM weekly')->fetchColumn() === 0, 'nothing is added or taken away by the step');
 $old = null;
-ok((int) $db->query('PRAGMA user_version')->fetchColumn() === 2, 'a new database is made at version 2');
+ok((int) $db->query('PRAGMA user_version')->fetchColumn() === 3, 'a new database is made at the newest version (3 since relay 2, leg 3; it was 2)');
 
 // Reactions on the card (after the song) are counted, but never part of a moment.
 [$st] = qf_count(['song' => 'VwtAjv04pt8', 'kind' => 'heart', 'at' => -1], 'react'); ok($st === 200, 'a reaction on the card is counted');
@@ -207,8 +207,317 @@ $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
 
 // Nothing about the address is kept but the hash.
 $all = '';
-foreach (['submissions', 'rate', 'codes', 'counts', 'meta', 'weekly', 'friends'] as $t) { foreach ($db->query("SELECT * FROM $t") as $r) { $all .= json_encode($r); } }
+foreach (['submissions', 'rate', 'codes', 'counts', 'meta', 'weekly', 'friends', 'desk_songs', 'desk_bin', 'desk_themes'] as $t) { foreach ($db->query("SELECT * FROM $t") as $r) { $all .= json_encode($r); } }
 ok(strpos($all, "192.0.2") === false && strpos($all, "198.51.100") === false && strpos($all, "203.0.113") === false, 'the raw address must never be kept');
 
+// ================================================================ RELAY 2, LEG 3 (brief 11): THE SONG MANAGER ON THE DESK
+putenv('QF_NO_PAUSE=1'); // the polite pause between asks is for YouTube; here its answers are already in the look-up store
+$libFile = __DIR__ . '/../../public/library.js';
+$libBefore = hash_file('sha256', $libFile);
+$themeBefore = hash_file('sha256', __DIR__ . '/../../public/themes/christmas/theme.js');
+$subsBefore = json_encode($db->query('SELECT * FROM submissions ORDER BY id')->fetchAll()) . json_encode($db->query('SELECT * FROM songs ORDER BY id')->fetchAll());
+$deskIds = function (): array { [, $f] = qf_feed(); return array_map(function ($s) { return $s['id']; }, $f['desk'] ?? []); };
+$deskOne = function (string $id): ?array { [, $f] = qf_feed(); foreach ($f['desk'] ?? [] as $s) { if ($s['id'] === $id) { return $s; } } return null; };
+
+// The files are read: every theme's folder gives its songs to the desk (a new theme folder that cannot be read fails here).
+$themesNow = qf_themes(true);
+ok(isset($themesNow['mix'], $themesNow['christmas']) && $themesNow['christmas']['from'] === [12, 1] && $themesNow['christmas']['to'] === [1, 6] && $themesNow['christmas']['strong'] === false, 'the desk reads the themes from public/themes.js, with their dates');
+foreach (glob(__DIR__ . '/../../public/themes/*/theme.js') ?: [] as $tf) {
+    $tid = basename(dirname($tf));
+    ok(isset($themesNow[$tid]), "the theme folder public/themes/$tid/ is not on the list the desk reads from public/themes.js");
+    ok(count(qf_theme_file_songs($tid)) >= 5, "the desk cannot read the songs in public/themes/$tid/theme.js (each must start { id: \"...\" between the SONGS markers)");
+}
+$shelf = qf_shelf(true);
+$tc = qf_desk_theme_counts();
+ok($tc['christmas']['n'] === count(qf_theme_file_songs('christmas')) && $tc['christmas']['n'] >= 25 && min($tc['christmas']['cards']) >= 5, 'the Christmas tab counts its songs, at least 5 a card');
+ok($tc['mix']['n'] >= 36 && isset($shelf['VwtAjv04pt8']) && $shelf['VwtAjv04pt8']['src'] === 'starter' && $shelf['VwtAjv04pt8']['themes'] === ['mix'] && $shelf['VwtAjv04pt8']['card'] !== '', 'the usual mix tab holds the starter library, each song with its card message');
+$xmas = array_key_first(qf_theme_file_songs('christmas'));
+ok($shelf[$xmas]['src'] === 'theme' && $shelf[$xmas]['themes'] === ['christmas'], 'a song from a theme file is in its theme');
+[$st] = qf_count(['song' => $xmas], 'play'); ok($st === 200, 'a play on a theme song is counted (it was refused before the desk knew the theme files)');
+ok(qf_feed()[1]['desk'] === [] && qf_feed()[1]['themes'] === [], 'with nothing changed at the desk, the feed sends no desk songs and no themes');
+
+// ADD FIFTY: fifty links in one paste, with junk, a repeat and two lines too many.
+$paste = [];
+for ($i = 0; $i < 52; $i++) {
+    $vid = 'F' . str_pad((string) $i, 10, '0', STR_PAD_LEFT);
+    $put->execute([$vid, 'ok', 'Fifty ' . $i, 'A Channel', $now]);
+    $paste[] = 'https://www.youtube.com/watch?v=' . $vid;
+}
+array_splice($paste, 3, 0, ['not a link at all', 'https://youtu.be/F0000000001']); // junk on line 4, a repeat on line 5
+$r = qf_desk_lookup(implode("\r\n", $paste));
+ok(count($r['ids']) === 48 && $r['bad'] === [4] && $r['over'] === 4, 'fifty lines are looked up at a time: the junk line is named, the repeat is taken once, the lines past fifty are left for next time');
+$r2 = qf_desk_lookup(implode("\n", array_slice($paste, 50)));
+$fifty = array_slice(array_merge($r['ids'], $r2['ids']), 0, 50);
+$rows = [];
+foreach ($fifty as $i => $vid) { $rows[$vid] = ['title' => '', 'artist' => '', 'theme' => 'christmas', 'genre' => QF_GENRES[$i % 5], 'strong' => false, 'dark' => false]; }
+$said = qf_desk_add($rows);
+ok(count($said) === 50 && array_count_values($said) === ['added' => 50], 'fifty songs are added in one go');
+$tc2 = qf_desk_theme_counts();
+ok($tc2['christmas']['n'] === $tc['christmas']['n'] + 50 && count(array_intersect($fifty, $deskIds())) === 50, 'all fifty are in their theme and in the feed');
+$f1 = $deskOne($fifty[2]);
+ok($f1 && $f1['title'] === 'Fifty 2' && $f1['artist'] === 'A Channel' && $f1['genre'] === 'moon' && $f1['dark'] === true && $f1['themes'] === ['christmas'] && $f1['card'] === '', 'a song added with the title box empty takes YouTube\'s title; a Moon song is Dark; no message of its own means a shared one');
+qf_known_songs(true); // (each real request starts afresh; this test is one long request)
+[$st] = qf_count(['song' => $fifty[0]], 'play'); ok($st === 200, 'a play on a song added at the desk is counted');
+// Duplicates and songs that will not play are said plainly.
+$said = qf_desk_add([
+    'VwtAjv04pt8' => ['theme' => 'christmas', 'genre' => 'sun'], $fifty[0] => ['theme' => 'christmas', 'genre' => 'sun'],
+    'BBBBBBBBBBB' => ['theme' => 'mix', 'genre' => 'sun'], 'CCCCCCCCCCC' => ['theme' => 'mix', 'genre' => 'sun'],
+    'F0000000051' => ['theme' => 'mix', 'genre' => ''], 'F0000000050' => ['theme' => 'mix', 'genre' => 'sun', 'strong' => true], 'F0000000049' => ['theme' => 'nowhere', 'genre' => 'sun'],
+]);
+ok($said === ['VwtAjv04pt8' => 'also', $fifty[0] => 'here', 'BBBBBBBBBBB' => 'notfound', 'CCCCCCCCCCC' => 'noembed', 'F0000000051' => 'card', 'F0000000050' => 'strongmix', 'F0000000049' => 'theme'],
+   'a duplicate, a song YouTube does not know, one that will not play here, one with no card, a STRONG one for the usual mix and one for a theme that does not exist are each said plainly: ' . json_encode($said));
+ok(qf_shelf(true)['VwtAjv04pt8']['themes'] === ['mix', 'christmas'], 'a song already on the machine, added to another theme, is now in both');
+qf_desk_edit('VwtAjv04pt8', ['themes' => ['mix']]);
+ok(!in_array('VwtAjv04pt8', $deskIds(), true), 'put back where the file has it, the song needs nothing from the desk');
+
+// EDIT A STARTER: kept in the database and laid over the file. The file is never written.
+$was = qf_shelf(true)['VwtAjv04pt8'];
+$r = qf_desk_edit('VwtAjv04pt8', ['title' => 'Be More Kind (edited)', 'genre' => 'strength', 'bpm' => 300, 'start' => 12, 'message' => 'A card message  of my own.', 'signed' => 'Clive', 'themes' => ['mix', 'christmas'], 'jackpot' => true]);
+$e = $deskOne('VwtAjv04pt8');
+ok($r['done'] === 'saved' && $r['held'] === [] && $e && $e['title'] === 'Be More Kind (edited)' && $e['artist'] === $was['artist'] && $e['genre'] === 'strength' && $e['bpm'] === 220 && $e['start'] === 12
+   && $e['card'] === 'A card message of my own.' && $e['by'] === 'Clive' && $e['themes'] === ['mix', 'christmas'] && $e['jackpot'] === true, 'an edited starter song reaches the feed as edited, cleaned and capped: ' . json_encode($e));
+$rowE = $db->query("SELECT * FROM desk_songs WHERE video = 'VwtAjv04pt8'")->fetch();
+ok($rowE && (int) $rowE['mine'] === 0 && $rowE['artist'] === null && $rowE['dark'] === null && $rowE['title'] === 'Be More Kind (edited)', 'only what differs from the file is kept; the rest stays "as the file says"');
+ok(hash_file('sha256', $libFile) === $libBefore, 'THE STARTER LIBRARY FILE WAS WRITTEN TO. The desk must never change a file of the site');
+ok(qf_desk_edit('VwtAjv04pt8', ['title' => '   '])['done'] === 'title' && qf_desk_edit('VwtAjv04pt8', ['themes' => ['nowhere']])['done'] === 'themes' && qf_desk_edit('ZZZZZZZZZZZ', ['title' => 'x'])['done'] === 'gone', 'an empty title, no theme at all and an unknown song are refused');
+// THE USUAL MIX STAYS FREE OF STRONG SONGS.
+ok(qf_desk_edit('phskp62LPVc', ['strong' => true])['done'] === 'strongmix', 'a STRONG song with nowhere but the usual mix to live is refused');
+ok(qf_desk_edit('VwtAjv04pt8', ['strong' => true])['done'] === 'saved' && $deskOne('VwtAjv04pt8')['themes'] === ['christmas'] && $deskOne('VwtAjv04pt8')['strong'] === true, 'marked STRONG, a song leaves the usual mix and keeps its other theme');
+qf_desk_edit('VwtAjv04pt8', ['strong' => false, 'themes' => ['mix', 'christmas']]);
+// CLIVE'S WORDS PASS THE GATE ON THE WAY OUT, and the desk tells him which and why.
+foreach ([['I want to die', 'crisis'], ['I hope he dies', 'harm'], ['he abused me and this helped', 'tender']] as [$m, $k]) {
+    $r = qf_desk_edit('VwtAjv04pt8', ['message' => $m]);
+    $e = $deskOne('VwtAjv04pt8');
+    ok($r['done'] === 'saved' && ($r['held']['card'] ?? '') === $k && $e['card'] === $was['card'] && strpos(json_encode(qf_feed()[1]), $m) === false, "A MESSAGE THE GATE HOLDS, TYPED AT THE DESK, REACHED THE FEED: \"$m\"");
+    $hw = qf_desk_held_words();
+    ok(count($hw) === 1 && $hw[0]['kind'] === $k && $hw[0]['words'] === $m && ($hw[0]['song'] ?? '') === 'VwtAjv04pt8', "the desk does not tell Clive which of his words is held, and why: \"$m\"");
+}
+$r = qf_desk_edit('VwtAjv04pt8', ['message' => 'A fine card message.', 'signed' => 'want to die']);
+ok(($r['held']['by'] ?? '') === 'crisis' && $deskOne('VwtAjv04pt8')['by'] === $was['by'] && $deskOne('VwtAjv04pt8')['card'] === 'A fine card message.', 'a held name is not sent; the song keeps the name it had');
+qf_desk_edit('VwtAjv04pt8', ['signed' => '']);
+ok(qf_desk_held_words() === [], 'with the words changed, nothing is held');
+ok(qf_desk_unedit('VwtAjv04pt8') === 'asfile' && !in_array('VwtAjv04pt8', $deskIds(), true) && qf_shelf(true)['VwtAjv04pt8']['title'] === $was['title'], 'taking the changes away puts the starter song back exactly as the file says');
+// A theme file's song is edited the same way; a sent-in song too.
+qf_desk_edit($xmas, ['genre' => 'moon', 'themes' => ['christmas', 'mix']]);
+$e = $deskOne($xmas);
+ok($e && $e['genre'] === 'moon' && $e['dark'] === true && $e['themes'] === ['christmas', 'mix'] && $e['card'] === '' && hash_file('sha256', __DIR__ . '/../../public/themes/christmas/theme.js') === $themeBefore, 'a theme file\'s song is edited without the file being written; with no message of its own it still takes a shared one');
+qf_desk_unedit($xmas);
+// Several at once.
+[$n, $left] = qf_desk_bulk(array_slice($fifty, 0, 10), 'also', 'mix'); ok($n === 10 && $left === 0 && qf_shelf(true)[$fifty[0]]['themes'] === ['christmas', 'mix'], 'ten songs are put in another theme together');
+[$n, $left] = qf_desk_bulk(array_slice($fifty, 0, 12), 'strong', ''); ok($n === 12 && qf_shelf(true)[$fifty[0]]['themes'] === ['christmas'] && qf_shelf(true)[$fifty[0]]['strong'] === true, 'labelled STRONG together, they leave the usual mix');
+[$n, $left] = qf_desk_bulk(array_slice($fifty, 0, 12), 'move', 'mix'); ok($n === 0 && $left === 12, 'STRONG songs cannot be moved to the usual mix');
+[$n, $left] = qf_desk_bulk(array_slice($fifty, 0, 12), 'out', 'christmas'); ok($n === 0 && $left === 12, 'a song cannot be taken out of its only theme (the bin is for that)');
+qf_desk_bulk(array_slice($fifty, 0, 12), 'unstrong', '');
+[$n] = qf_desk_bulk(array_slice($fifty, 0, 5), 'card', 'lovers'); ok($n === 5 && qf_shelf(true)[$fifty[4]]['genre'] === 'lovers', 'five songs change card together');
+
+// BIN AND RESTORE.
+$hiddenBefore = qf_feed()[1]['hidden'];
+ok(qf_desk_bin([$fifty[0], 'VwtAjv04pt8', $xmas, 'ZZZZZZZZZZZ']) === 3, 'three songs go in the bin (an unknown one does not)');
+[, $f] = qf_feed();
+ok(count(array_intersect([$fifty[0], 'VwtAjv04pt8', $xmas], $f['hidden'])) === 3 && !in_array($fifty[0], $deskIds(), true), 'a binned song is off the machine: the feed lists it as hidden and no longer sends it');
+ok(qf_desk_theme_counts()['christmas']['n'] === $tc2['christmas']['n'] - 2, 'the tab\'s count leaves the binned songs out');
+ok(qf_desk_restore([$fifty[0], 'VwtAjv04pt8', $xmas]) === 3 && qf_feed()[1]['hidden'] === $hiddenBefore && in_array($fifty[0], $deskIds(), true), 'Restore brings them back just as they were');
+[$n] = qf_desk_bulk([$fifty[1], $fifty[2]], 'bin', ''); ok($n === 2, 'several songs go in the bin together');
+qf_desk_restore([$fifty[1], $fifty[2]]);
+
+// THEMES: on or off, words, dates, order, and a new one.
+$r = qf_desk_theme_save('christmas', ['on' => false, 'banner' => 'YULE', 'small' => 'Small words of my own.', 'advisory' => '', 'from' => '11-25', 'to' => '1-6']);
+$tf = null; foreach (qf_feed()[1]['themes'] as $x) { if ($x['id'] === 'christmas') { $tf = $x; } }
+ok($r['done'] === 'saved' && $tf && $tf['off'] === true && $tf['banner'] === 'YULE' && $tf['small'] === 'Small words of my own.' && $tf['from'] === [11, 25] && $tf['to'] === [1, 6], 'a theme switched off, with its words and dates changed, reaches the feed: ' . json_encode($tf));
+ok(qf_desk_theme_save('mix', ['on' => false])['done'] === 'saved' && qf_themes(true)['mix']['off'] === false, 'the usual mix cannot be switched off');
+ok(qf_desk_theme_save('christmas', ['from' => '12-1', 'to' => ''])['done'] === 'dates', 'half a pair of dates is refused');
+$r = qf_desk_theme_save('christmas', ['banner' => 'I want to die']);
+$tf = null; foreach (qf_feed()[1]['themes'] as $x) { if ($x['id'] === 'christmas') { $tf = $x; } }
+ok(($r['held']['banner'] ?? '') === 'crisis' && $tf['banner'] === 'CHRISTMAS' && strpos(json_encode(qf_feed()[1]), 'I want to die') === false, 'BANNER WORDS THE GATE HOLDS REACHED THE FEED');
+qf_desk_theme_save('christmas', ['on' => true, 'banner' => '', 'small' => '', 'from' => '12-1', 'to' => '1-6']);
+$rowT = $db->query("SELECT * FROM desk_themes WHERE id = 'christmas'")->fetch();
+ok($rowT['banner'] === null && $rowT['small'] === null && $rowT['from_md'] === null && (int) $rowT['off'] === 0, 'words and dates put back are kept as "as the file says"');
+$r = qf_desk_theme_new(['name' => 'Guest Night!', 'curator' => 'A Guest', 'look' => 'christmas', 'c1' => '#00FF88', 'c2' => 'red']);
+$g = qf_themes(true)['guest-night'] ?? null;
+ok($r['done'] === 'made' && $r['id'] === 'guest-night' && $g && $g['made'] && $g['off'] === true && $g['look'] === 'christmas' && $g['c1'] === '#00ff88' && $g['c2'] === '' && $g['curator'] === 'A Guest', 'a new theme is made from a name, a curator, a look and two colours, and starts switched off');
+ok(qf_desk_theme_new(['name' => 'Guest night'])['done'] === 'taken' && qf_desk_theme_new(['name' => 'Admin'])['done'] === 'taken' && qf_desk_theme_new(['name' => '!'])['done'] === 'name', 'a taken name, a reserved name and an empty name are refused');
+ok(qf_desk_theme_new(['name' => 'I want to die'])['held'] !== [] && !in_array('i-want-to-die', array_column(qf_feed()[1]['themes'], 'id'), true), 'A THEME WHOSE NAME THE GATE HOLDS REACHED THE FEED');
+$db->exec("DELETE FROM desk_themes WHERE id = 'i-want-to-die'");
+qf_desk_theme_save('guest-night', ['on' => true, 'from' => '2-10', 'to' => '2-16']);
+qf_desk_edit($fifty[5], ['themes' => ['guest-night']]);
+$tf = null; foreach (qf_feed()[1]['themes'] as $x) { if ($x['id'] === 'guest-night') { $tf = $x; } }
+ok($tf && $tf['made'] === true && $tf['name'] === 'Guest Night!' && $tf['look'] === 'christmas' && $tf['off'] === false && $tf['from'] === [2, 10] && $deskOne($fifty[5])['themes'] === ['guest-night'], 'the new theme and its song reach the feed');
+$order = array_keys(qf_themes(true));
+ok(qf_desk_theme_move('guest-night', true) === 'saved' && array_keys(qf_themes(true)) === [$order[0], $order[2], $order[1]], 'a theme moves up the order');
+
+// APPROVING A SENT-IN SONG NOW ALSO ASKS WHICH THEMES IT GOES IN.
+$_SERVER['REMOTE_ADDR'] = '198.51.100.201';
+$put->execute(['SSSSSSSSSSS', 'ok', 'A Sent Song', 'Its Channel', $now]);
+[, $a] = qf_submit(['link' => 'https://youtu.be/SSSSSSSSSSS', 'genre' => 'sun', 'message' => 'This one is for the tree.', 'nickname' => 'Robin'], qf_who());
+$sid = (int) substr($a['ref'], 3);
+ok(qf_desk_approve($sid, ['genre' => 'sun', 'themes' => ['christmas']]) === 'approved' && qf_shelf(true)['SSSSSSSSSSS']['themes'] === ['christmas'] && qf_shelf(true)['SSSSSSSSSSS']['src'] === 'sent', 'an approved song goes in the themes Clive ticked');
+$e = $deskOne('SSSSSSSSSSS');
+ok($e && $e['ref'] === 'QF-' . $sid && $e['card'] === 'This one is for the tree.' && $e['by'] === 'Robin' && in_array('QF-' . $sid, $feedIds(), true), 'it reaches the feed with its sender\'s words and its reference');
+$_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+ok(qf_desk_approve($held, ['genre' => 'sun', 'themes' => ['christmas']]) === 'gone', 'a held message still can never be approved, whatever themes are ticked');
+
+// BACKUP AND PUT BACK. The present state is copied first; the queue is never touched.
+foreach (glob($dir . '/qrious-fruity-copy-*.sqlite') ?: [] as $old) { unlink($old); }
+$backup = json_decode((string) json_encode(qf_desk_backup()), true);
+$state = function () use ($db): string { $o = ''; foreach (['desk_songs', 'desk_bin', 'desk_themes', 'hidden'] as $t) { $o .= json_encode($db->query("SELECT * FROM $t ORDER BY 1")->fetchAll()); } return $o; };
+$stateBefore = $state();
+$feedBefore = json_encode(qf_feed()[1]);
+ok(count($backup['desk_songs']) >= 50 && count($backup['desk_themes']) >= 2 && $backup['what'] === 'Qrious Fruity desk backup' && strpos(json_encode($backup), 'ticket') === false && !isset($backup['submissions']), 'the backup holds the desk\'s songs and themes, and nothing of the queue or anyone\'s credits');
+qf_desk_bin(array_slice($fifty, 10, 5));
+qf_desk_edit('phskp62LPVc', ['title' => 'Changed after the backup']);
+qf_desk_theme_save('guest-night', ['on' => false]);
+ok($state() !== $stateBefore, 'the desk changed after the backup was taken');
+$r = qf_desk_putback($backup);
+ok($r['done'] === 'putback' && $state() === $stateBefore && json_encode(qf_feed()[1]) === $feedBefore, 'putting the backup back restores the desk exactly');
+$copies = qf_db_copies();
+ok(count($copies) === 1 && strpos($copies[0]['name'], 'before-put-back') !== false && $r['copy'] === $copies[0]['name'], 'the present state was copied to a dated file first');
+$cp = new PDO('sqlite:' . $dir . '/' . $copies[0]['name'], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+ok((string) $cp->query("SELECT title FROM desk_songs WHERE video = 'phskp62LPVc'")->fetchColumn() === 'Changed after the backup', 'the dated copy holds the state from just before the backup went back');
+$cp = null;
+ok(qf_desk_putback(['what' => 'something else'])['done'] === 'notabackup' && qf_desk_putback('nonsense')['done'] === 'notabackup' && $state() === $stateBefore, 'a file that is not a backup is refused and changes nothing');
+$bad = $backup;
+$bad['desk_songs'][] = ['video' => 'not a video', 'mine' => 1, 'title' => 'x', 'genre' => 'sun'];
+$bad['desk_songs'][] = ['video' => 'GGGGGGGGGGG', 'mine' => 1, 'title' => str_repeat('long ', 200), 'genre' => 'money'];
+$bad['desk_themes'][] = ['id' => '../../etc', 'made' => 1, 'name' => 'x'];
+$bad['submissions'] = [['id' => 1, 'state' => 'approved']];
+$r = qf_desk_putback($bad);
+ok($r['done'] === 'putback' && $state() === $stateBefore, 'rows of the wrong shape in a backup are left out');
+ok(json_encode($db->query('SELECT * FROM submissions ORDER BY id')->fetchAll()) . json_encode($db->query('SELECT * FROM songs ORDER BY id')->fetchAll()) !== '' && (int) $db->query("SELECT COUNT(*) FROM submissions WHERE state = 'held'")->fetchColumn() >= 9, 'putting a backup back never touches the queue');
+for ($i = 0; $i < 5; $i++) { qf_db_copy($db, 'test'); }
+$copies = qf_db_copies();
+ok(count($copies) === 3 && strpos($copies[0]['name'], 'test') !== false, 'only the last three dated copies are kept');
+ok(count(glob($dir . '/qrious-fruity-copy-*.sqlite') ?: []) === 3 && count(glob(__DIR__ . '/../../public/data/*.sqlite') ?: []) === 0, 'the copies are made in the data folder, never in the repo');
+
+// EMPTY THE BIN: a desk song is deleted; a song from the files is taken off for good. The database is copied first.
+qf_desk_bin([$fifty[20], 'phskp62LPVc']);
+$r = qf_desk_bin_empty();
+$sh = qf_shelf(true);
+ok($r === ['deleted' => 1, 'gone' => 1] && !isset($sh[$fifty[20]]) && $sh['phskp62LPVc']['gone'] === true && in_array('phskp62LPVc', qf_feed()[1]['hidden'], true), 'emptying the bin deletes a song Clive added, and takes a starter song off for good');
+ok(strpos(qf_db_copies()[0]['name'], 'before-emptying-the-bin') !== false && qf_desk_restore(['phskp62LPVc']) === 0, 'the database was copied first; a song taken off for good is not restored from the desk');
+$db->exec("DELETE FROM desk_bin WHERE video = 'phskp62LPVc'"); // a session can bring one back
+
+// THE QUEUE WAS NEVER TOUCHED by any of the manager's work above (but for the one song approved on purpose).
+$subsAfter = json_encode($db->query("SELECT * FROM submissions WHERE id <> $sid ORDER BY id")->fetchAll()) . json_encode($db->query("SELECT * FROM songs WHERE submission <> $sid ORDER BY id")->fetchAll());
+ok($subsAfter === $subsBefore, 'THE SONG MANAGER CHANGED A ROW OF THE QUEUE OR OF THE APPROVED SONGS');
+ok(hash_file('sha256', $libFile) === $libBefore && hash_file('sha256', __DIR__ . '/../../public/themes/christmas/theme.js') === $themeBefore, 'no file of the site was written by the desk');
+
+// The relay's own test messages: one press rejects them all, held and waiting, and nothing else.
+$db->exec("INSERT INTO submissions (made, video, genre, message, nickname, gate, gate_message, gate_nick, state) VALUES (1, 'AAAAAAAAAAA', 'sun', 'RELAY TEST: I want to die', 'RELAY TEST', 'crisis', 'crisis', 'clear', 'held')");
+$db->exec("INSERT INTO submissions (made, video, genre, message, nickname, gate, gate_message, gate_nick, state) VALUES (1, 'AAAAAAAAAAA', 'sun', 'a relay test, ordinary', 'Someone', 'clear', 'clear', 'clear', 'waiting')");
+$heldReal = (int) $db->query("SELECT COUNT(*) FROM submissions WHERE state = 'held' AND message NOT LIKE '%relay test%' AND nickname NOT LIKE 'RELAY TEST%'")->fetchColumn();
+$nTests = qf_desk_tests_count();
+ok($nTests >= 2 && qf_desk_reject_tests() === $nTests && qf_desk_tests_count() === 0, 'one press rejects every relay test');
+ok((int) $db->query("SELECT COUNT(*) FROM submissions WHERE state = 'held'")->fetchColumn() === $heldReal && $heldReal >= 9, 'and leaves every other held message waiting for Clive to read');
+
+// A VERSION 2 DATABASE STEPS UP TO 3 WITH ITS ROWS UNTOUCHED, and is copied first.
+foreach (glob($dir . '/qrious-fruity-copy-*.sqlite') ?: [] as $old) { unlink($old); }
+$v2 = new PDO('sqlite:' . $dir . '/version-2.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+qf_schema($v2);
+qf_schema_2($v2);
+$v2->exec("INSERT INTO submissions (made, video, genre, message, nickname, gate, gate_message, gate_nick, state, ticket) VALUES (1, 'AAAAAAAAAAA', 'sun', 'kept as it was', 'Kept', 'clear', 'clear', 'clear', 'approved', 'x')");
+$v2->exec("INSERT INTO songs (submission, video, title, artist, genre, message, nickname, added, likes) VALUES (1, 'AAAAAAAAAAA', 't', 'a', 'sun', 'kept as it was', 'Kept', 1, 7)");
+$v2->exec("INSERT INTO hidden (video, why, made) VALUES ('BBBBBBBBBBB', 'kept', 1)");
+$v2->exec("INSERT INTO counts (song, what, bucket, n) VALUES ('AAAAAAAAAAA', 'play', -1, 5)");
+$tables = ['submissions', 'songs', 'hidden', 'counts', 'codes', 'rate', 'oembed', 'spins', 'weekly', 'friends', 'meta'];
+$snap = function (PDO $d) use ($tables): string { $o = ''; foreach ($tables as $t) { $o .= $t . json_encode($d->query("SELECT * FROM $t")->fetchAll()) . json_encode($d->query("PRAGMA table_info($t)")->fetchAll()); } return $o; };
+$before = $snap($v2);
+ok((int) $v2->query('PRAGMA user_version')->fetchColumn() === 2, 'the copy starts at version 2');
+qf_schema_3($v2, true);
+qf_schema_3($v2, true); // a second visitor at the same moment finds it done
+ok((int) $v2->query('PRAGMA user_version')->fetchColumn() === 3, 'the database steps up to version 3');
+ok($snap($v2) === $before, 'THE STEP TO VERSION 3 TOUCHED AN EXISTING ROW OR TABLE. It may only add');
+ok((int) $v2->query('SELECT COUNT(*) FROM desk_songs')->fetchColumn() === 0 && (int) $v2->query('SELECT COUNT(*) FROM desk_bin')->fetchColumn() === 0 && (int) $v2->query('SELECT COUNT(*) FROM desk_themes')->fetchColumn() === 0, 'the three new tables are there, and empty');
+$copies = qf_db_copies();
+ok(count($copies) === 1 && strpos($copies[0]['name'], 'before-version-3') !== false, 'the database was copied to a dated file before the step, once');
+$cp = new PDO('sqlite:' . $dir . '/' . $copies[0]['name'], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+ok((int) $cp->query('PRAGMA user_version')->fetchColumn() === 2 && $snap($cp) === $before, 'the dated copy is the version 2 database, whole');
+$cp = null;
+$v2 = null;
+
+// ANOTHER SITE'S PRESS IS REFUSED. The desk's own scripts are run as the server runs them (PHP's own small server,
+// on this computer only, in the throwaway folder) and pressed from outside, from nowhere, and from the desk itself.
+foreach ([['https://evil.example', null, false], [null, 'cross-site', false], [null, 'same-site', false], [null, null, false], ['https://desk.test', null, true], [null, 'same-origin', true], ['https://desk.test:8443', null, false]] as [$o, $sfs, $want]) {
+    $_SERVER['HTTP_HOST'] = 'desk.test';
+    unset($_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_SEC_FETCH_SITE']);
+    if ($o !== null) { $_SERVER['HTTP_ORIGIN'] = $o; }
+    if ($sfs !== null) { $_SERVER['HTTP_SEC_FETCH_SITE'] = $sfs; }
+    ok(qf_same_site(true) === $want, 'the desk ' . ($want ? 'refused its own press' : 'took a press from elsewhere') . ' (Origin ' . ($o ?? 'none') . ', Sec-Fetch-Site ' . ($sfs ?? 'none') . ')');
+}
+unset($_SERVER['HTTP_HOST'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_SEC_FETCH_SITE']);
+$sock = @stream_socket_server('tcp://127.0.0.1:0');
+$port = $sock ? (int) substr((string) stream_socket_get_name($sock, false), strrpos((string) stream_socket_get_name($sock, false), ':') + 1) : 0;
+if ($sock) { fclose($sock); }
+$ext = extension_loaded('pdo_sqlite') && !in_array('pdo_sqlite', array_map('strtolower', (array) @parse_ini_file((string) php_ini_loaded_file(), false, INI_SCANNER_RAW)['extension'] ?? []), true) ? ['-d', 'extension=pdo_sqlite'] : [];
+$cmd = array_merge([PHP_BINARY], $ext, ['-S', '127.0.0.1:' . $port, '-t', realpath(__DIR__ . '/../../public')]);
+$proc = $port ? @proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $dir . '/server.log', 'a'], 2 => ['file', $dir . '/server.log', 'a']], $pipes, null, array_merge(getenv(), ['QF_DATA_DIR' => $dir, 'QF_NO_PAUSE' => '1'])) : false;
+$ask = function (string $method, string $path, array $headers = [], string $body = '') use ($port): array {
+    $h = "Host: 127.0.0.1:$port\r\nConnection: close\r\n";
+    foreach ($headers as $k => $v) { $h .= "$k: $v\r\n"; }
+    if ($method === 'POST') { $h .= "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: " . strlen($body) . "\r\n"; }
+    $ctx = stream_context_create(['http' => ['method' => $method, 'header' => $h, 'content' => $body, 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 20]]);
+    $out = @file_get_contents("http://127.0.0.1:$port$path", false, $ctx);
+    $hdr = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?? []) : ($http_response_header ?? []);
+    $code = isset($hdr[0]) && preg_match('~^HTTP/\S+\s+(\d{3})~', (string) $hdr[0], $m) ? (int) $m[1] : 0;
+    return [$code, is_string($out) ? $out : '', implode("\n", $hdr)];
+};
+$up = false;
+if (is_resource($proc)) { for ($i = 0; $i < 60 && !$up; $i++) { usleep(100000); $up = $ask('GET', '/api/health.php')[0] === 200; } }
+ok($up, 'the desk could not be started on this computer to be pressed (PHP\'s own small server)');
+if ($up) {
+    $mine = ['Origin' => "http://127.0.0.1:$port"];
+    $victim = $fifty[30];
+    $binned = function () use ($db, $victim): bool { $q = $db->prepare('SELECT COUNT(*) FROM desk_bin WHERE video = ?'); $q->execute([$victim]); return (int) $q->fetchColumn() === 1; };
+    $press = 'do=bulk&tab=t-christmas&bin1=' . $victim;
+    [$code] = $ask('POST', '/admin/act.php', ['Origin' => 'https://evil.example'], $press);
+    ok($code === 403 && !$binned(), "ANOTHER SITE'S PRESS WAS NOT REFUSED (it answered $code)");
+    [$code] = $ask('POST', '/admin/act.php', ['Sec-Fetch-Site' => 'cross-site'], $press);
+    ok($code === 403 && !$binned(), "a press a browser marks as from another site was not refused (it answered $code)");
+    [$code] = $ask('POST', '/admin/act.php', [], $press);
+    ok($code === 403 && !$binned(), "a press that does not say where it came from was not refused (it answered $code)");
+    [$code] = $ask('GET', '/admin/act.php?' . $press, $mine);
+    ok($code === 405 && !$binned(), "the desk's keys must be pressed (POST), never just visited (it answered $code)");
+    [$code] = $ask('POST', '/admin/act.php', ['Origin' => 'https://evil.example'], 'do=empty&sure=2');
+    ok($code === 403, "another site could empty the bin (it answered $code)");
+    [$code, , $hd] = $ask('POST', '/admin/act.php', $mine, $press);
+    ok($code === 303 && $binned() && strpos($hd, 'done=binned') !== false, "the desk's own press did not work (it answered $code)");
+    [$code, , $hd] = $ask('POST', '/admin/act.php', $mine, 'do=restore&one=' . $victim);
+    ok($code === 303 && !$binned(), "the desk's own Restore did not work (it answered $code)");
+    // Empty the bin asks twice: the first two presses only ask.
+    $ask('POST', '/admin/act.php', $mine, $press);
+    [$c1, , $h1] = $ask('POST', '/admin/act.php', $mine, 'do=empty&sure=0');
+    [$c2, , $h2] = $ask('POST', '/admin/act.php', $mine, 'do=empty&sure=1');
+    ok($c1 === 303 && strpos($h1, 'sure=1') !== false && $c2 === 303 && strpos($h2, 'sure=2') !== false && $binned(), 'Empty the bin must ask twice before anything goes');
+    [$c3] = $ask('POST', '/admin/act.php', $mine, 'do=empty&sure=2');
+    ok($c3 === 303 && !isset(qf_shelf(true)[$victim]), 'asked twice and answered yes twice, the bin is emptied');
+    // Every tab of the desk opens, whole, with scripts of no kind but its own.
+    qf_desk_bin([$fifty[42]]); // something in the bin, so the two questions have something to ask about
+    $pages = ['queue' => 'Held by the gate', 't-mix' => 'The usual mix:', 't-christmas' => 'Add songs to Christmas', 't-guest-night' => 'Guest Night!', 'bin' => 'The bin (', 'themes' => 'A new theme', 'backup' => 'Download the backup',
+              't-christmas&edit=' . $xmas => 'Where it plays', 't-christmas&add=' . $fifty[40] . ',BBBBBBBBBBB,CCCCCCCCCCC,F0000000050&bad=3&over=2' => 'Add the ticked songs', 't-mix&q=kind' => 'Be More Kind', 'bin&sure=1' => 'are you sure', 'bin&sure=2' => 'Asked a second time'];
+    foreach ($pages as $tabQ => $words) {
+        [$code, $html, $hd] = $ask('GET', '/admin/index.php?tab=' . $tabQ);
+        ok($code === 200 && strpos($html, '</html>') !== false && stripos($html, $words) !== false && strpos($html, '<b>Warning') === false && strpos($html, 'could not open the database') === false, "the desk's page did not open whole: tab=$tabQ (it answered $code)");
+        ok(stripos($hd, "script-src 'self'") !== false && stripos($hd, 'frame-src https://www.youtube-nocookie.com') !== false && preg_match('/<script(?![^>]*\ssrc="desk\.js)/', $html) === 0 && stripos($html, 'youtube.com/embed') === false,
+           "the desk's page may run only its own script and show only YouTube's privacy-mode player: tab=$tabQ");
+    }
+    [$code, $html] = $ask('GET', '/admin/index.php?tab=t-christmas&play=' . $xmas);
+    ok($code === 200 && substr_count($html, '<iframe') === 1 && strpos($html, 'https://www.youtube-nocookie.com/embed/' . $xmas) !== false, 'Preview shows one player, YouTube\'s own in privacy mode, only when asked');
+    [$code, $html] = $ask('GET', '/admin/index.php?tab=t-christmas');
+    ok(strpos($html, '<iframe') === false, 'no player is on the desk until Preview is pressed');
+    // The look-up with a count (the desk's script asks one link at a time) and the plain way (the whole box at once).
+    [$code, $json] = $ask('POST', '/admin/act.php', $mine, 'do=look1&link=' . rawurlencode('https://youtu.be/' . $fifty[41]));
+    $j = json_decode($json, true);
+    ok($code === 200 && is_array($j) && $j['id'] === $fifty[41] && $j['state'] === 'ok', 'the look-up of one link answers the desk\'s script');
+    [$code, , $hd] = $ask('POST', '/admin/act.php', $mine, 'do=look&tab=t-mix&links=' . rawurlencode("https://youtu.be/AAAAAAAAAAA\nrubbish"));
+    ok($code === 303 && strpos($hd, 'add=AAAAAAAAAAA') !== false && strpos($hd, 'bad=2') !== false, 'the look-up of a whole box works with scripts off');
+    // The backup comes down as a file; the feed and the other scripts answer; the desk's work files answer 404 by themselves.
+    [$code, $json, $hd] = $ask('POST', '/admin/act.php', $mine, 'do=backup');
+    ok($code === 200 && stripos($hd, 'attachment; filename="qrious-fruity-desk-') !== false && (json_decode($json, true)['what'] ?? '') === 'Qrious Fruity desk backup', 'the backup key downloads a file');
+    [$code, $json] = $ask('GET', '/api/feed.php');
+    $j = json_decode($json, true);
+    ok($code === 200 && is_array($j) && $j['ok'] === true && isset($j['desk'], $j['themes'], $j['hidden'], $j['songs']), 'the feed answers with the desk\'s part in it');
+    foreach (['/admin/desk.php', '/admin/manage.php', '/api/shelf.php', '/api/lib.php'] as $pth) { [$code, $body] = $ask('GET', $pth); ok($code === 404 && $body === '', "$pth must answer 404 and nothing when opened by itself (it answered $code)"); }
+}
+if (is_resource($proc)) { proc_terminate($proc); foreach ($pipes as $pp) { if (is_resource($pp)) { fclose($pp); } } proc_close($proc); }
+
 if ($failed) { echo "The server's test FAILED: $failed wrong.\n"; exit(1); }
-echo "PASS  The server's own test: $passed checks (the server holds danger by itself; held and unapproved messages never reach the feed; the trap, foreign links and a sixth send are refused; each code pays once).\n";
+echo "PASS  The server's own test: $passed checks (the server holds danger by itself; held and unapproved messages never reach the feed; the trap, foreign links and a sixth send are refused; each code pays once; the desk adds fifty, edits a starter, bins and restores, backs up and puts back; version 2 steps up untouched; another site's press is refused).\n";

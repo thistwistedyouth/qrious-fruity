@@ -8,6 +8,7 @@ declare(strict_types=1);
 if (!defined('QF_APP')) { http_response_code(404); exit; }
 
 require_once __DIR__ . '/../api/lib.php';
+require_once __DIR__ . '/manage.php'; // the song manager's work (relay 2, leg 3)
 
 const QF_DESK_KINDS = [
     'crisis' => 'DANGER. The sender saw the safety card.',
@@ -29,7 +30,8 @@ function qf_desk_tally(): array
     return $out;
 }
 
-/** Approve: only a waiting, gate-clear submission, read by today's gate once more. It joins the library. */
+/** Approve: only a waiting, gate-clear submission, read by today's gate once more. It joins the library,
+    in the themes Clive ticked ($o['themes']; the usual mix if none). */
 function qf_desk_approve(int $id, array $o): string
 {
     $db = qf_db();
@@ -49,6 +51,14 @@ function qf_desk_approve(int $id, array $o): string
                    $genre, $bpm, $start, $dark, $s['message'], qf_gate_nickname((string) $s['nickname'])['shown'], time()]);
     $db->prepare("UPDATE submissions SET state = 'approved', genre = ?, decided = ? WHERE id = ?")->execute([$genre, time(), $id]);
     $db->exec('COMMIT');
+    // Relay 2, leg 3: WHICH THEMES IT GOES IN. The usual mix alone needs nothing kept; anything else is laid over the song.
+    if (isset($o['themes']) && is_array($o['themes'])) {
+        $known = qf_themes(true);
+        $list = [];
+        foreach ($o['themes'] as $t) { if (is_string($t) && isset($known[$t]) && !in_array($t, $list, true)) { $list[] = $t; } }
+        $shelf = qf_shelf(true);
+        if ($list && $list !== ['mix'] && isset($shelf[$s['video']]) && $shelf[$s['video']]['src'] === 'sent') { qf_desk_edit((string) $s['video'], ['themes' => $list]); }
+    }
     return 'approved';
 }
 
@@ -94,19 +104,21 @@ function qf_desk_starters(): array
     return $out;
 }
 
-/** Check library: ask YouTube about every song; any that will not play embedded is hidden, never deleted. */
+/** Check library: ask YouTube about every song in every theme (relay 2, leg 3: the theme files and the desk's own
+    songs too); any that will not play embedded is hidden, never deleted. Songs already off the machine are not asked about. */
 function qf_desk_check_library(): array
 {
-    @set_time_limit(180);
+    @set_time_limit(420);
     $ids = [];
     foreach (qf_desk_starters() as $s) { $ids[$s['video']] = true; }
     foreach (qf_db()->query('SELECT DISTINCT video FROM songs') as $r) { $ids[$r['video']] = true; }
+    foreach (qf_shelf(true) as $id => $s) { if ($s['bin']) { unset($ids[$id]); } else { $ids[$id] = true; } }
     $out = ['ok' => 0, 'hidden' => [], 'unsure' => []];
     foreach (array_keys($ids) as $id) {
-        $yt = qf_oembed($id, false);
+        $yt = qf_oembed((string) $id, false);
         if ($yt['state'] === 'ok') { $out['ok']++; }
         elseif ($yt['state'] === 'error') { $out['unsure'][] = $id; }
-        else { qf_desk_hide($id, 'check library: ' . $yt['state']); $out['hidden'][] = $id; }
+        else { qf_desk_hide((string) $id, 'check library: ' . $yt['state']); $out['hidden'][] = $id; }
     }
     return $out;
 }

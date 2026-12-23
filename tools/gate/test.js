@@ -237,6 +237,10 @@ const themeWords = [], themeMessages = [], themeFacts = [];
       if (sg.genre === 'moon' && !sg.dark) themeFacts.push('In the ' + t.name + ' theme, ' + sg.title + ' is a Moon song without the Dark note.');
     });
     if (t.id !== 'mix') {
+      // ADDED in relay 2, leg 3: a STRONG song plays only once its theme's advisory has been accepted this visit
+      // (QF.themes.accept). Before that not one may play; after it every song the theme holds must.
+      if (T.songs(t.id).some((x) => x.strong)) themeFacts.push('The ' + t.name + ' theme would play a STRONG song before its advisory is accepted.');
+      if (T.accept) T.accept(t.id);
       const mine = win.QF_LIBRARY.filter((x) => x.themes.indexOf(t.id) > -1).length, plays = T.songs(t.id).length;
       if (!mine || mine !== plays) themeFacts.push('The ' + t.name + ' theme plays ' + plays + ' songs but holds ' + mine + '.');
     }
@@ -245,6 +249,41 @@ const themeWords = [], themeMessages = [], themeFacts = [];
   const mixed = T.songs('mix');
   if (mixed.some((x) => x.strong || (x.themes.length && x.themes.indexOf('mix') < 0))) themeFacts.push('The usual mix would play a song that belongs only to a theme, or a STRONG one.');
   themeFacts.count = T.list().length; themeFacts.songs = win.QF_LIBRARY.length;
+
+  // ADDED in relay 2, leg 3 (brief 11): THE DESK. What Clive changes at his desk reaches the page with the feed and is
+  // laid over the files (QF.themes.desk). Proved here, in the page's own code: THE GATE READS HIS WORDS AGAIN IN THE
+  // PAGE; a song in the bin leaves; a STRONG song never plays in a theme that is not STRONG, accepted or not; a theme
+  // whose words the gate holds is not made; a theme switched off cannot be opened.
+  if (!T.desk) { themeFacts.push('public/themes.js has lost QF.themes.desk: the desk could not reach the machine.'); return; }
+  const lib = win.QF_LIBRARY, binned = lib.filter((x) => x.themes.indexOf('christmas') > -1)[0], before = T.songs('christmas').length;
+  const one = (id, more) => Object.assign({ id, title: 'A desk song', artist: 'Somebody', genre: 'sun', bpm: 100, start: 0, dark: false, strong: false, jackpot: false, card: '', by: '', themes: ['christmas'] }, more);
+  T.desk({
+    hidden: [binned.id],
+    desk: [one('DESKdesk001', {}), one('DESKdesk002', { genre: 'star', strong: true, card: 'A fine song.', by: 'Clive' }),
+      one('DESKdesk003', { genre: 'moon', card: 'I want to die', by: 'nobody would miss me', themes: ['mix'] }),
+      one('DESKdesk004', { genre: 'lovers', themes: ['guest-night'] }), one('not-a-song', {}), one('DESKdesk005', { genre: 'money' })],
+    themes: [{ id: 'guest-night', made: true, name: 'Guest night', curator: 'A Guest', look: 'christmas', c1: '#00ff88', c2: '#ffcc00', off: false, ord: 500, from: null, to: null },
+      { id: 'held-words', made: true, name: 'I want to die', curator: '', look: 'mix', off: false, ord: 510, from: null, to: null }]
+  }, gate);
+  const got = (id) => lib.filter((x) => x.id === id)[0];
+  const say = (ok, what) => { if (!ok) themeFacts.push('THE DESK: ' + what); };
+  say(!got(binned.id), 'a song in the bin is still in the library.');
+  say(got('DESKdesk001') && T.songs('christmas').some((x) => x.id === 'DESKdesk001'), 'a song added at the desk does not play in its theme.');
+  say(got('DESKdesk001') && got('DESKdesk001').card && gate.check(got('DESKdesk001').card) === 'clear', 'a desk song with no message of its own did not take one of the shared messages.');
+  T.accept('christmas');
+  say(got('DESKdesk002') && !T.songs('christmas').some((x) => x.id === 'DESKdesk002'), 'a STRONG song plays in a theme that is not STRONG.');
+  say(!T.songs('mix').some((x) => x.strong), 'the usual mix would play a STRONG song.');
+  say(T.songs('christmas').length === before, 'Christmas should play one fewer (the bin) and one more (the desk): ' + before + ' expected, ' + T.songs('christmas').length + ' found.');
+  say(got('DESKdesk003') && got('DESKdesk003').card !== 'I want to die' && gate.check(got('DESKdesk003').card) === 'clear' && got('DESKdesk003').by === 'The Department', 'WORDS THE GATE HOLDS REACHED THE LIBRARY. The page must read the desk\'s words again.');
+  say(got('DESKdesk003') && got('DESKdesk003').dark === true, 'a Moon song from the desk lost its Dark note.');
+  say(!got('not-a-song') && !got('DESKdesk005'), 'a desk song with a broken name or card got in.');
+  say(T.get('guest-night') && T.list().some((t) => t.id === 'guest-night') && T.songs('guest-night').length === 1, 'a theme made at the desk did not arrive with its song.');
+  say(T.get('guest-night') && T.sym('sun', 'guest-night') === T.sym('sun', 'christmas'), 'a theme made at the desk does not wear the look it borrows.');
+  say(!T.get('held-words'), 'A THEME WHOSE NAME THE GATE HOLDS WAS MADE.');
+  T.desk({ themes: [{ id: 'guest-night', made: true, name: 'Guest night', look: 'christmas', off: true, ord: 500, from: null, to: null }, { id: 'mix', off: true, ord: 0, from: null, to: null }] }, gate);
+  say(!T.list().some((t) => t.id === 'guest-night'), 'a theme switched off at the desk can still be opened.');
+  say(T.list().some((t) => t.id === 'mix'), 'the usual mix was switched off: it never can be.');
+  themeFacts.desk = 14;
 })();
 
 // Every phrase in the floor, alone and inside a sentence, with the card it must at least get.
@@ -394,6 +433,7 @@ out.push('- ' + nicknames.length + ' nicknames are kept or become Anonymous as t
 out.push('- Leg 7 (card 6): ' + card6.crisis.length + ' more danger messages get the safety card, ' + card6.harm.length + ' more the quiet card, ' + card6.tender.length + ' more the gentle card, and ' + card6.guards.length + ' song words near them pass.');
 out.push('- ' + pearls.length + ' pearls, ' + pearlTitles.length + ' book titles, ' + nuggets.length + ' nuggets and ' + notes.length + ' sealed spin notes pass, with no rude word.');
 out.push('- Relay 2: ' + themeWords.length + ' theme words (names, banners, small print, jackpots, reel names, ticker lines, odds tiles) and ' + themeMessages.length + ' theme card messages pass, with no rude word. The usual mix plays no theme\'s song and no STRONG one.');
+out.push('- Relay 2, leg 3: ' + (themeFacts.desk || 0) + ' checks on what the desk sends the machine: the page reads Clive\'s words through the gate again, a binned song leaves, a STRONG song waits for its advisory, a theme switched off cannot be opened.');
 const resultText = out.join('\n') + '\n';
 
 if (writeResults) { fs.writeFileSync(RESULTS, resultText); console.log('Written: tools/GATE-RESULTS.md'); }
