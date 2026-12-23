@@ -83,7 +83,7 @@ WHAT THIS CHANGES IN THE LEGS BELOW: wherever a later leg says "curtains", read 
 | 3b | Clive's twelve changes (winning lines, no curtains, the plain card, and nine more) | the leg 3 session | DONE, 23 Dec 2026 (brief `docs/steps/11b-clives-twelve-changes.md`) |
 | 4 | Ren, Webby, Electric Six and Comedy, and the advisory | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/12-ren-webby-electric-six-and-comedy.md`). The four jackpots' shows are leg 5's |
 | 5 | "I need...", theme jackpots, dedications, party mode | the leg 4 session | DONE 23 Dec 2026 (brief `docs/steps/13-i-need-theme-jackpots-dedications-and-party-mode.md`) |
-| 6 | "What this song did for me" (SAFE), the last walk. THEN THE ONE STOP | Opus, high | waiting |
+| 6 | "What this song did for me" (SAFE), the last walk. THEN THE ONE STOP | the leg 4 session | DONE 23 Dec 2026 (brief `docs/steps/14-what-this-song-did-for-me-and-the-last-walk.md`). THE RELAY IS AT ITS STOP |
 
 Christmas comes first because it is 23 December.
 

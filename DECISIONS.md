@@ -225,3 +225,9 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 5: party mode keeps the usual odds and credits, puts away the holds and the nudge, shows the card's words in one line, and is never remembered.
 - Leg 5: the jackpot shows' stories, words and sounds are the relay's own drawing. Each can be tapped past, and so can The Sixpence's wait. No artist's likeness.
 - Leg 5: put right from brief 11b: Space works on a computer while a card is in the column, the notices show then too, and three nuggets that had stopped being true were replaced.
+- Leg 6: run by the leg 4 session, for the same reason as leg 5.
+- Leg 6: someone's words about a song go through the very function a sent-in song goes through, and the five a day are shared between the two. The queue marks which is which.
+- Leg 6: the question shows only when the song is over. On a phone the card shows one person's words at a time with Next; on a computer a key swaps the card's words for theirs. They show on the card and nowhere else (not the ticker, the chart or a picture).
+- Leg 6: "Take it down" on the desk is for good.
+- Leg 6: the database went from version 3 to 4 (one new column), copied first. The server test that named version 3 now names 4.
+- Leg 6: one line about the box was added to How it works, and one to the privacy note.
