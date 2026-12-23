@@ -60,12 +60,13 @@ try {
     $heldWords = qf_desk_held_words();
     $inBin = 0;
     foreach ($shelf as $s) { if ($s['bin'] && !$s['gone']) { $inBin++; } }
-    $waiting = $held = $counts = [];
+    $waiting = $held = $counts = $dids = [];
     $tests = 0;
     if ($tab === 'queue') {
         $waiting = qf_desk_submissions('waiting');
         $held = qf_desk_submissions('held');
         $counts = qf_desk_counts();
+        $dids = qf_desk_did_list();
         $tests = qf_desk_tests_count();
     }
 } catch (Throwable $e) {
@@ -76,7 +77,8 @@ try {
 
 /* ---------------------------------------------------------------- what the last key did, in plain words */
 $done = [
-    'approved' => 'Approved. It joins the machine.', 'rejected' => 'Rejected. It will never be shown.', 'saved' => 'Saved.',
+    'approved' => 'Approved. It joins the machine.', 'rejected' => 'Rejected. It will never be shown.',
+    'didon' => "Approved. It shows on that song's card.", 'diddown' => 'Taken down. It is off the card, and will not come back.', 'saved' => 'Saved.',
     'hidden' => 'Hidden from the machine.', 'shown' => 'Back on the machine.', 'checked' => 'The library was checked.',
     'gate' => 'Not approved: the gate holds those words today. It stays off the machine.', 'gone' => 'That one had already been dealt with, or is not there.',
     'bad' => 'That did not work. Nothing changed.',
@@ -222,7 +224,7 @@ ul.songs .keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 <div class="card <?= h($s['gate']) ?>">
 <p class="mark"><?= h(QF_DESK_KINDS[$s['gate']] ?? 'HELD') ?></p>
 <p class="msg"><?= h($s['message']) ?></p>
-<p class="meta">Nickname as typed: <?= h($s['nickname']) ?><?= $s['gate_nick'] !== 'clear' ? ' (the gate held the nickname)' : '' ?>. Ref QF-<?= (int) $s['id'] ?>, <?= h(when((int) $s['made'])) ?>.
+<p class="meta">Nickname as typed: <?= h($s['nickname']) ?><?= $s['gate_nick'] !== 'clear' ? ' (the gate held the nickname)' : '' ?>.<?= ($s['what'] ?? 'song') === 'did' ? ' Written under "What did this one do for you?"' : '' ?> Ref QF-<?= (int) $s['id'] ?>, <?= h(when((int) $s['made'])) ?>.
 <?php if ($s['video'] !== ''): ?> Song: <a href="<?= h(yt($s['video'])) ?>" rel="noopener noreferrer"><?= h($s['video']) ?></a>.<?php endif; ?></p>
 <?php if ($test): ?><p><span class="flag">a relay test: reject it</span></p><?php endif; ?>
 <form class="row" method="post" action="act.php"><input type="hidden" name="do" value="reject"><input type="hidden" name="id" value="<?= (int) $s['id'] ?>"><button type="submit" class="no">Read. Reject it</button></form>
@@ -231,7 +233,19 @@ ul.songs .keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
 <h2 id="waiting">Waiting for you (<?= count($waiting) ?>)</h2>
 <p>Approve on the quality of what they wrote, not only the song. Approved, it joins the machine and its sender gets 10 free credits on their next visit.</p>
-<?php foreach ($waiting as $s): ?>
+<?php foreach ($waiting as $s): if (($s['what'] ?? 'song') === 'did'): /* what a song did for someone (relay 2, leg 6) */ ?>
+<div class="card">
+<p class="mark">WHAT A SONG DID FOR SOMEONE. No credits go with it.</p>
+<p class="msg">&ldquo;<?= h($s['message']) ?>&rdquo;</p>
+<p class="meta">Signed: <?= h($s['nickname']) ?><?= $s['nick_why'] === 'rude' ? ' (their nickname was rude, so it shows as Anonymous)' : ($s['nick_why'] === 'house' ? ' (their nickname pretended to be the house, so it shows as Anonymous)' : '') ?>.
+About: <a href="<?= h(yt($s['video'])) ?>" rel="noopener noreferrer"><?= h(isset($shelf[$s['video']]) ? $shelf[$s['video']]['title'] . ', ' . $shelf[$s['video']]['artist'] : $s['video']) ?></a>.
+Ref QF-<?= (int) $s['id'] ?>, <?= h(when((int) $s['made'])) ?>.</p>
+<p><?php if ((int) $s['rude']): ?><span class="flag">rude words in the message</span><?php endif; ?><?php if (preg_match('~https?://|www\.|@|\d{6,}~i', (string) $s['message'])): ?><span class="flag">a link, an email or a number in the message</span><?php endif; ?><?php if (str_starts_with((string) $s['nickname'], 'RELAY TEST') || stripos((string) $s['message'], 'relay test') !== false): ?><span class="flag">a relay test: reject it</span><?php endif; ?></p>
+<form class="row" method="post" action="act.php"><input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
+<button type="submit" name="do" value="did_approve">Approve: show it on that song's card</button>
+<button type="submit" name="do" value="reject" class="no">Reject</button></form>
+</div>
+<?php continue; endif; ?>
 <div class="card">
 <p class="msg">&ldquo;<?= h($s['message']) ?>&rdquo;</p>
 <p class="meta">Signed: <?= h($s['nickname']) ?><?= $s['nick_why'] === 'rude' ? ' (their nickname was rude, so it shows as Anonymous)' : ($s['nick_why'] === 'house' ? ' (their nickname pretended to be the house, so it shows as Anonymous)' : '') ?>.
@@ -251,6 +265,16 @@ Ref QF-<?= (int) $s['id'] ?>, <?= h(when((int) $s['made'])) ?>.
 <button type="submit" name="do" value="approve">Approve</button>
 <button type="submit" name="do" value="reject" class="no">Reject</button>
 </form>
+</div>
+<?php endforeach; ?>
+
+<h2 id="did">What songs did for people: on the cards (<?= count($dids) ?>)</h2>
+<p class="meta">The ones you approved. Each song's card shows its newest three.</p>
+<?php foreach ($dids as $s): ?>
+<div class="card<?= $s['on'] ? '' : ' off' ?>">
+<p class="msg">&ldquo;<?= h($s['message']) ?>&rdquo;</p>
+<p class="meta">Signed: <?= h($s['nickname']) ?>. About: <?= h(isset($shelf[$s['video']]) ? $shelf[$s['video']]['title'] . ', ' . $shelf[$s['video']]['artist'] : $s['video']) ?>. Ref QF-<?= (int) $s['id'] ?>.<?= $s['on'] ? '' : ' Not showing now: three newer ones are, or the gate holds its words today.' ?></p>
+<form class="row" method="post" action="act.php"><input type="hidden" name="do" value="did_down"><input type="hidden" name="id" value="<?= (int) $s['id'] ?>"><button type="submit" class="no">Take it down</button></form>
 </div>
 <?php endforeach; ?>
 

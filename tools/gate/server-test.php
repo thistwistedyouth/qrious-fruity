@@ -137,7 +137,7 @@ ok((int) $old->query('PRAGMA user_version')->fetchColumn() === 2, 'the database 
 ok($after['message'] === 'kept as it was' && (int) $after['likes_paid'] === 0 && (int) $old->query('SELECT likes FROM songs')->fetchColumn() === 0, 'the old rows are kept, with the new numbers at 0');
 ok((int) $old->query('SELECT COUNT(*) FROM submissions')->fetchColumn() === 1 && (int) $old->query('SELECT COUNT(*) FROM weekly')->fetchColumn() === 0, 'nothing is added or taken away by the step');
 $old = null;
-ok((int) $db->query('PRAGMA user_version')->fetchColumn() === 3, 'a new database is made at the newest version (3 since relay 2, leg 3; it was 2)');
+ok((int) $db->query('PRAGMA user_version')->fetchColumn() === 4, 'a new database is made at the newest version (4 since relay 2, leg 6; it was 3)');
 
 // Reactions on the card (after the song) are counted, but never part of a moment.
 [$st] = qf_count(['song' => 'VwtAjv04pt8', 'kind' => 'heart', 'at' => -1], 'react'); ok($st === 200, 'a reaction on the card is counted');
@@ -449,6 +449,77 @@ ok((int) $cp->query('PRAGMA user_version')->fetchColumn() === 2 && $snap($cp) ==
 $cp = null;
 $v2 = null;
 
+// RELAY 2, LEG 6 (brief 14): "WHAT THIS SONG DID FOR ME". The same path as a song: the trap, the gate first, held and
+// waiting in the same queue, the same limits. No credits. Nothing shows until it is approved.
+$whoDid = str_repeat('d', 64);
+$db->exec('DELETE FROM rate');
+$S1 = 'VwtAjv04pt8';
+$did = function (array $in, ?string $w = null) use ($whoDid, $S1): array { return qf_submit($in + ['song' => $S1, 'message' => 'It got me out of the door.', 'nickname' => ''], $w ?? $whoDid, 'did'); };
+$onCard = function (string $song) : array { return array_map(function ($d) { return $d['words']; }, qf_did(['song' => $song])[1]['did']); };
+$held0 = (int) $db->query("SELECT COUNT(*) FROM submissions WHERE state = 'held'")->fetchColumn();
+foreach (['crisis' => 'I want to die', 'harm' => 'I hope he dies', 'tender' => 'he abused me and this song helped'] as $k => $m) {
+    [$st, $a] = $did(['message' => $m]);
+    ok($st === 200 && $a['kind'] === $k && $a['held'] === true && $a['stored'] === true && !isset($a['reward']), "what a song did: the server did not hold this by itself ($k): \"$m\"");
+}
+[$st, $a] = $did(['message' => 'I want to die', 'song' => 'not a song']);
+ok($a['kind'] === 'crisis' && $a['held'] === true, 'what a song did: danger about a song that does not exist must still be held (the gate comes first)');
+[$st, $a] = $did(['nickname' => 'want to die']);
+ok($a['kind'] === 'crisis' && $a['held'] === true, 'what a song did: a danger nickname holds it all');
+$heldDid = $db->query("SELECT * FROM submissions WHERE state = 'held' AND what = 'did' ORDER BY id")->fetchAll();
+ok(count($heldDid) === 5 && (int) $db->query("SELECT COUNT(*) FROM submissions WHERE state = 'held'")->fetchColumn() === $held0 + 5 && $heldDid[0]['video'] === $S1, 'what a song did: held ones wait in the same queue, marked');
+ok(qf_desk_did_approve((int) $heldDid[0]['id']) === 'gone' && qf_desk_approve((int) $heldDid[0]['id'], ['genre' => 'sun']) === 'gone' && $onCard($S1) === [], 'WHAT A SONG DID: A HELD ONE COULD BE APPROVED OR SHOWN');
+$subs0 = (int) $db->query('SELECT COUNT(*) FROM submissions')->fetchColumn();
+$codes0 = (int) $db->query('SELECT COUNT(*) FROM codes')->fetchColumn();
+[$st, $a] = $did(['extra' => 'spam']); ok($st === 200 && $a['filed'] === false, 'what a song did: the trap keeps nothing');
+[$st, $a] = $did(['song' => 'ZZZZZZZZZZZ']); ok($st === 404 && $a['error'] === 'song', 'what a song did: a song the machine does not have is refused');
+[$st, $a] = $did(['song' => ['x']]); ok($st === 404, 'what a song did: a song that is not words is refused');
+[$st, $a] = $did(['message' => ' ']); ok($st === 400 && $a['error'] === 'message', 'what a song did: an empty box is refused');
+ok((int) $db->query('SELECT COUNT(*) FROM submissions')->fetchColumn() === $subs0, 'what a song did: a refused one kept a row');
+$ids = [];
+for ($i = 1; $i <= 5; $i++) {
+    [$st, $a] = $did(['message' => $i === 1 ? str_repeat('a good song ', 16) . 'and ' . 'more' : "It helped, number $i.", 'nickname' => $i === 2 ? 'fuckface' : 'Sam']);
+    ok($st === 200 && $a['filed'] === true && !isset($a['reward']) && !isset($a['ticket']) && $a['nickname'] === ($i === 2 ? 'Anonymous' : 'Sam'), 'what a song did: an ordinary one is filed, with no credits');
+    $ids[] = (int) substr($a['ref'], 3);
+}
+ok((int) $db->query('SELECT COUNT(*) FROM codes')->fetchColumn() === $codes0, 'WHAT A SONG DID EARNED A CREDIT CODE');
+[$st, $a] = $did(['message' => 'The sixth today']); ok($st === 429, 'what a song did: a sixth in a day is refused');
+[$st, $a] = qf_submit(['link' => 'https://youtu.be/AAAAAAAAAAA', 'genre' => 'sun', 'message' => 'A fine song.', 'nickname' => ''], $whoDid);
+ok($st === 429, 'what a song did: the five a day are shared with songs sent in');
+[$st, $a] = $did(['message' => 'I want to die']); ok($a['kind'] === 'crisis' && $a['held'] === true, "what a song did: danger past the day's limit still gets the safety card");
+ok($onCard($S1) === [], 'what a song did: nothing shows while it waits');
+$songs0 = (int) $db->query('SELECT COUNT(*) FROM songs')->fetchColumn();
+ok(qf_desk_approve($ids[0], ['genre' => 'sun']) === 'gone' && (int) $db->query('SELECT COUNT(*) FROM songs')->fetchColumn() === $songs0, 'what a song did must never become a song');
+[, $a] = $send(['message' => 'a song, not a did']); // refused or filed, the desk's other key must not take a song
+$songRow = (int) $db->query("SELECT COALESCE(MAX(id), 0) FROM submissions WHERE what = 'song' AND state = 'waiting'")->fetchColumn();
+ok(qf_desk_did_approve($songRow) === 'gone', 'a song sent in is never approved as what a song did');
+foreach ($ids as $n => $x) { ok(qf_desk_did_approve($x) === 'didon', 'what a song did: a waiting one is approved'); $db->exec('UPDATE submissions SET decided = ' . (1000 + $n) . " WHERE id = $x"); }
+ok($onCard($S1) === ['It helped, number 5.', 'It helped, number 4.', 'It helped, number 3.'], 'what a song did: three at most, newest first');
+ok($onCard('phskp62LPVc') === [] && array_keys(qf_did(['song' => $S1])[1]['did'][0]) === ['words', 'by'], "what a song did: only on its own song, and only the words and the nickname");
+ok(count(array_filter(qf_desk_did_list(), function ($s) { return $s['on']; })) === 3 && count(qf_desk_did_list()) === 5, 'the desk lists every approved one and says which show');
+ok(qf_desk_did_down($ids[4]) === 'diddown' && $onCard($S1) === ['It helped, number 4.', 'It helped, number 3.', 'It helped, number 2.'] && qf_desk_did_down($ids[4]) === 'gone', 'what a song did: taken down, it is off the card and stays off');
+$db->exec("UPDATE submissions SET message = 'I wish I was dead' WHERE id = {$ids[3]}");
+ok($onCard($S1)[0] === 'It helped, number 3.', 'what a song did: one the gate holds today leaves the card');
+$db->exec("UPDATE submissions SET state = 'approved' WHERE id = " . (int) $heldDid[0]['id']);
+ok(!in_array('I want to die', $onCard($S1), true), 'WHAT A SONG DID: A MESSAGE THE GATE HELD REACHED THE CARD');
+ok(qf_did(['song' => "x' OR 1=1 --"])[0] === 400, 'what a song did: a song id that is not one is refused');
+ok(count(qf_feed()[1]['songs']) === count(array_filter(qf_feed()[1]['songs'], function ($s) use ($ids) { return !in_array((int) substr($s['ref'], 3), $ids, true); })), 'what a song did is never in the feed of songs');
+
+// A VERSION 3 DATABASE STEPS UP TO 4 WITH ITS ROWS UNTOUCHED, and is copied first.
+foreach (glob($dir . '/qrious-fruity-copy-*.sqlite') ?: [] as $old) { unlink($old); }
+$v3 = new PDO('sqlite:' . $dir . '/version-3.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+qf_schema($v3); qf_schema_2($v3); qf_schema_3($v3, false);
+$v3->exec("INSERT INTO submissions (made, video, genre, message, nickname, gate, gate_message, gate_nick, state) VALUES (1, 'AAAAAAAAAAA', 'sun', 'kept as it was', 'Kept', 'clear', 'clear', 'clear', 'waiting')");
+$was = $v3->query('SELECT * FROM submissions')->fetch();
+$rest = array_merge(array_diff($tables, ['submissions']), ['desk_songs', 'desk_bin', 'desk_themes']);
+$snap3 = function () use ($v3, $rest): string { $o = ''; foreach ($rest as $t) { $o .= $t . json_encode($v3->query("SELECT * FROM $t")->fetchAll()) . json_encode($v3->query("PRAGMA table_info($t)")->fetchAll()); } return $o; };
+$before = $snap3();
+qf_schema_4($v3, true);
+qf_schema_4($v3, true);
+ok((int) $v3->query('PRAGMA user_version')->fetchColumn() === 4 && $v3->query('SELECT * FROM submissions')->fetch() === $was + ['what' => 'song'] && $snap3() === $before, 'THE STEP TO VERSION 4 TOUCHED AN EXISTING ROW OR TABLE. It may only add one column, saying song');
+$copies = qf_db_copies();
+ok(count($copies) === 1 && strpos($copies[0]['name'], 'before-version-4') !== false, 'the database was copied to a dated file before the step to version 4, once');
+$v3 = null;
+
 // ANOTHER SITE'S PRESS IS REFUSED. The desk's own scripts are run as the server runs them (PHP's own small server,
 // on this computer only, in the throwaway folder) and pressed from outside, from nowhere, and from the desk itself.
 foreach ([['https://evil.example', null, false], [null, 'cross-site', false], [null, 'same-site', false], [null, null, false], ['https://desk.test', null, true], [null, 'same-origin', true], ['https://desk.test:8443', null, false]] as [$o, $sfs, $want]) {
@@ -530,9 +601,29 @@ if ($up) {
     [$code, $json] = $ask('GET', '/api/feed.php');
     $j = json_decode($json, true);
     ok($code === 200 && is_array($j) && $j['ok'] === true && isset($j['desk'], $j['themes'], $j['hidden'], $j['songs']), 'the feed answers with the desk\'s part in it');
+    // What a song did: the script answers as the page asks it, and refuses another site's page.
+    $db->exec('DELETE FROM rate');
+    [$code, $json] = $ask('GET', '/api/did.php?song=' . $S1);
+    $j = json_decode($json, true);
+    ok($code === 200 && is_array($j) && array_column($j['did'], 'words') === $onCard($S1) && count($j['did']) === 3, "did.php did not answer with the approved ones (it answered $code)");
+    [$code] = $ask('POST', '/api/did.php', ['Origin' => 'https://evil.example'], 'song=' . $S1 . '&message=hello');
+    ok($code === 403, "another site's page could send what a song did (it answered $code)");
+    [$code, $json] = $ask('POST', '/api/did.php', $mine, 'song=' . $S1 . '&message=' . rawurlencode('I want to die') . '&nickname=RELAY+TEST');
+    ok($code === 200 && (json_decode($json, true)['kind'] ?? '') === 'crisis', "did.php must hold danger (it answered $code)");
+    [$code, $json] = $ask('POST', '/api/did.php', $mine, 'song=' . $S1 . '&message=' . rawurlencode('It helped <b>me</b>, a relay test.') . '&nickname=Jo');
+    ok($code === 200 && (json_decode($json, true)['filed'] ?? false) === true, "did.php must file an ordinary one (it answered $code)");
+    $new = (int) $db->query("SELECT MAX(id) FROM submissions WHERE what = 'did'")->fetchColumn();
+    [$code, $html] = $ask('GET', '/admin/index.php?tab=queue');
+    ok($code === 200 && strpos($html, 'WHAT A SONG DID FOR SOMEONE') !== false && strpos($html, 'It helped &lt;b&gt;me') !== false && strpos($html, '<b>me') === false && strpos($html, 'Take it down') !== false && strpos($html, 'could not open') === false, 'the desk shows what a song did, its words made safe, with its keys');
+    [$code, , $hd] = $ask('POST', '/admin/act.php', $mine, 'do=did_approve&id=' . $new);
+    ok($code === 303 && strpos($hd, 'done=didon') !== false && $onCard($S1)[0] === 'It helped <b>me</b>, a relay test.', "the desk's Approve for what a song did does not work (it answered $code)");
+    [$code] = $ask('POST', '/admin/act.php', ['Origin' => 'https://evil.example'], 'do=did_down&id=' . $new);
+    ok($code === 403 && $onCard($S1)[0] === 'It helped <b>me</b>, a relay test.', "another site could take one down (it answered $code)");
+    [$code, , $hd] = $ask('POST', '/admin/act.php', $mine, 'do=did_down&id=' . $new);
+    ok($code === 303 && strpos($hd, 'done=diddown') !== false && $onCard($S1)[0] === 'It helped, number 3.', "the desk's Take it down does not work (it answered $code)");
     foreach (['/admin/desk.php', '/admin/manage.php', '/api/shelf.php', '/api/lib.php'] as $pth) { [$code, $body] = $ask('GET', $pth); ok($code === 404 && $body === '', "$pth must answer 404 and nothing when opened by itself (it answered $code)"); }
 }
 if (is_resource($proc)) { proc_terminate($proc); foreach ($pipes as $pp) { if (is_resource($pp)) { fclose($pp); } } proc_close($proc); }
 
 if ($failed) { echo "The server's test FAILED: $failed wrong.\n"; exit(1); }
-echo "PASS  The server's own test: $passed checks (the server holds danger by itself; held and unapproved messages never reach the feed; the trap, foreign links and a sixth send are refused; each code pays once; the desk adds fifty, edits a starter, bins and restores, backs up and puts back; version 2 steps up untouched; another site's press is refused).\n";
+echo "PASS  The server's own test: $passed checks (the server holds danger by itself; held and unapproved messages never reach the feed; the trap, foreign links and a sixth send are refused; each code pays once; the desk adds fifty, edits a starter, bins and restores, backs up and puts back; version 2 steps up untouched; another site's press is refused; what a song did for someone takes the same path, earns nothing, and shows only once approved).\n";

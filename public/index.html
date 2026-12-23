@@ -20,7 +20,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css?v=14">
-<script src="switches.js?v=11"></script>
+<script src="switches.js?v=12"></script>
 <script src="door.js?v=2"></script>
 <!-- the theme engine (relay 2, leg 1). Here in the head so the theme that is to open (a theme link, your last choice,
      Christmas in season, or the usual mix) can ask for its own file before the reels are drawn. -->
@@ -45,7 +45,7 @@
 <script src="send.js?v=11" defer></script>
 <!-- coming back (leg 8). Before crowd.js, which tidies the address. -->
 <script src="notes.js?v=8" defer></script>
-<script src="return.js?v=12" defer></script>
+<script src="return.js?v=13" defer></script>
 <!-- the crowd and the share (leg 6; brief 11b): likes, share, the set of five, the chart -->
 <script src="crowd.js?v=11" defer></script>
 <!-- With scripts off the page may scroll, so the plain list under the cabinet can be reached. -->
@@ -319,6 +319,7 @@
 <li>Your deck keeps a ticket for every card you win on this device.</li>
 <li>Add the machine to your home screen: on an iPhone, Share, then Add to Home Screen; on Android, the browser's menu, then Add to Home screen or Install. <button type="button" class="ck" id="install" hidden>Add it now</button></li>
 <li>Send a song in: paste its YouTube link, choose its card and say why it works for you. You get 2 credits at once, and 10 more if Clive approves it. He reads every one before it can play. Once it is in, every 10 likes on its card earn you 5 more.</li>
+<li>After a song, its card asks what it did for you. Clive reads every answer before anyone else can.</li>
 </ul>
 <p class="pearlrow" hidden><label><input type="checkbox" id="pearl-songs"> Pearls during songs (off to begin with: the song's own words come first)</label></p>
 <p class="note">THE CARDS CARRY THE DEPARTMENT'S OWN WORDS UNTIL CLIVE APPROVES THE SONGS PEOPLE SEND IN.</p>
@@ -331,7 +332,7 @@
 <div class="sheet">
 <h2 id="privacy-h">Privacy</h2>
 <p>No accounts. No email addresses. No cookies. No analytics.</p>
-<p>The server keeps only this: the songs people send in (the link, the card, the message and the nickname), counts against each song (likes and plays; likes also by week, for the chart. Reactions were taken off the machine on 23 December 2026: the numbers already counted are still held, and no new ones are taken), and anonymous codes for free credits (one-time codes, and a note of +5 against a share link's anonymous code when a new player comes through it, gone after 30 days). To slow robots down it keeps a scrambled form of your address for one day, never the address itself. Messages the safety gate holds are kept for Clive to read and are never shown to anyone else. The server also keeps the Department's own song lists and theme settings, which hold nothing about you.</p>
+<p>The server keeps only this: the songs people send in (the link, the card, the message and the nickname), what people say a song did for them (the song, their words and the nickname, shown on its card only if Clive approves it), counts against each song (likes and plays; likes also by week, for the chart. Reactions were taken off the machine on 23 December 2026: the numbers already counted are still held, and no new ones are taken), and anonymous codes for free credits (one-time codes, and a note of +5 against a share link's anonymous code when a new player comes through it, gone after 30 days). To slow robots down it keeps a scrambled form of your address for one day, never the address itself. Messages the safety gate holds are kept for Clive to read and are never shown to anyone else. The server also keeps the Department's own song lists and theme settings, which hold nothing about you.</p>
 <p>Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off, whether you stopped the Christmas snow, that it has warmed up once, the tickets for songs you sent in (so it can collect your credits if Clive approves one, and for its likes), the cards you liked, your set of five, the theme you last chose, whether you turned on pearls during songs, the tickets for the cards you won (the song, the card, the date and a number, the last 30), the days the Daily Draw was last shown to you and last taken, a sealed spin a friend sent you until you open it, the references of your approved songs until it has shown you them, and a secret of its own behind your share links, in its own storage (not a cookie). A share link carries only the song, its card and an anonymous code made from that secret, never anything about you. A sealed spin's link carries only its card, the number of the Department's note and that code. Clearing your browser's data clears them, and you start again with 200 free credits. Which theme advisories you have said yes to is kept only until you close the tab.</p>
 <p>A pearl's Read further link opens Clive's LineSwiper site, only when you press it.</p>
 <p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com). A song starts when your pull wins one, and YouTube's player loads then, never before (a song a friend shared with you starts with your own press). From that moment YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>
@@ -511,7 +512,7 @@
 </ul>
 <!-- end of the song list -->
 <h3>Privacy</h3>
-<p>No accounts, no email addresses, no cookies, no analytics. The server keeps only the songs people send in (the link, the card, the message and the nickname), counts against each song (likes and plays, and the reactions counted before they were taken off), anonymous codes for free credits, and, for one day, a scrambled form of an address to slow robots down. Your own device keeps your credits, your 18+ answer, your likes, your set of five and your deck of tickets.</p>
+<p>No accounts, no email addresses, no cookies, no analytics. The server keeps only the songs people send in (the link, the card, the message and the nickname), what people say a song did for them (the song, their words and the nickname, shown on its card only if Clive approves it), counts against each song (likes and plays, and the reactions counted before they were taken off), anonymous codes for free credits, and, for one day, a scrambled form of an address to slow robots down. Your own device keeps your credits, your 18+ answer, your likes, your set of five and your deck of tickets.</p>
 <p>For adults, 18 or over. It pays out in songs, never money. Gambling help in the UK: <a href="https://www.gamcare.org.uk/" rel="noopener noreferrer">gamcare.org.uk</a>.</p>
 </section>
 </noscript>

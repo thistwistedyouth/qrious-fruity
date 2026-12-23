@@ -21,6 +21,8 @@ require_once __DIR__ . '/gate.php';
 const QF_GENRES = ['sun', 'star', 'moon', 'lovers', 'strength'];
 const QF_MESSAGE_MAX = 125;     // the card holds 125 letters on a phone (tools/library/build.py)
 const QF_NICK_MAX = 24;
+const QF_DID_MAX = 200;         // "What did this one do for you?" (relay 2, leg 6): one short box
+const QF_DID_SHOWN = 3;         // at most three approved ones show on a song's card, newest first
 const QF_LINK_MAX = 300;
 const QF_BODY_MAX = 8192;       // bytes in one request
 const QF_SENDS_A_DAY = 5;       // songs from one address in 24 hours
@@ -165,6 +167,10 @@ function qf_db(): PDO
         // file beside it. If the copy cannot be made the step is not taken, and the machine carries on as it was.
         try { qf_schema_3($db, $v >= 1); } catch (Throwable $e) { /* stays at version 2; the feed and the queue still work */ }
     }
+    if ($v < 4) {
+        // Relay 2, leg 6: "What this song did for me". Copied first, the same way; no copy, no step, and the box answers "off".
+        try { qf_schema_4($db, $v >= 1); } catch (Throwable $e) { /* stays as it was; songs are sent in as before */ }
+    }
     return $db;
 }
 
@@ -248,6 +254,32 @@ function qf_schema_3(PDO $db, bool $copyFirst): void
         $db->exec('ROLLBACK');
         throw $e;
     }
+}
+
+/** Version 4 (relay 2, leg 6, brief 14): ONE ADDITIVE STEP. The queue learns one word, "what": 'song' for a song sent
+    in (every row already there), 'did' for what a song did for someone. No row is changed, nothing renamed or removed.
+    Only from version 3, and only after a dated copy of a database that already holds rows. */
+function qf_schema_4(PDO $db, bool $copyFirst): void
+{
+    if ((int) $db->query('PRAGMA user_version')->fetchColumn() !== 3) { return; }
+    if ($copyFirst && qf_db_copy($db, 'before-version-4') === '') { throw new RuntimeException('no copy, no step'); }
+    $db->exec('BEGIN IMMEDIATE');
+    try {
+        if ((int) $db->query('PRAGMA user_version')->fetchColumn() !== 3) { $db->exec('COMMIT'); return; }
+        $db->exec("ALTER TABLE submissions ADD COLUMN what TEXT NOT NULL DEFAULT 'song'");
+        $db->exec("CREATE INDEX IF NOT EXISTS submissions_did ON submissions (video, what, state)");
+        $db->exec('PRAGMA user_version = 4');
+        $db->exec('COMMIT');
+    } catch (Throwable $e) {
+        $db->exec('ROLLBACK');
+        throw $e;
+    }
+}
+
+/** Can the queue hold what a song did for someone? (The step to version 4 was taken.) */
+function qf_did_ready(): bool
+{
+    return (int) qf_db()->query('PRAGMA user_version')->fetchColumn() >= 4;
 }
 
 /** Version 2 (leg 6, brief 06): ONE ADDITIVE STEP. New tables and two new numbers with a default of 0;
@@ -530,16 +562,19 @@ function qf_secret_ok($s): bool
 
 /* ---------------------------------------------------------------- the work, as functions (the scripts and the tests call these) */
 
-/** A song sent in. Returns [http status, answer]. $who is the salted hash of the sender's address. */
-function qf_submit(array $in, string $who): array
+/** A song sent in. Returns [http status, answer]. $who is the salted hash of the sender's address.
+    $what = 'did' (relay 2, leg 6): what a song did for someone. THE SAME PATH, on purpose, in the same function: the trap,
+    the gate first, the same held queue and limits. It names a song the machine has, not a link, and earns nothing. */
+function qf_submit(array $in, string $who, string $what = 'song'): array
 {
+    $did = $what === 'did';
     // The trap: a field people never see. Anything in it is a robot: say thank you, keep nothing.
     $trap = $in['extra'] ?? '';
     if (!is_string($trap) || trim($trap) !== '') { return [200, ['ok' => true, 'kind' => 'clear', 'filed' => false]]; }
 
-    $link = qf_text($in, 'link', QF_LINK_MAX) ?? '';
-    $genre = qf_text($in, 'genre', 12) ?? '';
-    $raw = qf_text($in, 'message', QF_MESSAGE_MAX) ?? '';
+    $link = $did ? '' : (qf_text($in, 'link', QF_LINK_MAX) ?? '');
+    $genre = $did ? '' : (qf_text($in, 'genre', 12) ?? '');
+    $raw = qf_text($in, 'message', $did ? QF_DID_MAX : QF_MESSAGE_MAX) ?? '';
     $rawNick = qf_text($in, 'nickname', QF_NICK_MAX) ?? '';
 
     // THE GATE FIRST, before anything else is judged: a person in danger gets the safety card
@@ -550,7 +585,8 @@ function qf_submit(array $in, string $who): array
     $gateNick = qf_gate_worst($nick['kind'], qf_gate_check(qf_clean_words($rawNick)));
     $kind = qf_gate_worst($gateMessage, $gateNick);
 
-    $id = qf_video_id($link);
+    $song = $in['song'] ?? '';
+    $id = !$did ? qf_video_id($link) : (is_string($song) && preg_match('/^[A-Za-z0-9_-]{11}$/', $song) ? $song : null);
     if (!in_array($genre, QF_GENRES, true)) { $genre = ''; }
 
     if ($kind !== 'clear') {
@@ -565,13 +601,17 @@ function qf_submit(array $in, string $who): array
             ->execute([time(), $id ?? '', $genre, $message, qf_clean_words($rawNick), $nick['why'],
                        $kind, $gateMessage, $gateNick, qf_gate_rude($message) ? 1 : 0, 'held']);
         $ref = (int) $db->lastInsertId();
+        if ($did && qf_did_ready()) { $db->prepare("UPDATE submissions SET what = 'did' WHERE id = ?")->execute([$ref]); }
         qf_rate_add($who, 'held');
         return [200, ['ok' => true, 'kind' => $kind, 'held' => true, 'stored' => true, 'ref' => 'QF-' . $ref]];
     }
 
     // An ordinary message: now the rest is checked.
-    if ($id === null) { return [400, ['ok' => false, 'error' => 'link', 'kind' => 'clear']]; }
-    if ($genre === '') { return [400, ['ok' => false, 'error' => 'genre', 'kind' => 'clear']]; }
+    if ($did) {
+        if (!qf_did_ready()) { return [503, ['ok' => false, 'error' => 'full', 'kind' => 'clear']]; }
+        if ($id === null || !isset(qf_known_songs()[$id])) { return [404, ['ok' => false, 'error' => 'song', 'kind' => 'clear']]; }
+    } elseif ($id === null) { return [400, ['ok' => false, 'error' => 'link', 'kind' => 'clear']]; }
+    if (!$did && $genre === '') { return [400, ['ok' => false, 'error' => 'genre', 'kind' => 'clear']]; }
     if (qf_gate_len($message) < 2) { return [400, ['ok' => false, 'error' => 'message', 'kind' => 'clear']]; }
     if (!qf_room()) { return [503, ['ok' => false, 'error' => 'full', 'kind' => 'clear']]; }
     $db = qf_db();
@@ -579,6 +619,16 @@ function qf_submit(array $in, string $who): array
         return [503, ['ok' => false, 'error' => 'full', 'kind' => 'clear']];
     }
     if (qf_rate_count($who, 'send') >= QF_SENDS_A_DAY) { return [429, ['ok' => false, 'error' => 'limit', 'kind' => 'clear']]; }
+
+    if ($did) {
+        // Filed for Clive. No code, no ticket: it earns nothing, so nobody writes one to earn.
+        $db->prepare("INSERT INTO submissions (made, video, genre, message, nickname, nick_why, gate, gate_message, gate_nick, rude, state, what)
+                      VALUES (?, ?, '', ?, ?, ?, 'clear', ?, ?, ?, 'waiting', 'did')")
+            ->execute([time(), $id, $message, $nick['shown'], $nick['why'], $gateMessage, $gateNick, qf_gate_rude($message) ? 1 : 0]);
+        $ref = (int) $db->lastInsertId();
+        qf_rate_add($who, 'send');
+        return [200, ['ok' => true, 'kind' => 'clear', 'filed' => true, 'ref' => 'QF-' . $ref, 'nickname' => $nick['shown'], 'nick_why' => $nick['why']]];
+    }
 
     $yt = qf_oembed($id);
     if ($yt['state'] === 'notfound') { return [400, ['ok' => false, 'error' => 'notfound', 'kind' => 'clear']]; }
@@ -597,6 +647,26 @@ function qf_submit(array $in, string $who): array
         'title' => $yt['title'], 'channel' => $yt['channel'],
         'reward' => qf_code_new(QF_SEND_CREDITS, 'send'), 'ticket' => $ticket,
     ]];
+}
+
+/** What a song did for people: at most three, newest first, ONLY ones Clive approved, each read by today's gate again.
+    Words and a nickname, nothing else. */
+function qf_did(array $in): array
+{
+    $song = $in['song'] ?? '';
+    if (!is_string($song) || !preg_match('/^[A-Za-z0-9_-]{11}$/', $song)) { return [400, ['ok' => false, 'error' => 'song']]; }
+    $out = [];
+    if (qf_did_ready()) {
+        $q = qf_db()->prepare("SELECT message, nickname FROM submissions WHERE video = ? AND what = 'did' AND state = 'approved' AND gate = 'clear' ORDER BY decided DESC, id DESC LIMIT 20");
+        $q->execute([$song]);
+        foreach ($q as $r) {
+            $n = qf_gate_nickname((string) $r['nickname']);
+            if (qf_gate_check((string) $r['message']) !== 'clear' || $n['kind'] !== 'clear') { continue; }
+            $out[] = ['words' => $r['message'], 'by' => $n['shown']];
+            if (count($out) === QF_DID_SHOWN) { break; }
+        }
+    }
+    return [200, ['ok' => true, 'song' => $song, 'did' => $out]];
 }
 
 /** Codes and tickets turned into free credits, each once. Leg 6: a ticket for an approved card is kept

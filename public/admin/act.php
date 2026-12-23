@@ -41,6 +41,8 @@ try {
     switch ($do) {
         /* ---------------------------------------------------------------- the queue, as before */
         case 'approve': back(qf_desk_approve($id, $opts + ['themes' => post_list('themes')]), 'waiting');
+        case 'did_approve': back(qf_desk_did_approve($id), 'waiting');
+        case 'did_down': back(qf_desk_did_down($id), 'did');
         case 'reject': back(qf_desk_reject($id), $id ? 'waiting' : '');
         case 'tests': back('tests', 'held', ['n' => qf_desk_reject_tests()]);
         case 'song': back(qf_desk_song((int) ($_POST['song'] ?? 0), $opts), 'library');

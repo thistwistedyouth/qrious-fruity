@@ -50,6 +50,10 @@ for.js          # the FOR panel (spin for, I need) and party mode: fetched by re
 for.css         # their styles: fetched with for.js
 shows.js        # runs the four STRONG themes' jackpot shows: asked for by those themes' own files, which are late themselves
 themes/christmas/present.js  # the wrapped present: fetched by return.js only when a friend's sealed spin is waiting in Christmas (that visit fetches it as the notice opens)
+
+# Relay 2, leg 6 (brief 14, 23 Dec 2026)
+did.js          # "What this song did for me", on the card: fetched by return.js at the first press or key anywhere on the page, never before
+did.css         # its styles: fetched with did.js
 # Honest edge: a visitor who follows a theme's own link, or whose device remembers one of these as its last choice, fetches
 # that one theme and the advisory as the page opens (about 30 KB), for those two kinds of visit. YouTube is still not
 # touched until the advisory is accepted and a song is won.

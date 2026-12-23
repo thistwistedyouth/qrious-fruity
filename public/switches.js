@@ -75,6 +75,7 @@ window.QF_SWITCHES = {
 	dedications: true,    // Send a spin can carry one exact song (off: the card only, as before)
 	party: true,          // party mode: a big plain screen for a room at home
 	jackpot_shows: true,  // the four new themes' jackpot shows (off: the song waits the same few seconds behind the win words)
+	did: true,            // relay 2, leg 6: "What did this one do for you?" on a card, and the approved ones on it
 	// relay 2, leg 2 (brief 10)
 	snow: true            // falling snow in the Christmas theme, and its snowflake key (off: the decorations stay, with settled snow only)
 };

@@ -38,7 +38,7 @@ function qf_desk_approve(int $id, array $o): string
     $q = $db->prepare("SELECT * FROM submissions WHERE id = ? AND state = 'waiting'");
     $q->execute([$id]);
     $s = $q->fetch();
-    if (!$s) { return 'gone'; }
+    if (!$s || ($s['what'] ?? 'song') !== 'song') { return 'gone'; } // what a song did for someone never becomes a song
     if ($s['gate'] !== 'clear' || qf_gate_check((string) $s['message']) !== 'clear' || qf_gate_nickname((string) $s['nickname'])['kind'] !== 'clear') { return 'gate'; }
     if (!preg_match('/^[A-Za-z0-9_-]{11}$/', (string) $s['video'])) { return 'video'; }
     $genre = in_array($o['genre'] ?? '', QF_GENRES, true) ? $o['genre'] : $s['genre'];
@@ -60,6 +60,45 @@ function qf_desk_approve(int $id, array $o): string
         if ($list && $list !== ['mix'] && isset($shelf[$s['video']]) && $shelf[$s['video']]['src'] === 'sent') { qf_desk_edit((string) $s['video'], ['themes' => $list]); }
     }
     return 'approved';
+}
+
+/** Approve what a song did for someone (relay 2, leg 6): only a waiting, gate-clear one, read by today's gate once more.
+    It shows on that song's card, where the newest three show. */
+function qf_desk_did_approve(int $id): string
+{
+    if (!qf_did_ready()) { return 'gone'; }
+    $q = qf_db()->prepare("SELECT * FROM submissions WHERE id = ? AND state = 'waiting' AND what = 'did'");
+    $q->execute([$id]);
+    $s = $q->fetch();
+    if (!$s) { return 'gone'; }
+    if ($s['gate'] !== 'clear' || qf_gate_check((string) $s['message']) !== 'clear' || qf_gate_nickname((string) $s['nickname'])['kind'] !== 'clear') { return 'gate'; }
+    qf_db()->prepare("UPDATE submissions SET state = 'approved', decided = ? WHERE id = ?")->execute([time(), $id]);
+    return 'didon';
+}
+
+/** Take one down: off the card now, and for good. */
+function qf_desk_did_down(int $id): string
+{
+    if (!qf_did_ready()) { return 'gone'; }
+    $q = qf_db()->prepare("UPDATE submissions SET state = 'rejected', decided = ? WHERE id = ? AND what = 'did' AND state = 'approved'");
+    $q->execute([time(), $id]);
+    return $q->rowCount() === 1 ? 'diddown' : 'gone';
+}
+
+/** The approved ones, newest first within each song. 'on' says whether it shows now (the newest three the gate passes today). */
+function qf_desk_did_list(int $limit = 300): array
+{
+    if (!qf_did_ready()) { return []; }
+    $q = qf_db()->prepare("SELECT * FROM submissions WHERE what = 'did' AND state = 'approved' ORDER BY video, decided DESC, id DESC LIMIT ?");
+    $q->execute([$limit]);
+    $out = [];
+    $n = [];
+    foreach ($q as $s) {
+        $ok = $s['gate'] === 'clear' && qf_gate_check((string) $s['message']) === 'clear' && qf_gate_nickname((string) $s['nickname'])['kind'] === 'clear';
+        if ($ok) { $n[$s['video']] = ($n[$s['video']] ?? 0) + 1; }
+        $out[] = $s + ['on' => $ok && $n[$s['video']] <= QF_DID_SHOWN];
+    }
+    return $out;
 }
 
 /** Reject: a waiting one, or a held one once read. It is never shown either way. */
