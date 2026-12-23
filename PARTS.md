@@ -38,7 +38,7 @@ THIS REPO IS PUBLIC, so anyone can read these files. A part made of Clive's own 
 
 | Part | What it does | Files | Needs | Watch for |
 |---|---|---|---|---|
-| The YouTube player in privacy mode | A song plays in its own screen, never by itself, nothing laid over it; a Dark song asks first and ends with a support line | `public/player.js` | YouTube's nocookie player | YouTube's own player does set things on the device: say so in a site's promise |
+| The YouTube player in privacy mode | A won song plays in its own screen by itself once the player is in full view (the pull is the press), with a "Tap to play" key beside it if the browser holds it back; nothing laid over it; a Dark song asks first and ends with a support line | `public/player.js` | YouTube's nocookie player | YouTube's own player does set things on the device: say so in a site's promise |
 | The 18+ door | Asked once before the page paints, the answer kept on the device | `public/door.js` | Nothing | |
 | The theme engine | One machine, many costumes: a theme changes the reel symbols, their names, the jackpot's name, the display words and the song list, while the cards underneath stay the same. A key, a panel, curtains, theme links, and a theme that opens by itself in season | `public/themes.js`, `public/themes/<id>/theme.js` and `theme.css`, `tools/library/build_theme.py` | Nothing on the server | `themes.js` goes in the page's head, not deferred. Every theme word goes through the gate tests |
 | The Daily Draw and the deck | One free draw a day, the cards a device has won, a sealed spin to send a friend | `public/return.js`, `public/deck.js`, `public/notes.js` | Nothing on the server for the draw | A friend sees only the Department's notes, never typed words |

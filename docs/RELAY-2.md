@@ -35,6 +35,20 @@ A leg starts the next one with the same baton. If it cannot start a new session,
 3. YOUTUBE LINKS. The privacy note and the terms link to YouTube's Terms of Service (https://www.youtube.com/t/terms) and Google's Privacy Policy (https://policies.google.com/privacy).
 4. NO SCRAPING. New line: "Song lists come from links Clive pastes, his own lists, or YouTube's official API. Nothing reads YouTube's pages by program."
 5. OFFICIAL UPLOADS FIRST: the artist's own channel or label. If only a fan's upload exists, leave the song out or mark it for Clive.
+6. THE PULL IS THE PRESS (added 23 Dec 2026, between legs 2 and 3; done in brief `docs/steps/10b-the-pull-is-the-press.md`). "click to play" becomes: "a song starts when you pull the lever or press Spin, and YouTube's player loads then, never before." See the next section: every later leg keeps it.
+
+## The pull is the press: Clive's change between legs 2 and 3 (EVERY LATER LEG KEEPS THIS)
+"Can the fruit machine just play the video straight away after a win? I am not sure the curtains and play button help the flow." (Clive, 23 Dec 2026. "My yes covers the rule change.")
+1. After a win, the song plays by itself. The pull is the press. YouTube's player loads behind the curtains, they open as soon as it is ready, and the song is started once the player is in full view, never before.
+2. The waits are cut: no fixed 1.2 second minimum, about half a second after the reels settle, the curtains open in about 0.4 seconds. A quick fade under Less motion.
+3. The pause for Dark songs stays ("Play it, or spin again for free"), and so does the advisory for STRONG themes (leg 4). Pressing yes on a Dark song plays it at once.
+4. If the browser blocks it and the song has not started about 2 seconds after the curtains open, "Tap to play" shows beside the player, never over it.
+5. When a nudge is lit after a wildcard, the visitor gets about 4 seconds to use it, then the song plays. The "Play it" key stays for anyone who does not want to wait.
+6. A song opened from a shared link or the deck still waits for a press.
+7. The rule in `CLAUDE.md` and the privacy note say: a song starts when you pull the lever or press Spin, and YouTube's player loads then. No words on the site tell people to press play.
+8. In party mode (leg 5), one pull starts the next song straight away.
+
+HOW IT IS BUILT, for later legs (`public/player.js`): a win sets `now.auto = true`, and only then is the player told to play, after the curtains have gone. ANYTHING A LATER LEG ADDS THAT PUTS A SONG ON THE SCREEN WITHOUT A PULL (a shared link, the deck, a dedication opened from a link) MUST LEAVE `auto` FALSE, so it waits for a press. A sealed spin or a dedication that the friend opens with a press and that spins the reels is a pull like any other. Leg 4's advisory comes before the theme opens, so no STRONG song can win, load or start before the visitor has said yes this visit. A theme's own jackpot show still plays before the curtains (`jackwait`), then the song starts by itself. Clive tests it on his own phone at the stop: it is on the checklist.
 
 ## The legs
 | Leg | What | Model | State |
@@ -206,7 +220,7 @@ AGE-RESTRICTED VIDEOS usually will not play outside YouTube. If one fails, the f
 - "I NEED...": the FOR key grows a second row: CALM, COURAGE, A LAUGH, A CRY, COMPANY. It tilts half the card wins, as FOR does now, inside the open theme. The words say it is a tilt, not a promise. It is a choice of songs, never advice. A CRY keeps the Dark note and the Samaritans line.
 - THEME JACKPOTS: each theme's own full show, about eight seconds, nothing flashing, skipped by a tap.
 - DEDICATIONS: from a card, "Send this exact song": a sealed spin that carries the song and one of the Department's notes. Still no typed notes (card 12 stays shut). If the theme is STRONG, the friend sees the advisory first.
-- PARTY MODE: a big, simple screen for a room at home: large reels, one lever, no panels. When a song ends, the lever glows and one press starts the next. It never plays by itself. One line in its panel: "For friends at home. YouTube does not allow public screenings."
+- PARTY MODE: a big, simple screen for a room at home: large reels, one lever, no panels. When a song ends, the lever glows and one pull starts the next song straight away (Clive's change, 23 Dec 2026: the pull is the press). Nothing starts without a pull. One line in its panel: "For friends at home. YouTube does not allow public screenings."
 - Christmas extra, if time allows: a sealed spin sent in the Christmas theme arrives as a present under the tree.
 
 ---
@@ -221,7 +235,7 @@ AGE-RESTRICTED VIDEOS usually will not play outside YouTube. If one fails, the f
 - `PARTS.md`, `STATUS.md`, the project diary, and the qriouscoding.com diary by that repo's own rules.
 
 ## THE ONE STOP: what to ask Clive, with a link for each
-1. Five minutes on your phone, sound on, starting at https://qriousfruity.com/christmas. What is not fun?
+1. Five minutes on your phone, sound on, starting at https://qriousfruity.com/christmas. What is not fun? WHILE YOU ARE THERE: does the song start by itself after a pull, or does your phone ask for "Tap to play"? If you tap it and the song still does not start, say so (brief 10b).
 2. Open your desk. Is it easy to add a song? Try pasting three links.
 3. Listen to the songs marked LISTEN FIRST. Bin any you do not want, on the desk.
 4. The banners and advisories: right tone?

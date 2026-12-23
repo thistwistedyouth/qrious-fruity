@@ -1,11 +1,17 @@
 /* Qrious Fruity: the player and the card (leg 3, brief 03; docs/PLAN.md section 5).
    A win's song plays in the cabinet's own screen, in YouTube's own player in privacy mode (youtube-nocookie.com).
-   It never plays by itself: the visitor presses YouTube's play. Nothing is ever laid over the player, and the
+   THE PULL IS THE PRESS (brief 10b, Clive, 23 Dec 2026): after a win the song starts by itself. YouTube's player
+   loads behind the closed curtains, the curtains open as soon as it is ready, and only when the player is in full
+   view is it told to play, never before. If the browser holds the song back, a "Tap to play" key shows in the song
+   bar beside the player about two seconds later, never over it. Nothing is ever laid over the player, and the
    song is never cut short except by the visitor's own Skip, which is one tap and free, or by the visitor's own
    SPIN, which takes the song away and turns the reels again (brief 07b).
+   ANYTHING THAT PUTS A SONG ON THE SCREEN WITHOUT A PULL (a shared link, the deck, if a later leg adds one) must
+   leave now.auto false, so that song waits for a press. Today only a win puts a song on the screen.
 
-   THE ORDER: the reels settle, the curtains come down over the screen with the song's name, "WARMING THE
-   VALVES..." while YouTube's player loads behind them, then the curtains open. A Dark song asks first:
+   THE ORDER: the reels settle, half a second later the curtains come down over the screen with the song's name,
+   "WARMING THE VALVES..." while YouTube's player loads behind them, then the curtains open (0.4 seconds, a quick
+   fade under Less motion) and the song starts. A lit NUDGE gets about four seconds first. A Dark song asks first:
    "This one sits with something heavy. Play it, or spin again for free." When the song ends, or is skipped,
    the tarot card pops out and flips over (a fade under Less motion), and is read out to screen readers.
    After a Dark song the Samaritans line sits under the card. The last card peeks at the foot of the machine
@@ -43,6 +49,9 @@ var CARDS = {
 };
 var DARK_WORDS = 'This one sits with something heavy. Play it, or spin again for free.';
 var HELP_WORDS = 'If this stirred something, Samaritans are there day or night on 116 123 (UK). This machine is not a support service.';
+// The waits, in thousandths of a second (brief 10b): after the reels settle; for a lit nudge; the curtains opening
+// (style.css .drape is .4s); the fade under Less motion; and how long the song has to start before "Tap to play".
+var SETTLE = 500, NUDGE_WAIT = 4000, OPEN_MS = 450, FADE_MS = 400, TAP_AFTER = 2000;
 var TILT = 'rotate(-1.5deg)'; // the card sits a little crooked, as in the mock (style.css .tarot)
 
 var cabinet = $('machine'), reels = $('reels'), winline = $('winline'), rest = $('rest'), spinKey = $('spin'), nudgeKey = $('nudge');
@@ -75,8 +84,8 @@ function moodLine(song, kind) {
 }
 
 /* ---------------------------------------------------------------- what is happening now */
-// now = { song, kind, phase: 'waiting' | 'curtains' | 'playing' | 'card', failed }
-var now = null, timer = 0, loadTimer = 0, listenTimer = 0, frame = null, heard = false, opened = false, playing = false;
+// now = { song, kind, phase: 'waiting' | 'curtains' | 'playing' | 'card', failed, auto: starts by itself (a win) }
+var now = null, timer = 0, loadTimer = 0, listenTimer = 0, tapTimer = 0, frame = null, heard = false, opened = false, playing = false, started = false;
 // The player's own clock: { at: seconds, when: Date.now() } from its last message (leg 6, hot moments).
 var clock = null;
 function songTime() {
@@ -84,14 +93,15 @@ function songTime() {
 	return clock.at + (playing ? (Date.now() - clock.when) / 1000 : 0);
 }
 
-function clearTimers() { clearTimeout(timer); clearTimeout(loadTimer); clearInterval(listenTimer); }
+function clearTimers() { clearTimeout(timer); clearTimeout(loadTimer); clearTimeout(tapTimer); clearInterval(listenTimer); }
 
 // Take the player away entirely, so the song stops and nothing is left behind.
 function tearDown() {
 	clearTimers();
 	if (frame) { try { frame.src = 'about:blank'; } catch (e) { /* already gone */ } frame.remove(); }
-	frame = null; heard = false; opened = false; playing = false; clock = null;
+	frame = null; heard = false; opened = false; playing = false; started = false; clock = null;
 	tv.textContent = '';
+	playit.textContent = 'Play it';
 	stage.hidden = true;
 	curtains.hidden = false;
 	curtains.className = 'curtains';
@@ -106,24 +116,36 @@ document.addEventListener('qf:win', function (e) {
 	if (!d.song) return;
 	if (now && now.phase === 'card') return; // never happens: the reels wait while a card is out
 	tearDown();
-	now = { song: d.song, kind: d.out ? d.out.kind : 'genre', phase: 'waiting', failed: false };
+	now = { song: d.song, kind: d.out ? d.out.kind : 'genre', phase: 'waiting', failed: false, auto: true };
 	QF.machine.pause(true);
 	cabinet.classList.add('songon');
 	songbar.hidden = false;
 	songname.textContent = credit(d.song);
-	// After a wildcard the NUDGE may be lit (free): the song waits for "Play it", so the gift is not snatched away.
+	var go = on('player') ? openStage : finish;
+	// After a wildcard the NUDGE may be lit (free): the visitor gets about four seconds to use it, then the song plays.
+	// "Play it" is there for anyone who does not want to wait.
 	if (nudgeKey && !nudgeKey.disabled && nudgeKey.classList.contains('lit')) {
 		playit.hidden = false;
+		timer = setTimeout(go, NUDGE_WAIT);
 		return;
 	}
-	if (!on('player')) { timer = setTimeout(finish, reduced() ? 900 : 1500); return; }
-	timer = setTimeout(openStage, (reduced() ? 900 : 1500) + showWait(d.song, now.kind));
+	timer = setTimeout(go, SETTLE + showWait(d.song, now.kind));
+});
+// A press on the lit NUDGE starts the four seconds again, so the song never arrives while the reel is still dropping.
+// The nudge's own win (qf:win, nudged) then takes over.
+if (nudgeKey) nudgeKey.addEventListener('click', function () {
+	if (!now || now.phase !== 'waiting' || playit.hidden) return;
+	clearTimeout(timer);
+	timer = setTimeout(on('player') ? openStage : finish, NUDGE_WAIT);
 });
 // A free respin or any other spin clears whatever was on the screen.
 document.addEventListener('qf:spin', function () { if (now && now.phase !== 'card') { tearDown(); now = null; } });
 
 playit.addEventListener('click', function () {
-	if (!now || now.phase !== 'waiting') return;
+	if (!now) return;
+	// "Tap to play": the browser held the song back, so this press asks again, and the player takes the focus.
+	if (now.phase === 'playing') { command('playVideo'); if (frame) frame.focus(); return; }
+	if (now.phase !== 'waiting') return;
 	if (!on('player')) { finish(); return; }
 	openStage();
 });
@@ -150,7 +172,7 @@ function openStage() {
 	skipKey.hidden = false;
 	songname.textContent = credit(now.song);
 	if (now.song.dark && on('dark_note')) {
-		note(DARK_WORDS, 'Open the curtains');
+		note(DARK_WORDS, 'Play it');
 		speak(moodLine(now.song, now.kind) + ' ' + credit(now.song) + '. ' + DARK_WORDS);
 		cOpen.focus();
 		return;
@@ -187,7 +209,6 @@ function load() {
 	cWait.hidden = false;
 	cWait.textContent = waitWords(song).toUpperCase() + '...';
 	speak(waitWords(song) + '. ' + credit(song) + '.');
-	now.loadAt = Date.now();
 	var q = ['enablejsapi=1', 'playsinline=1', 'rel=0', 'origin=' + encodeURIComponent(location.origin)];
 	if (song.start > 0) q.push('start=' + Math.floor(song.start));
 	var f = document.createElement('iframe');
@@ -237,7 +258,7 @@ window.addEventListener('message', function (e) {
 		command('addEventListener', ['onStateChange']);
 		command('addEventListener', ['onError']);
 	}
-	if (d.event === 'onReady' || d.event === 'initialDelivery') { if (!opened) openSoon(); }
+	if (d.event === 'onReady' || d.event === 'initialDelivery') { if (!opened) openCurtains(); }
 	else if (d.event === 'onStateChange') changed(d.info);
 	else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') changed(d.info.playerState);
 	if (d.event === 'infoDelivery' && d.info && typeof d.info.currentTime === 'number' && isFinite(d.info.currentTime)) clock = { at: Math.max(0, d.info.currentTime), when: Date.now() };
@@ -248,7 +269,9 @@ window.addEventListener('message', function (e) {
 function changed(state) {
 	if (!now || (now.phase !== 'playing' && now.phase !== 'curtains')) return;
 	if (state === 1 && !playing) {
-		playing = true;
+		playing = true; started = true;
+		clearTimeout(tapTimer);
+		if (now.phase === 'playing') playit.hidden = true; // "Tap to play" is no longer needed
 		if (clock) clock.when = Date.now();
 		if (!opened) openCurtains();
 		emit('qf:song', { song: now.song, state: 'playing' });
@@ -262,12 +285,7 @@ function changed(state) {
 	}
 }
 
-// The curtains stay closed for at least 1.2 seconds, so the valves are seen warming even when YouTube is quick.
-function openSoon() {
-	if (!now || opened) return;
-	clearTimeout(loadTimer);
-	loadTimer = setTimeout(openCurtains, Math.max(0, 1200 - (Date.now() - (now.loadAt || 0))));
-}
+// The curtains open the moment the player is ready (brief 10b: the fixed 1.2 second wait is gone).
 function openCurtains() {
 	if (!now || opened) return;
 	opened = true;
@@ -277,22 +295,35 @@ function openCurtains() {
 	cNote.hidden = true;
 	var still = !on('curtains') || reduced();
 	curtains.classList.add(still ? 'fade' : 'open');
-	var hadFocus = document.activeElement;
+	var hadFocus = document.activeElement, mine = now;
 	setTimeout(function () {
-		if (!now || now.phase !== 'playing') return;
+		if (now !== mine || now.phase !== 'playing') return;
 		curtains.hidden = true; // gone, so nothing sits over the player
 		if (frame && (!hadFocus || hadFocus === document.body || stage.contains(hadFocus))) frame.focus();
-	}, still ? 400 : 1100);
-	speak('The curtains are open: ' + credit(now.song) + '. Press play on YouTube\'s player. Skip is free.');
+		// The player is in full view: now, and never before, the song is told to start. The pull was the press.
+		if (!mine.auto || started) return;
+		command('playVideo');
+		clearTimeout(tapTimer);
+		tapTimer = setTimeout(function () { if (now === mine && now.phase === 'playing' && !started) tapToPlay(); }, TAP_AFTER);
+	}, still ? FADE_MS : OPEN_MS);
+	speak('The curtains are open: ' + credit(now.song) + (now.auto ? '. It starts by itself.' : '. Press play on YouTube\'s player.') + ' Skip is free.');
 	emit('qf:song', { song: now.song, state: 'ready' });
+}
+
+// The browser held the song back: a key in the song bar, beside the player and never over it.
+function tapToPlay() {
+	playit.textContent = 'Tap to play';
+	playit.hidden = false;
+	speak('The song has not started. Press Tap to play, or press play on YouTube\'s player.');
 }
 
 function failed(code) {
 	if (!now || now.phase === 'card') return;
 	emit('qf:song', { song: now.song, state: 'failed', code: code });
 	if (frame) frame.remove();
-	frame = null; heard = false; opened = false; playing = false;
+	frame = null; heard = false; opened = false; playing = false; started = false;
 	tv.textContent = '';
+	playit.hidden = true; playit.textContent = 'Play it';
 	clearTimers();
 	now.phase = 'curtains';
 	now.failed = true;

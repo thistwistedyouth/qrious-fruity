@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <script src="switches.js?v=9"></script>
 <script src="door.js?v=2"></script>
 <!-- the theme engine (relay 2, leg 1). Here in the head so the theme that is to open (a theme link, your last choice,
@@ -27,15 +27,15 @@
 <script src="themes.js?v=2"></script>
 <script src="library.js?v=4" defer></script>
 <script src="machine.js?v=10" defer></script>
-<script src="player.js?v=11" defer></script>
+<script src="player.js?v=12" defer></script>
 <!-- the life (leg 4): the Fly By Words pieces a first visit needs, on a small stand-in for their contract, then the life and the sound.
      Ten more pieces are fetched by life.js at the first pull (relay 2, leg 1; tools/late-load.txt). -->
 <script src="fx/lvm-lite.js?v=4" defer></script>
 <script src="fx/backdrop-paint.js?v=4" defer></script>
 <script src="fx/words-ledticker.js?v=4" defer></script>
 <!-- the Department's nuggets for the advisory display (leg 7): the moment picks them -->
-<script src="nuggets.js?v=7" defer></script>
-<script src="life.js?v=10" defer></script>
+<script src="nuggets.js?v=8" defer></script>
+<script src="life.js?v=11" defer></script>
 <script src="sound.js?v=5" defer></script>
 <!-- the server (leg 5): the safety gate first, then the feed, the free-credit codes and the three safety cards.
      The send panel itself (send-panel.js) is fetched when it is opened. -->
@@ -168,7 +168,7 @@
 <p class="cwait" id="c-wait" hidden>WARMING THE VALVES...</p>
 <div class="cnote" id="c-note" hidden>
 <p id="c-note-words">This one sits with something heavy. Play it, or spin again for free.</p>
-<div class="cnotekeys"><button type="button" class="copen" id="c-open">Open the curtains</button><button type="button" class="crespin" id="c-respin">Spin again, free</button></div>
+<div class="cnotekeys"><button type="button" class="copen" id="c-open">Play it</button><button type="button" class="crespin" id="c-respin">Spin again, free</button></div>
 </div>
 </div>
 </div>
@@ -198,7 +198,7 @@
 <p class="rline">Hit reactions freely - Counted not tracked.</p>
 </div>
 <div class="led advisory" id="advisory">
-<div class="run slow"><span>DEPARTMENT ADVISORY &#9670; EVERY PULL WINS A SONG. PRESS PLAY ON THE SCREEN. SKIP IS FREE. &#9670; GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL. &#9670; THE HOUSE ALWAYS GIVES. &#9670; JACKPOTS ARE PAID IN GOOSEBUMPS. &#9670; </span><span aria-hidden="true">DEPARTMENT ADVISORY &#9670; EVERY PULL WINS A SONG. PRESS PLAY ON THE SCREEN. SKIP IS FREE. &#9670; GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL. &#9670; THE HOUSE ALWAYS GIVES. &#9670; JACKPOTS ARE PAID IN GOOSEBUMPS. &#9670; </span></div>
+<div class="run slow"><span>DEPARTMENT ADVISORY &#9670; EVERY PULL WINS A SONG. IT PLAYS ON THE SCREEN. SKIP IS FREE. &#9670; GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL. &#9670; THE HOUSE ALWAYS GIVES. &#9670; JACKPOTS ARE PAID IN GOOSEBUMPS. &#9670; </span><span aria-hidden="true">DEPARTMENT ADVISORY &#9670; EVERY PULL WINS A SONG. IT PLAYS ON THE SCREEN. SKIP IS FREE. &#9670; GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL. &#9670; THE HOUSE ALWAYS GIVES. &#9670; JACKPOTS ARE PAID IN GOOSEBUMPS. &#9670; </span></div>
 </div>
 <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
@@ -319,7 +319,7 @@
 <li>Pull the lever, press SPIN, or press Space. Every pull wins a song.</li>
 <li>Now and then the HOLD keys or the NUDGE light up. They are a small gift, never a must.</li>
 <li>The reels land on a tarot card: The Sun (happy), The Star (truth), The Moon (dark), The Lovers (love) or Strength (fight).</li>
-<li>The song plays in the screen when you press play. Skip is free. Then a card pops out with a message about that song.</li>
+<li>The song plays in the screen by itself: your pull is the press. If your browser holds it back, a Tap to play key appears beside the player. Skip is free. Then a card pops out with a message about that song.</li>
 <li>Not the one for today? Press SPIN while the song is on and the reels turn again. That is a pull like any other, and that song's card stays in the machine.</li>
 <li>Some songs sit with something heavy. Those ask first, and you can spin again for free instead.</li>
 <li>Credits are free. You start with 200 and get 5 more each day, up to 200 held. They are never sold, and nothing here is worth money.</li>
@@ -352,7 +352,7 @@
 <p>The server keeps only this: the songs people send in (the link, the card, the message and the nickname), counts against each song (reactions, likes and plays; a reaction in the 5 second slot of the song it was pressed in, and Hit My Core also by week, for the chart), and anonymous codes for free credits (one-time codes, and a note of +5 against a share link's anonymous code when a new player comes through it, gone after 30 days). To slow robots down it keeps a scrambled form of your address for one day, never the address itself. Messages the safety gate holds are kept for Clive to read and are never shown to anyone else.</p>
 <p>Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off, whether you stopped the Christmas snow, that it has warmed up once, the tickets for songs you sent in (so it can collect your credits if Clive approves one, and for its likes), the cards you liked, your set of five, the theme you last chose, whether you turned on pearls during songs, the tickets for the cards you won (the song, the card, the date and a number, the last 30), the days the Daily Draw was last shown to you and last taken, a sealed spin a friend sent you until you open it, the references of your approved songs until it has shown you them, and a secret of its own behind your share links, in its own storage (not a cookie). A share link carries only the song, its card and an anonymous code made from that secret, never anything about you. A sealed spin's link carries only its card, the number of the Department's note and that code. Clearing your browser's data clears them, and you start again with 200 free credits.</p>
 <p>A pearl's Read further link opens Clive's LineSwiper site, only when you press it.</p>
-<p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com), and only when you press play. Once you press play, YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>
+<p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com). A song starts when you pull the lever or press Spin, and YouTube's player loads then, never before (a song that sits with something heavy asks first). From that moment YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>
 <p>By playing a song here you also agree to <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer">YouTube's Terms of Service</a>, and <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google's Privacy Policy</a> covers what its player does. Credits are never given for watching, liking or subscribing on YouTube.</p>
 <a class="close" href="#machine">Close</a>
 </div>

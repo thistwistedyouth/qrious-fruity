@@ -36,6 +36,7 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 2026-12-23: "Could you decorate the fruit machine and give it a real Xmas theme? Can you make it snow?"
 - 2026-12-23: Starting relay 2: "GO FAST onto the live site: nobody is using it yet. Held to SAFE rules: the safety gate, the lock on the desk, and credits never sold." "Stop only at the one stop after leg 6, give me the checklist, and wait for my reply." "Pasting this is my standing yes, including the rule changes listed in RELAY-2.md." (The five rule changes are now in `CLAUDE.md`.)
 - 2026-12-23: His Christmas pictures: "The attached pictures have plain grey backgrounds. Cut each one out cleanly before using it." (Six arrived; the cut-outs are in `art-in/cut/`.)
+- 2026-12-23: The song plays straight after a win. "Can the fruit machine just play the video straight away after a win? I am not sure the curtains and play button help the flow." The pull is the press; his eight points are in `docs/RELAY-2.md` ("The pull is the press"). "My yes covers the rule change." "I will test it on my phone at the stop."
 
 ## Made for him with brief 07b, between legs 7 and 8 (each easy to undo; the why is in `docs/steps/07b-credits-200-spin-during-a-song.md`)
 - 200 is both the start and the most a device can hold; the 5 a day and every other way to earn are unchanged.
@@ -172,3 +173,9 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 2: Christmas sounds, made in code: sleigh bells for a pull (in the coin's place), a soft bell for a win, a cracker's snap for Strength, a peal for the jackpot. The reel ticks stay. The mute key governs them.
 - Leg 2: the jackpot show and the sounds load at the first press or key (`tools/late-load.txt`), so the first load is 484 KB of 500. If someone's very first press is the pull itself, that one pull may ring the usual coin.
 - Leg 2: 21 new Christmas ticker lines (28 in all), all through both gates. The winter frost stays on in Christmas. No change to the database, the gate's phrases or `tools/check.sh`.
+- Brief 10b (the pull is the press): "Tap to play" is the pink key in the song bar, under the player and beside Skip. Pressing it asks the player again and moves the focus to the player, so YouTube's own play is the next thing a keyboard reaches.
+- Brief 10b: the Dark note's yes key now reads "Play it" (it read "Open the curtains"), to match its own words.
+- Brief 10b: a press on the lit NUDGE starts the four seconds again, so the song never arrives while the reel is still dropping.
+- Brief 10b: Christmas's Sixpence show still plays before the curtains; with the shorter wait it is about four and three quarter seconds (it was five and a half).
+- Brief 10b: the advisory line "STIMULUS DELIVERED. PRESS PLAY ON THE SCREEN." became "STIMULUS DELIVERED. EYES ON THE SCREEN."
+- Brief 10b: nothing plays from a shared link or the deck today (they deal a card), so point 6 needed no build; the player carries a mark (`auto`) so a later leg cannot start such a song by accident.

@@ -47,7 +47,7 @@ THE JACKPOT, about one spin in forty: three gold Ren symbols. It plays a Ren son
 ## 5. The win
 1. The reels burst into stars (`exits/stars.js` from Fly By Words) and the cabinet's colour mood changes to the genre.
 2. For a Dark song, a content note first: "This one sits with something heavy. Play it, or spin again for free." A free respin costs nothing.
-3. The screen opens like curtains onto the song: YouTube's player, privacy mode, click to play, never covered. Skip is one tap and costs nothing.
+3. The screen opens like curtains onto the song: YouTube's player, privacy mode, never covered. The song starts by itself once the player is in full view: the pull is the press (changed 23 Dec 2026, brief 10b; it was click to play). Skip is one tap and costs nothing.
 4. The lights pulse to the song's tempo. YouTube's player cannot be listened to by the page (qrious-therapy found this), so every song in the library stores its BPM, and the neon breathes to that, starting when the player says it is playing.
 5. The crowd's hot moments: the reactions people press are counted in 5 second buckets; when a later player reaches the song's hottest moment, confetti and stars go off, as on qrioustherapy.com.
 6. When the song ends (or Skip), the tarot card pops out: it flips over in 3D, the genre's arcana on the back, the message writing itself on the front in a Fly By Words words style (Stars, or `words-neon.js` if Stars will not copy cleanly), signed with the nickname. Keys: Like, React, Share, Spin again. Closing it turns it to dust (`exits/dust.js`).
