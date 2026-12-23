@@ -252,6 +252,22 @@ const themeWords = [], themeMessages = [], themeFacts = [];
       if (!mine || mine !== plays) themeFacts.push('The ' + t.name + ' theme plays ' + plays + ' songs but holds ' + mine + '.');
     }
   });
+  // ADDED in relay 2, leg 5: EVERY THEME WITH A SHOW DRAWS IT. Each late.js that hands a show to public/shows.js is run
+  // with a stand-in canvas at every half second of its eight, and its name goes through both gates.
+  win.QF_SHOWS = {};
+  folders.forEach((d) => {
+    const f = path.join(dir, d, 'late.js');
+    if (!fs.existsSync(f) || !/QF_SHOWS/.test(fs.readFileSync(f, 'utf8'))) return;
+    vm.runInContext(fs.readFileSync(f, 'utf8'), box);
+    const show = win.QF_SHOWS[d];
+    if (!show || !show.name || typeof show.draw !== 'function') { themeFacts.push('public/themes/' + d + '/late.js has no jackpot show to give.'); return; }
+    themeWords.push(show.name);
+    if (!(T.get(d).jackwait >= 6000 && T.get(d).jackwait <= 8000)) themeFacts.push('The ' + d + ' theme does not wait for its own jackpot show (jackwait).');
+    let bad = '';
+    const pen = new Proxy({}, { set: () => true, get: () => (...a) => { if (a.some((v) => typeof v === 'number' && !isFinite(v))) bad = 'a number that is not one'; if (typeof a[0] === 'string' && a.length <= 4 && /^[A-Z ,.!?']+$/.test(a[0]) && themeWords.indexOf(a[0]) < 0) themeWords.push(a[0]); return { addColorStop: nothing }; } });
+    try { for (let t = 0; t <= 12; t += 0.5) [[1100, 700], [330, 260]].forEach((z) => show.draw(pen, z[0], z[1], t)); } catch (e) { bad = e.message; }
+    if (bad) themeFacts.push('The ' + d + ' theme\'s jackpot show would break: ' + bad + '.');
+  });
   // THE USUAL MIX NEVER PLAYS A THEME'S SONG, AND NEVER A STRONG ONE
   const mixed = T.songs('mix');
   if (mixed.some((x) => x.strong || (x.themes.length && x.themes.indexOf('mix') < 0))) themeFacts.push('The usual mix would play a song that belongs only to a theme, or a STRONG one.');

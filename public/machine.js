@@ -404,6 +404,7 @@ function setMisses(n) { state.miss = Math.max(0, Math.min(3, n)); save(); drawLi
 // After a miss, one small gift may light: the NUDGE on about 1 miss in 4 (it always wins), or else, about as often,
 // the HOLD keys (they choose the card of the next win, never its chance). A hold that is on stays on until the win.
 function afterMiss(out) {
+	if (root.classList.contains('party')) { unlight(); return null; } // party mode has one lever and no other keys (relay 2, leg 5)
 	if (hold >= 0) { lit = 'holds'; drawHolds(); return { shown: 'Reel ' + (hold + 1) + ' is held: your next win will be ' + reelName(view[hold][1]) + '.', more: '' }; }
 	if (on('nudge') && nudgeKey && out.rescue) {
 		lit = 'nudge';
@@ -504,7 +505,7 @@ function spin(opts) {
 	// set of five's jackpot, a spin the machine gives back. A held reel chooses the card of the next win, not its chance.
 	var d = O.draw({ misses: misses(), hold: held, wish: card, tilt: tilt, sure: free, genre: GENRES[opts.genre] ? opts.genre : '', jackpot: !!opts.jackpot }, rand);
 	var out = { faces: d.faces, kind: d.kind, genre: d.genre, three: d.three, win: d.win, rescue: !!d.rescue };
-	var song = out.win ? QF.pickSong(out) : null;
+	var song = out.win ? (free && opts.song) || QF.pickSong(out) : null; // opts.song: a dedication, the exact song a friend chose (relay 2, leg 5)
 	// On a miss the rows above and below are three different cards too, so no line anywhere looks like a win that got away.
 	var above = out.win ? null : shuffled(TAROT), below = out.win ? null : shuffled(TAROT);
 	reelsBox.setAttribute('aria-label', 'Three reels turning');
@@ -630,7 +631,7 @@ document.addEventListener('keydown', function (e) {
 	if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
 	var t = e.target;
 	if (t && t !== document.body && t !== document.documentElement && t !== cabinet && t.closest && t.closest('a,button,input,textarea,select,summary,[contenteditable],[tabindex]')) return;
-	if (!doorOpen() || document.querySelector('.panel:target, .set:target, .chart:target') || document.querySelector('.deal:not([hidden])')) return;
+	if (!doorOpen() || document.querySelector('.panel:target, .set:target, .chart:target') || document.querySelector('.deal:not([hidden]):not(.side)')) return; // the card in a computer's column is part of the page: Space still spins
 	e.preventDefault();
 	spin();
 });

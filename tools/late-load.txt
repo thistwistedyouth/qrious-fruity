@@ -44,6 +44,12 @@ ren/            # the Ren theme link's own page: opened from a link, then it han
 webby/          # the Chris Webby theme link's own page
 electric-six/   # the Electric Six theme link's own page
 comedy/         # the Comedy theme link's own page
+
+# Relay 2, leg 5 (brief 13, 23 Dec 2026): "I need...", party mode, the jackpot shows and the Christmas present.
+for.js          # the FOR panel (spin for, I need) and party mode: fetched by return.js when the FOR key is pressed (or from a link to #need or #party)
+for.css         # their styles: fetched with for.js
+shows.js        # runs the four STRONG themes' jackpot shows: asked for by those themes' own files, which are late themselves
+themes/christmas/present.js  # the wrapped present: fetched by return.js only when a friend's sealed spin is waiting in Christmas (that visit fetches it as the notice opens)
 # Honest edge: a visitor who follows a theme's own link, or whose device remembers one of these as its last choice, fetches
 # that one theme and the advisory as the page opens (about 30 KB), for those two kinds of visit. YouTube is still not
 # touched until the advisory is accepted and a song is won.

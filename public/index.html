@@ -20,23 +20,23 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css?v=14">
-<script src="switches.js?v=10"></script>
+<script src="switches.js?v=11"></script>
 <script src="door.js?v=2"></script>
 <!-- the theme engine (relay 2, leg 1). Here in the head so the theme that is to open (a theme link, your last choice,
      Christmas in season, or the usual mix) can ask for its own file before the reels are drawn. -->
-<script src="themes.js?v=5"></script>
+<script src="themes.js?v=6"></script>
 <script src="library.js?v=4" defer></script>
 <!-- the odds, in one small place (brief 11b): chosen first, and tested 10,000 times on every save -->
 <script src="odds.js?v=1" defer></script>
-<script src="machine.js?v=11" defer></script>
-<script src="player.js?v=13" defer></script>
+<script src="machine.js?v=12" defer></script>
+<script src="player.js?v=14" defer></script>
 <!-- the life (leg 4): the Fly By Words pieces a first visit needs, on a small stand-in for their contract, then the life and the sound.
      Ten more pieces are fetched by life.js at the first pull (relay 2, leg 1; tools/late-load.txt). -->
 <script src="fx/lvm-lite.js?v=4" defer></script>
 <script src="fx/backdrop-paint.js?v=4" defer></script>
 <script src="fx/words-ledticker.js?v=4" defer></script>
 <!-- the Department's nuggets for the advisory display (leg 7): the moment picks them -->
-<script src="nuggets.js?v=9" defer></script>
+<script src="nuggets.js?v=10" defer></script>
 <script src="life.js?v=14" defer></script>
 <script src="sound.js?v=6" defer></script>
 <!-- the server (leg 5): the safety gate first, then the feed, the free-credit codes and the three safety cards.
@@ -45,7 +45,7 @@
 <script src="send.js?v=11" defer></script>
 <!-- coming back (leg 8). Before crowd.js, which tidies the address. -->
 <script src="notes.js?v=8" defer></script>
-<script src="return.js?v=10" defer></script>
+<script src="return.js?v=11" defer></script>
 <!-- the crowd and the share (leg 6; brief 11b): likes, share, the set of five, the chart -->
 <script src="crowd.js?v=11" defer></script>
 <!-- With scripts off the page may scroll, so the plain list under the cabinet can be reached. -->
@@ -313,8 +313,9 @@
 <li>Now and then a pearl appears: a short line from one of Clive's LineSwiper microbooks, with its book's name and a link to read the whole thing. They sit on the glass and in the advisory display, never over a song.</li>
 <li>Each day the Department draws one card for everyone, shown on the odds board, with one free spin on it for you that day.</li>
 <li>The THEME key beside the ticker changes the reels and the songs: Christmas, Ren, Chris Webby, Electric Six and Comedy. The five cards underneath stay the same. Christmas opens by itself from 1 December to 6 January, and Back to the usual mix is always one tap away. Each theme has its own Share key. Four of the themes have strong language in some songs: each shows a short advisory first, once a visit, and nothing from YouTube loads before you say yes to it. A theme with an artist's name on it was chosen by the Department. It is not run by, or connected to, the artist. In Christmas it snows: the snowflake key beside the ticker stops the falling, and your device remembers. Pulling the lever shakes the settled snow off.</li>
-<li>The FOR key: spin for yourself, a friend having a hard day, or a party. The last two give half the card wins to the cards that fit.</li>
-<li>Send a spin from a card: a sealed link that gives a friend one free pull on the card you choose, with a note from the Department.</li>
+<li>The FOR key: spin for yourself, a friend having a hard day or a party, or say what you need: calm, courage, a laugh, a cry or company. It gives half the card wins to the cards that fit, and leaves the chance of a win as it is. It is a tilt, not a promise, and a choice of songs, not advice.</li>
+<li>Party mode, in the FOR key's panel: large reels, one lever, for friends at home. YouTube does not allow public screenings.</li>
+<li>Send a spin from a card: a sealed link that gives a friend one free pull that wins that exact song, or any song on the card you choose, with a note from the Department.</li>
 <li>Your deck keeps a ticket for every card you win on this device.</li>
 <li>Add the machine to your home screen: on an iPhone, Share, then Add to Home Screen; on Android, the browser's menu, then Add to Home screen or Install. <button type="button" class="ck" id="install" hidden>Add it now</button></li>
 <li>Send a song in: paste its YouTube link, choose its card and say why it works for you. You get 2 credits at once, and 10 more if Clive approves it. He reads every one before it can play. Once it is in, every 10 likes on its card earn you 5 more.</li>
@@ -369,7 +370,7 @@
 <a class="shade" href="#machine" tabindex="-1" aria-hidden="true"></a>
 <div class="sheet">
 <h2 id="gift-h">Send a spin to a friend</h2>
-<p>A sealed link: it opens the machine for your friend with one free pull that lands on the card you choose, and a note from the Department. If they are new to the machine, their first spin earns you 5 credits.</p>
+<p>A sealed link: it opens the machine for your friend with one free pull that wins the song or the card you choose, and a note from the Department. If they are new to the machine, their first spin earns you 5 credits.</p>
 <p class="note" id="gift-off">THE SEALED SPIN NEEDS SCRIPTS SWITCHED ON</p>
 <div id="giftbox"></div>
 <p class="cstatus" id="gift-status" role="status" aria-live="polite"></p>

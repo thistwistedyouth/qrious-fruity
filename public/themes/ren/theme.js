@@ -84,6 +84,7 @@ window.QF.themes.add('ren', {
 		// THE STANDING OVATION: a chord, and hands clapping in the dark, a few and then a roomful
 		jackpot: function (k) { var t = k.now() + 0.03, i; [262, 330, 392, 523].forEach(function (f) { k.tone('triangle', f, 0, t, 0.1, 2.4, 0.07); }); for (i = 0; i < 64; i++) k.hiss(t + 0.2 + 2.8 * Math.sqrt(i / 64), 1100 + 900 * ((i * 7) % 10) / 10, 1.2, 0.045, 0.05 + 0.1 * i / 64); }
 	},
+	jackwait: 7500, // the jackpot's show, in thousandths of a second: the song waits for it (player.js), and a tap skips it
 	ticker: [
 		'NIGHT SHIFT ADVISORY: SINGING HAS BEEN HEARD IN THE CORRIDOR. NOBODY HAS COMPLAINED.',
 		'VISITING HOURS ARE OVER. YOU ARE NOT A VISITOR. STAY.',
@@ -183,4 +184,6 @@ window.QF.themes.add('ren', {
 	]
 	/* SONGS:END */
 });
+// THE JACKPOT'S SHOW (relay 2, leg 5): public/shows.js runs what this theme's late.js draws.
+['shows.js?v=1', 'themes/ren/late.js?v=2'].forEach(function (u) { var s = document.createElement('script'); s.async = false; s.src = u; document.head.appendChild(s); });
 })();

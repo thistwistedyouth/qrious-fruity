@@ -83,6 +83,7 @@ window.QF.themes.add('comedy', {
 		// THE FOOL: a small fanfare that trips over its own feet, then lands
 		jackpot: function (k) { var t = k.now() + 0.03; [[392, 0], [392, 0.16], [392, 0.32], [523, 0.48], [494, 0.86], [466, 1.0], [440, 1.14], [415, 1.28], [784, 1.7]].forEach(function (n) { k.tone('triangle', n[0], 0, t + n[1], 0.012, n[1] === 1.7 ? 1.5 : 0.2, 0.15); k.tone('square', n[0] / 2, 0, t + n[1], 0.012, n[1] === 1.7 ? 0.9 : 0.15, 0.025); }); for (var i = 0; i < 9; i++) k.tone('sine', 2100 + 260 * (i % 4), 0, t + 1.75 + i * 0.09, 0.004, 0.25, 0.05); }
 	},
+	jackwait: 7500, // the jackpot's show, in thousandths of a second: the song waits for it (player.js), and a tap skips it
 	ticker: [
 		'TONIGHT ONLY, AND ALSO EVERY OTHER NIGHT: ONE SMALL STAGE.',
 		'THE HECKLER HAS BEEN ISSUED WITH A TICKET NUMBER AND A BISCUIT.',
@@ -181,4 +182,6 @@ window.QF.themes.add('comedy', {
 	]
 	/* SONGS:END */
 });
+// THE JACKPOT'S SHOW (relay 2, leg 5): public/shows.js runs what this theme's late.js draws.
+['shows.js?v=1', 'themes/comedy/late.js?v=2'].forEach(function (u) { var s = document.createElement('script'); s.async = false; s.src = u; document.head.appendChild(s); });
 })();

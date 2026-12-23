@@ -87,6 +87,7 @@ window.QF.themes.add('webby', {
 		// THE LAST WEDNESDAY TAPE: the tape spins back, stops, and plays
 		jackpot: function (k) { var t = k.now() + 0.03, i; for (i = 0; i < 12; i++) k.tone('sine', 500 + i * 90, 700 + i * 100, t + i * 0.05, 0.01, 0.06, 0.05); k.hiss(t + 0.66, 700, 1, 0.05, 0.5, 'lowpass'); [0, 0.5, 1].forEach(function (b, n) { k.tone('sine', 110, 55, t + 0.8 + b, 0.005, 0.3, 0.3); [330, 415, 494, 659].forEach(function (f) { k.tone('triangle', f * (n === 1 ? 1.122 : 1), 0, t + 0.8 + b, 0.02, 0.9, 0.05); }); }); }
 	},
+	jackwait: 7500, // the jackpot's show, in thousandths of a second: the song waits for it (player.js), and a tap skips it
 	ticker: [
 		'STUDIO ADVISORY: THE RED LIGHT IS ON. SAY WHAT YOU MEAN.',
 		'BASEMENT WEATHER: WARM, SMOKY, NO WINDOWS, NO COMPLAINTS.',
@@ -183,4 +184,6 @@ window.QF.themes.add('webby', {
 	]
 	/* SONGS:END */
 });
+// THE JACKPOT'S SHOW (relay 2, leg 5): public/shows.js runs what this theme's late.js draws.
+['shows.js?v=1', 'themes/webby/late.js?v=2'].forEach(function (u) { var s = document.createElement('script'); s.async = false; s.src = u; document.head.appendChild(s); });
 })();

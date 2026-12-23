@@ -82,6 +82,7 @@ window.QF.themes.add('electric-six', {
 		// DANGER, HIGH VOLTAGE AREA: the power climbs, then two bars of disco
 		jackpot: function (k) { var t = k.now() + 0.03, i; k.tone('sawtooth', 55, 440, t, 0.6, 0.35, 0.06); for (i = 0; i < 8; i++) { var b = t + 0.95 + i * 0.235; k.tone('sine', 140, 48, b, 0.005, 0.17, 0.3); k.hiss(b + 0.117, 7000, 1, 0.05, 0.14, 'highpass'); k.tone('square', [110, 220, 131, 262, 147, 294, 165, 330][i], 0, b, 0.005, 0.1, 0.05); k.tone('square', [110, 220, 131, 262, 147, 294, 165, 330][i] * 2, 0, b + 0.117, 0.005, 0.08, 0.04); } }
 	},
+	jackwait: 7500, // the jackpot's show, in thousandths of a second: the song waits for it (player.js), and a tap skips it
 	ticker: [
 		'DANGER: DISCO IN PROGRESS. EARTH YOURSELF BEFORE ENTERING.',
 		'THIS POWER STATION NOW RUNS ENTIRELY ON CONFIDENCE.',
@@ -172,4 +173,6 @@ window.QF.themes.add('electric-six', {
 	]
 	/* SONGS:END */
 });
+// THE JACKPOT'S SHOW (relay 2, leg 5): public/shows.js runs what this theme's late.js draws.
+['shows.js?v=1', 'themes/electric-six/late.js?v=2'].forEach(function (u) { var s = document.createElement('script'); s.async = false; s.src = u; document.head.appendChild(s); });
 })();

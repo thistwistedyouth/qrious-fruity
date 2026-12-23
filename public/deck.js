@@ -3,6 +3,8 @@
    THE DECK: every card this device has won (the last 30), each with its ticket: the song, the card, the date and a
    number. See it again, Share it, or save the ticket as a picture (keepsake.js). Today's Daily Draw and a sealed spin
    waiting are offered here too. Kept on this device only (qf.deck).
+   A DEDICATION (relay 2, leg 5, brief 13): from a card, "This exact song" puts the song's id and its theme in the link.
+   The friend's machine plays it only if it already holds that song, and a STRONG theme's advisory comes first.
    SEND A SPIN TO A FRIEND: a card and one of the Department's notes (public/notes.js) make a sealed link. A friend
    sees no words a visitor typed. The typed note (switch spin_note_typed, OFF; card 12) goes through the page's gate
    and then the server's (api/note.php, also off unless the host turns it on), and a held note gets the gate's card. */
@@ -40,7 +42,10 @@ css.textContent = [
 	'.dkk{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}',
 	'.dkk .ck,.drawrow .ck{min-height:36px;padding:2px 10px;border-style:solid;background:#141a3d;color:#eef0ff;cursor:pointer;font-size:12px}',
 	'.drawrow{display:flex;flex-direction:column;gap:6px}',
-	'.drawrow[hidden],#gift-own-row[hidden]{display:none}',
+	'.drawrow[hidden],#gift-own-row[hidden],#gift-card-row[hidden]{display:none}',
+	'.giftwhat{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.giftwhat[hidden]{display:none}.giftwhat legend{padding:0;margin-bottom:4px}',
+	'.giftwhat label{display:flex;font-size:13px;line-height:1.3;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:10px;background:#100c24;cursor:pointer}',
+	'.giftform .giftwhat input{flex:none;padding:0;margin:0;width:18px;height:18px;min-height:0;accent-color:var(--amber)}',
 	'.giftform select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:#0b0820;color:var(--ink);font:inherit;padding:6px 8px}',
 	'.giftform input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:#0b0820;color:var(--ink);font:inherit;padding:6px 8px}'
 ].join('\n');
@@ -56,7 +61,7 @@ function drawDeck() {
 		var gifts = [];
 		if (B.drawWaiting()) gifts.push(key('Today\'s draw is ' + NAMES[B.draw()] + ': take its free spin', function () { toMachine(B.takeDraw); }));
 		var s = B.sealed();
-		if (s) gifts.push(key('A sealed spin on ' + NAMES[s.g] + ' is waiting: open it', function () { toMachine(B.openSealed); }));
+		if (s) gifts.push(key((s.i ? 'A song a friend chose for you' : 'A sealed spin on ' + NAMES[s.g]) + ' is waiting: open it', function () { toMachine(B.openSealed); }));
 		gifts.forEach(function (k) { row.appendChild(k); });
 		row.hidden = !gifts.length;
 	}
@@ -87,12 +92,22 @@ function drawDeck() {
 }
 
 /* ---------------------------------------------------------------- send a spin to a friend */
-var built = false;
+var built = false, exact = null; // exact: the song on the card the panel was opened from
+function picked() { var r = document.querySelector('#gift-what input:checked'); return exact && (!r || r.value === 'song') ? exact : null; }
+function homeOf(s) { var th = (s && s.themes) || []; return th.length && th.indexOf('mix') < 0 && /^[a-z][a-z0-9-]{1,23}$/.test(th[0]) ? th[0] : ''; }
+function which() {
+	var s = picked(), t = homeOf(s), T = QF.themes && QF.themes.get(t), hint = $('gift-own-note');
+	$('gift-card-row').hidden = !!s;
+	if (hint) hint.textContent = s ? 'Your friend is not told which song it is.' + (T && T.strong ? ' It comes from the ' + T.name + ' theme, so they see that theme\'s advisory first.' : '') : '';
+}
 function buildGift() {
 	var gbox = $('giftbox');
 	if (gbox && !$('giftform')) gbox.innerHTML =
 	'<form class="sendform giftform" id="giftform" action="#gift" novalidate>' +
-	'<p class="sfrow"><label for="gift-card">The card it lands on</label>' +
+	'<fieldset class="giftwhat" id="gift-what" hidden><legend>What your friend wins</legend>' +
+	'<label><input type="radio" name="what" value="song" checked><span id="gift-song"></span></label>' +
+	'<label><input type="radio" name="what" value="card"><span>Any song on a card I choose</span></label></fieldset>' +
+	'<p class="sfrow" id="gift-card-row"><label for="gift-card">The card it lands on</label>' +
 	'<select id="gift-card"><option value="sun">The Sun (happy)</option><option value="star">The Star (truth)</option><option value="moon">The Moon (dark)</option><option value="lovers">The Lovers (love)</option><option value="strength">Strength (fight)</option></select></p>' +
 	'<p class="sfrow"><label for="gift-note">The Department&#39;s note</label>' +
 	'<select id="gift-note"></select></p>' +
@@ -105,6 +120,16 @@ function buildGift() {
 	if (!form || !sel || !card) return;
 	if (QF.giftCard && NAMES[QF.giftCard]) card.value = QF.giftCard;
 	QF.giftCard = null;
+	// THE EXACT SONG: only when the panel was opened from a card. The link in the deck opens it with no song.
+	exact = on('dedications') && QF.giftSong || null;
+	QF.giftSong = null;
+	var what = $('gift-what');
+	what.hidden = !exact;
+	if (exact) {
+		$('gift-song').textContent = 'This exact song: ' + exact.title + ', by ' + exact.artist;
+		what.querySelector('input').checked = true;
+	}
+	which();
 	if (built) return;
 	built = true;
 	(window.QF_NOTES || []).forEach(function (n, i) { var o = el('option', null, n); o.value = String(i); sel.appendChild(o); });
@@ -123,13 +148,18 @@ function buildGift() {
 		}
 	}
 	if (typed) own.addEventListener('input', reread);
+	what.addEventListener('change', which);
 	function link(extra) {
-		var code = QF.crowd && QF.crowd.code(), home = QF.crowd ? QF.crowd.home() : window.location.origin + '/';
-		return home + '?spin=' + card.value + '.' + sel.value + (extra ? '&t=' + encodeURIComponent(extra) : '') + (code ? '&f=' + code : '');
+		var code = QF.crowd && QF.crowd.code(), home = QF.crowd ? QF.crowd.home() : window.location.origin + '/', s = picked(), th = homeOf(s), T = QF.themes;
+		// a song that lives in a theme's own file opens that theme; a spin sent from Christmas arrives in Christmas
+		var open = th || (T && T.now().id === 'christmas' ? 'christmas' : '');
+		return home + '?spin=' + (s ? s.genre : card.value) + '.' + sel.value + (s ? '&s=' + s.id + (th ? '&h=' + th : '') : '') + (open ? '&t=' + open : '') + (extra ? '&t=' + encodeURIComponent(extra) : '') + (code ? '&f=' + code : '');
 	}
 	function send(url, note) {
-		var text = 'A sealed spin for you at the Qrious Fruity machine: one free pull that lands on ' + NAMES[card.value] + '. "' + note + '"';
-		if (QF.crowd) QF.crowd.send(url, text, status, 'The sealed link is copied. Paste it to your friend: it opens the machine with one free pull on ' + NAMES[card.value] + '.');
+		var s = picked();
+		var text = s ? 'I sealed a song for you in the Qrious Fruity machine: one free pull, and it wins the exact one I chose. "' + note + '"' :
+			'A sealed spin for you at the Qrious Fruity machine: one free pull that lands on ' + NAMES[card.value] + '. "' + note + '"';
+		if (QF.crowd) QF.crowd.send(url, text, status, 'The sealed link is copied. Paste it to your friend: it opens the machine with one free pull' + (s ? ' that wins this song. Its name stays a surprise.' : ' on ' + NAMES[card.value] + '.'));
 		else tell(status, 'Copy this link: ' + url);
 	}
 	function heldCard(kind) {
@@ -166,7 +196,25 @@ function buildGift() {
 }
 
 function focusHead(id) { var h = $(id); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+// A DEDICATION IS OPENED: find the song, open its theme if that theme is STRONG (its advisory first), then the free pull.
+// pay(song) makes the pull; pay() with no song is the old sealed spin, so a friend's present is never lost.
+function dedicated(s, pay) {
+	var T = on('themes') ? QF.themes : null;
+	var ready = T && s.h && T.get(s.h) ? T.need(s.h).catch(function () { /* off or away */ }) : Promise.resolve();
+	ready.then(function () {
+		var song = B.findSong(s.i), home = song && T && T.of(song);
+		if (!song) { if (pay()) QF.machine.say('That exact song has left the machine, so this is a free pull on ' + NAMES[s.g] + ' instead.'); return; }
+		if (!song.strong) { pay(song); return; }
+		if (!home || !home.strong) { QF.machine.say('That song waits behind a theme that is not open today. Your present keeps.'); return; }
+		// the friend's own press on the advisory is the press for this pull; a no leaves the present sealed in the deck
+		T.set(home.id, { quiet: true }).then(function (yes) {
+			if (yes === true && !T.shut(home.id) && T.now().id === home.id) pay(song);
+			else QF.machine.say('Your present is still sealed. It is in your deck whenever you want it.');
+		});
+	});
+}
 QF.deck = {
+	dedicated: dedicated,
 	open: function (which) {
 		if (which === 'deck') { drawDeck(); focusHead('deck-h'); }
 		if (which === 'gift') { buildGift(); focusHead('gift-h'); }

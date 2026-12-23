@@ -49,7 +49,8 @@ var HELP_WORDS = 'If this stirred something, Samaritans are there day or night o
 var SETTLE = 500, FADE_MS = 360, TAP_AFTER = 2000;
 var GIFT_WORDS = 'Someone won this and thought of you';
 var mq = window.matchMedia ? matchMedia('(min-width:900px)') : null;
-function wide() { return !!(mq && mq.matches); }
+// Party mode (relay 2, leg 5) has no card over the screen, so there a phone behaves as a computer does.
+function wide() { return !!(mq && mq.matches) || document.documentElement.classList.contains('party'); }
 
 var cabinet = $('machine'), reels = $('reels'), winline = $('winline'), rest = $('rest'), spinKey = $('spin'), nudgeKey = $('nudge');
 var stage = $('stage'), tv = $('tv'), spot = $('cardspot'), empty = $('card-empty');
@@ -94,6 +95,7 @@ function tearDown() {
 	frame = null; heard = false; opened = false; playing = false; started = false; clock = null;
 	tv.textContent = '';
 	playit.textContent = 'Play it';
+	skipKey.textContent = 'Skip, free';
 	stage.hidden = true;
 	stage.classList.add('wait');
 	cabinet.classList.remove('staged', 'songon');
@@ -113,8 +115,12 @@ document.addEventListener('qf:win', function (e) {
 	songbar.hidden = false;
 	skipKey.hidden = false;
 	songname.textContent = credit(d.song);
-	timer = setTimeout(on('player') ? openStage : finish, SETTLE + showWait(d.song, now.kind));
+	var show = showWait(d.song, now.kind);
+	if (show && on('player')) { now.show = true; skipKey.textContent = 'Skip the show'; }
+	timer = setTimeout(on('player') ? openStage : finish, SETTLE + show);
 });
+// A jackpot's show (relay 2, leg 5): a tap on it, or the Skip key while it plays, goes straight to the song.
+function skipShow() { if (!now || !now.show || now.phase !== 'waiting') return false; openStage(); return true; }
 // Any spin clears whatever was on the screen.
 document.addEventListener('qf:spin', function () { if (now && now.phase !== 'card') { tearDown(); now = null; } });
 
@@ -136,6 +142,8 @@ function openStage() {
 	clearTimeout(timer);
 	if (!now) return;
 	QF.machine.dim();
+	now.show = false;
+	skipKey.textContent = 'Skip, free';
 	now.phase = 'loading';
 	if (rest) rest.hidden = true;
 	stage.classList.add('wait'); // unseen, and it cannot be pressed, until the player is ready
@@ -269,7 +277,7 @@ function failed(code) {
 }
 
 skipKey.addEventListener('click', function () {
-	if (!now || now.phase === 'card') return;
+	if (!now || now.phase === 'card' || skipShow()) return;
 	emit('qf:song', { song: now.song, state: 'skipped' });
 	finish();
 });
@@ -398,7 +406,7 @@ QF.player = {
 	time: songTime,
 	isGift: function () { return !!(shown && shown.gift); },
 	card: function () { return shown && !deal.hidden ? shown.song : null; },
-	wide: wide,
+	wide: wide, reshape: reshape, skipShow: skipShow,
 	// Brief 07b: SPIN while a song has the screen. The machine tells the song to leave. On a phone no card pops out.
 	leave: function () {
 		if (!now || now.phase === 'card') return false;

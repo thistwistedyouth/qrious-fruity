@@ -1,7 +1,8 @@
 /* Qrious Fruity: coming back (leg 8, brief 08; PLAN sections 19 and 20; the why of each choice is in the brief).
    The Daily Draw, a sealed spin from a friend (Department notes only, notes.js), spin for someone, a ticket for
    every win (qf.deck), my song is in the machine, the winter cabinet, the night shift, add to home screen.
-   The deck and the sealed spin's panel are deck.js, fetched only when one of them is opened. */
+   The deck and the sealed spin's panel are deck.js, fetched only when one of them is opened; the FOR panel and
+   party mode are for.js, the same (relay 2, leg 5). */
 (function () {
 'use strict';
 var S = window.QF_SWITCHES || {};
@@ -61,6 +62,10 @@ if (sp && on('sealed_spin')) {
 	// A typed note travels only while the typed path is switched on, and is read by the gate again here.
 	var t = params.get('t');
 	if (t && on('spin_note_typed') && window.QFGate && QFGate.check(t) === 'clear' && !QFGate.rude(t)) sealed.t = t.slice(0, 80);
+	// A DEDICATION (relay 2, leg 5): the exact song a friend chose, by its id, and the theme whose file holds it. Only a
+	// song this machine already has can be played: deck.js looks it up when the spin is opened.
+	var song = params.get('s'), of = params.get('h') || '';
+	if (/^[A-Za-z0-9_-]{11}$/.test(song || '') && on('dedications')) { sealed.i = song; if (/^[a-z][a-z0-9-]{1,23}$/.test(of)) sealed.h = of; }
 	keep('qf.sealed', sealed);
 } else sealed = load('qf.sealed', null);
 if (sealed && !NAMES[sealed.g]) sealed = null;
@@ -71,8 +76,14 @@ function noteFor(s) {
 }
 function openSealed() {
 	if (!sealed) return false;
-	if (QF.machine.spin({ free: true, genre: sealed.g })) { sealed = null; drop('qf.sealed'); return true; }
-	return false;
+	if (sealed.i) { loadDeck().then(function (D) { D.dedicated(sealed, pay); }, function () { pay(); }); return true; }
+	return pay();
+}
+// song: the exact one (a dedication), or none (any song on the card)
+function pay(song) {
+	if (!sealed || !QF.machine.spin({ free: true, genre: song ? song.genre : sealed.g, song: song })) return false;
+	sealed = null; drop('qf.sealed');
+	return true;
 }
 
 /* -- the notice in the screen */
@@ -100,7 +111,7 @@ function notice(title, text, buttons, stamp) {
 document.addEventListener('keydown', function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && box && !box.hidden && box.contains(document.activeElement)) { e.preventDefault(); shut(); } });
 function free() {
 	return root.classList.contains('door-open') && !QF.machine.isBusy() && !QF.machine.isPaused() && box && box.hidden &&
-		$('deal').hidden && $('rest').hidden && !document.querySelector('.panel:target');
+		($('deal').hidden || $('deal').classList.contains('side')) && $('rest').hidden && !document.querySelector('.panel:target,.advise');
 }
 
 /* -- my song is in the machine */
@@ -130,9 +141,11 @@ function offer() {
 		return;
 	}
 	if (sealed) {
-		notice('A SEALED SPIN FOR YOU', 'Someone sent you a spin on ' + NAMES[sealed.g] + '. ' + (sealed.t ? 'Their note' : 'The Department\'s note') + ': "' + noteFor(sealed) + '" One free pull, and it lands on ' + NAMES[sealed.g] + '.', [
-			['Open it: a free pull', openSealed]
+		var T = QF.themes, xmas = T && T.id() === 'christmas', far = sealed.i && sealed.h && T && T.shut(sealed.h) && T.get(sealed.h);
+		notice(xmas ? 'A PRESENT FOR YOU' : sealed.i ? 'A SONG, SEALED FOR YOU' : 'A SEALED SPIN FOR YOU', 'Someone ' + (sealed.i ? 'chose one exact song for you.' : 'sent you a spin on ' + NAMES[sealed.g] + '.') + ' ' + (sealed.t ? 'Their note' : 'The Department\'s note') + ': "' + noteFor(sealed) + '" One free pull, and it ' + (sealed.i ? 'wins that song.' : 'lands on ' + NAMES[sealed.g] + '.') + (far ? ' It comes from the ' + far.name + ' theme, so that theme\'s advisory comes first.' : ''), [
+			[xmas ? 'Unwrap it: a free pull' : 'Open it: a free pull', openSealed]
 		]);
+		if (xmas) fetchJs('themes/christmas/present.js?v=1');
 		return;
 	}
 	if (drawn.s !== today && drawWaiting() && QF.machine.canSpin()) {
@@ -143,29 +156,22 @@ function offer() {
 		]);
 	}
 }
-function opened() { setTimeout(offer, 1400); }
+function opened() {
+	setTimeout(offer, 1400);
+	var T = QF.themes, lead = T && T.lead && T.lead(); // a STRONG theme's advisory is answered first
+	if (lead) lead.then(function () { setTimeout(offer, 1200); });
+}
 if (root.classList.contains('door-open')) opened(); else document.addEventListener('qf:door', opened, { once: true });
 document.addEventListener('qf:feed', function () { setTimeout(offer, 300); });
 document.addEventListener('qf:spin', function () { if (box) box.hidden = true; });
 
-/* -- spin for someone */
-var FOR = [
-	{ k: 'ME', tilt: null, say: 'Spinning for you, every card as usual.', share: '' },
-	{ k: 'A HARD DAY', tilt: ['star', 'strength', 'sun'], say: 'For a hard day: half the card wins come from The Star, Strength or The Sun.', share: 'Spun for a friend having a hard day.' },
-	{ k: 'A PARTY', tilt: ['sun', 'lovers', 'strength'], say: 'For a party: half the card wins come from The Sun, The Lovers or Strength.', share: 'Spun for a party.' }
-];
-var forKey = $('for'), forAt = 0;
-function drawFor() {
-	var f = FOR[forAt];
-	forKey.querySelector('b').textContent = f.k;
-	forKey.setAttribute('aria-label', 'Spinning for: ' + f.k.toLowerCase() + '. Press to change.');
-	QF.machine.tilt(f.tilt);
-	QF.spinFor = f.share;
-}
+/* -- spin for someone, "I need...", party mode: for.js, on a press (relay 2, leg 5, brief 13) */
+var forKey = $('for');
+QF.spinFor = '';
 if (forKey && on('spin_for')) {
 	forKey.hidden = false;
-	forKey.addEventListener('click', function () { forAt = (forAt + 1) % FOR.length; drawFor(); QF.machine.say(FOR[forAt].say); });
-	drawFor();
+	forKey.setAttribute('aria-label', 'Spinning for: me. Press to change.');
+	forKey.addEventListener('click', function () { more('need'); });
 }
 
 /* -- a ticket for every win, in the deck */
@@ -195,20 +201,23 @@ document.addEventListener('qf:card', function (e) {
 });
 
 /* -- the deck and the sealed spin's panel: deck.js, on a press */
-var later = null;
-function loadDeck() {
-	if (later) return later;
-	later = new Promise(function (ok, no) {
+var got = {};
+function fetchJs(src) {
+	if (!got[src]) got[src] = new Promise(function (ok, no) {
 		var s = document.createElement('script');
-		s.src = 'deck.js?v=9';
-		s.onload = function () { if (QF.deck) ok(QF.deck); else no(new Error('deck')); };
-		s.onerror = function () { later = null; no(new Error('deck')); };
+		s.src = src;
+		s.onload = ok;
+		s.onerror = function () { got[src] = null; no(new Error(src)); };
 		document.head.appendChild(s);
 	});
-	return later;
+	return got[src];
 }
+function loadDeck() { return fetchJs('deck.js?v=10').then(function () { return QF.deck; }); }
+// The FOR panel (#need) and party mode (#party)
+function more(which) { fetchJs('for.js?v=1').then(function () { QF.more(which); }, function () { QF.machine.say('The Department could not open this just now. Try again in a moment.'); }); }
 function onHash() {
 	var h = window.location.hash.slice(1);
+	if ((h === 'need' && on('spin_for')) || (h === 'party' && on('party'))) more(h);
 	if (h !== 'deck' && h !== 'gift') return;
 	loadDeck().then(function (D) { D.open(h); }).catch(function () {
 		var st = $(h === 'deck' ? 'deck-status' : 'gift-status');
@@ -221,8 +230,10 @@ var giftKey = $('card-gift');
 if (giftKey && on('sealed_spin')) {
 	document.addEventListener('qf:card', function () { giftKey.hidden = false; });
 	giftKey.addEventListener('click', function () {
-		var s = QF.player.song();
+		var s = QF.player.card() || QF.player.song();
 		QF.giftCard = s && s.genre;
+		QF.giftSong = s;
+		if ($('deal').classList.contains('side')) { window.location.hash = 'gift'; return; } // on a computer the card stays where it is
 		var k = $('card-keep');
 		if (k) k.click();
 		var n = 0, w = setInterval(function () { if ($('deal').hidden || ++n > 40) { clearInterval(w); window.location.hash = 'gift'; } }, 100); // once the card has gone

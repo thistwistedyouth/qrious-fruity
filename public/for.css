@@ -1,0 +1,46 @@
+/* Qrious Fruity: the FOR panel and party mode (relay 2, leg 5, brief 13). Fetched with for.js, only after a press
+   (tools/late-load.txt). Nothing flashes: every change takes 300 ms or more, and under Less motion the lever glows still. */
+.forrow{display:flex;flex-direction:column;gap:6px}
+.forkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px}
+.forpick{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:50px;padding:6px 8px;border-radius:12px;border:1px solid #4b5299;background:#100c24;color:var(--soft);text-align:center;transition:background .3s ease,border-color .3s ease}
+.forpick:hover{background:#17123a;border-color:var(--cyan)}
+.forpick b{font:400 19px/1 var(--led);letter-spacing:.05em;color:var(--cyan)}
+.forpick span{font-size:11px;line-height:1.25;text-wrap:balance}
+.forpick[aria-pressed=true]{border-color:var(--amber);box-shadow:0 0 12px rgba(255,200,87,.35)}
+.forpick[aria-pressed=true] b{color:var(--amber-hi)}
+.partylink{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid #ff9ccf;background:#3a0f2a;color:#fff;font-weight:700;text-decoration:none}
+.partygo{min-height:54px;border-radius:14px;border:2px solid #ff9ccf;background:linear-gradient(180deg,var(--pink),#c3166d);color:#fff;font-weight:700;font-size:18px}
+@media (max-width:899px){#need .sheet{padding:12px 14px;gap:7px;line-height:1.4}#need .close,#need .partylink{min-height:44px;margin-top:0}#need .forkeys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---------- PARTY MODE: the machine and nothing else ---------- */
+.partyline,.partybar{display:none;position:relative;z-index:1}
+.party .cabinet{display:flex;flex-direction:column;max-width:none;gap:8px}
+.party .displays,.party .presents,.party .tback,.party .set,.party .chart,.party .slot,.party .last,.party .foot,
+.party .holds,.party .advisory,.party .credits,.party .nudge,.party .forkey{display:none!important}
+.party .left{display:contents}
+.party .backglass{position:fixed;inset:0;z-index:0;border:0;border-radius:0;box-shadow:none}
+.party .machine{flex:1;width:100%;margin:0 auto}
+.party .spin{min-height:76px;font-size:34px}
+.party .partyline{display:block;text-align:center;font-size:14px;line-height:1.4;color:var(--soft);text-wrap:balance}
+.party .partyline:empty{display:none}
+.partyline b{color:var(--amber-hi)}
+.partyline .pl{color:#c9d1ff;font-size:.86em}
+.party .partybar{display:flex;justify-content:center;gap:10px}
+.partybar button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #4b5299;background:#141a3d;color:#dfe6ff;font-size:13px}
+.partybar button[hidden]{display:none}
+.pullme .spin,.pullme .lever .knob{animation:partyglow 2.8s ease-in-out infinite}
+@keyframes partyglow{0%,100%{box-shadow:0 0 12px rgba(255,156,207,.5)}50%{box-shadow:0 0 34px 8px rgba(255,200,87,.95)}}
+@media (min-width:900px){
+  .party .cabinet{padding:12px 24px 12px}
+  .party .sign{font-size:clamp(30px,6vh,56px)}
+  /* wide enough for a room, and never so wide that the screen loses its shape */
+  .party .machine{max-width:min(calc(100vw - 260px),calc((100vh - 250px) * 1.9));gap:10px}
+  .party .lever{right:-92px;top:8%;scale:1.7;transform-origin:50% 0}
+  .party .result{font-size:28px}
+  .party .songname{font-size:18px}
+  .party .partyline{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){.pullme .spin,.pullme .lever .knob{animation:none;box-shadow:0 0 26px 5px rgba(255,200,87,.85)}}
+/* while a song is on, the screen takes the room: the win words are still read aloud, and the song bar has its name */
+.party .songon .result,.songon.party .result{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.party .songon .spin{min-height:56px;font-size:26px}
