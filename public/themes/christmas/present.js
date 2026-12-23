@@ -11,7 +11,7 @@ var css = d.createElement('style');
 css.textContent = '.xpres{display:block;width:74px;height:74px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}.xpres svg{display:block;width:100%;height:100%}' +
 	'.backglass .xpres{display:none}.notice .xpres{margin:0 auto;pointer-events:none}' +
 	'@media (min-width:900px){.backglass .xpres{display:block;position:absolute;left:62%;bottom:2.5%;width:62px;height:62px;z-index:3}}' +
-	'@media (max-width:899px){.notice .xpres{position:absolute;left:8px;top:6px;width:40px;height:40px}.notice{gap:5px}.notice #notice-words{font-size:12.5px;line-height:1.32}}' +
+	'@media (max-width:899px){.notice .xpres{position:absolute;left:10px;top:3px;width:30px;height:30px}.notice{gap:5px}.notice #notice-words{font-size:12.5px;line-height:1.32}}' +
 	'.party .backglass .xpres{display:none}';
 d.head.appendChild(css);
 var ART = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="19" width="36" height="26" rx="2" fill="#1f4fa3"/><rect x="4" y="14" width="40" height="8" rx="2" fill="#2a63c6"/><path d="M12 28l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8L8 30.9l2.8-.3zM36 32l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#ffd98a"/><rect x="21" y="14" width="6" height="31" fill="#d3263e"/><path d="M24 14c-3-8-12-9-12-4 0 4 7 5 12 4zM24 14c3-8 12-9 12-4 0 4-7 5-12 4z" fill="#e8384f" stroke="#a5172c" stroke-width="1"/></svg>';

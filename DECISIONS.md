@@ -219,3 +219,9 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 4: the reel names, card messages, ticker lines, sounds and back panels of the four themes are the relay's own. All words pass both gates.
 - Leg 4: stale words put right in the usual mix's ticker ("Every pull wins something" is now "Land a line, win a song").
 - Leg 4: one server test named the three themes of leg 3 one by one; it now says the same thing for any number of themes. Tests were added (every STRONG theme has its advisory and is shut until it is accepted), none taken away.
+- Leg 5: run by the leg 4 session, because the app would not start a new one without Clive's word (`docs/RELAY-2.md`: "If it cannot start a new session, it carries on in the same one").
+- Leg 5: what each need leans to: CALM The Star and The Lovers, COURAGE Strength and The Star, A LAUGH The Sun, A CRY The Moon and The Lovers, COMPANY The Lovers and The Sun. Half the card wins, never the odds. Nothing about it is kept, sent or put in share words. The Samaritans line is always in that panel.
+- Leg 5: "Send a spin" keeps its name on the card and opens on "This exact song". The friend is not told the song's name before the pull. A no to the advisory leaves the present sealed in the deck; a song that has left the machine becomes a free pull on its card.
+- Leg 5: party mode keeps the usual odds and credits, puts away the holds and the nudge, shows the card's words in one line, and is never remembered.
+- Leg 5: the jackpot shows' stories, words and sounds are the relay's own drawing. Each can be tapped past, and so can The Sixpence's wait. No artist's likeness.
+- Leg 5: put right from brief 11b: Space works on a computer while a card is in the column, the notices show then too, and three nuggets that had stopped being true were replaced.

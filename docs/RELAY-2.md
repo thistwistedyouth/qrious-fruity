@@ -82,7 +82,7 @@ WHAT THIS CHANGES IN THE LEGS BELOW: wherever a later leg says "curtains", read 
 | 3 | The song manager on the desk (SAFE) | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/11-the-song-manager-on-the-desk.md`). THE LOCK TEST SAID NOT ON, so the desk stays shut and the manager waits behind it |
 | 3b | Clive's twelve changes (winning lines, no curtains, the plain card, and nine more) | the leg 3 session | DONE, 23 Dec 2026 (brief `docs/steps/11b-clives-twelve-changes.md`) |
 | 4 | Ren, Webby, Electric Six and Comedy, and the advisory | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/12-ren-webby-electric-six-and-comedy.md`). The four jackpots' shows are leg 5's |
-| 5 | "I need...", theme jackpots, dedications, party mode | Opus, high | waiting |
+| 5 | "I need...", theme jackpots, dedications, party mode | the leg 4 session | DONE 23 Dec 2026 (brief `docs/steps/13-i-need-theme-jackpots-dedications-and-party-mode.md`) |
 | 6 | "What this song did for me" (SAFE), the last walk. THEN THE ONE STOP | Opus, high | waiting |
 
 Christmas comes first because it is 23 December.

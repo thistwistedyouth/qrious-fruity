@@ -141,11 +141,12 @@ function offer() {
 		return;
 	}
 	if (sealed) {
+		told = true;
 		var T = QF.themes, xmas = T && T.id() === 'christmas', far = sealed.i && sealed.h && T && T.shut(sealed.h) && T.get(sealed.h);
 		notice(xmas ? 'A PRESENT FOR YOU' : sealed.i ? 'A SONG, SEALED FOR YOU' : 'A SEALED SPIN FOR YOU', 'Someone ' + (sealed.i ? 'chose one exact song for you.' : 'sent you a spin on ' + NAMES[sealed.g] + '.') + ' ' + (sealed.t ? 'Their note' : 'The Department\'s note') + ': "' + noteFor(sealed) + '" One free pull, and it ' + (sealed.i ? 'wins that song.' : 'lands on ' + NAMES[sealed.g] + '.') + (far ? ' It comes from the ' + far.name + ' theme, so that theme\'s advisory comes first.' : ''), [
 			[xmas ? 'Unwrap it: a free pull' : 'Open it: a free pull', openSealed]
 		]);
-		if (xmas) fetchJs('themes/christmas/present.js?v=1');
+		if (xmas) fetchJs('themes/christmas/present.js?v=2');
 		return;
 	}
 	if (drawn.s !== today && drawWaiting() && QF.machine.canSpin()) {
@@ -157,10 +158,14 @@ function offer() {
 	}
 }
 function opened() {
-	setTimeout(offer, 1400);
-	var T = QF.themes, lead = T && T.lead && T.lead(); // a STRONG theme's advisory is answered first
-	if (lead) lead.then(function () { setTimeout(offer, 1200); });
+	setTimeout(function () {
+		var T = QF.themes, lead = T && T.lead && T.lead(); // a STRONG theme's advisory is answered first (it starts after this file has run)
+		if (lead) lead.then(function () { setTimeout(offer, 1200); }); else offer();
+	}, 1400);
 }
+// After a no to the advisory the panel of themes is open: the friend's present is mentioned once that is closed.
+var told = false;
+window.addEventListener('hashchange', function () { if (sealed && !told) setTimeout(offer, 900); });
 if (root.classList.contains('door-open')) opened(); else document.addEventListener('qf:door', opened, { once: true });
 document.addEventListener('qf:feed', function () { setTimeout(offer, 300); });
 document.addEventListener('qf:spin', function () { if (box) box.hidden = true; });
