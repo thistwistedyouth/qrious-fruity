@@ -64,7 +64,7 @@ function build() {
 		});
 	}
 	// the player's box is cut out before the stage is ever painted, and again whenever it changes
-	if (stage && window.MutationObserver) new MutationObserver(hole).observe(stage, { attributes: true, attributeFilter: ['hidden'] });
+	if (stage && window.MutationObserver) new MutationObserver(hole).observe(stage, { attributes: true, attributeFilter: ['hidden', 'class'] });
 	if (stage && window.ResizeObserver) new ResizeObserver(hole).observe(stage);
 	window.addEventListener('resize', size);
 }
@@ -74,7 +74,7 @@ var W = 0, H = 0, DPR = 1, flakes = [], raf = 0, last = 0, frames = 0, storm = 0
 function base() { return W < 900 ? 60 : 140; }
 function hole() {
 	if (!cv) return;
-	var r = stage && !stage.hidden ? stage.getBoundingClientRect() : null, h = '';
+	var r = stage && !stage.hidden && !stage.classList.contains('wait') ? stage.getBoundingClientRect() : null, h = '';
 	if (r && r.width) {
 		var x0 = Math.floor(r.left) - 2, y0 = Math.floor(r.top) - 2, x1 = Math.ceil(r.right) + 2, y1 = Math.ceil(r.bottom) + 2;
 		h = 'path(evenodd,"M0 0H' + W + 'V' + H + 'H0Z M' + x0 + ' ' + y0 + 'H' + x1 + 'V' + y1 + 'H' + x0 + 'Z")';

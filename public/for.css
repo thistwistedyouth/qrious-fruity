@@ -16,7 +16,7 @@
 .partyline,.partybar{display:none;position:relative;z-index:1}
 .party .cabinet{display:flex;flex-direction:column;max-width:none;gap:8px}
 .party .displays,.party .presents,.party .tback,.party .set,.party .chart,.party .slot,.party .last,.party .foot,
-.party .holds,.party .advisory,.party .credits,.party .nudge,.party .forkey{display:none!important}
+.party .glasspearl:not(.onreels),.party .credits,.party .forkey{display:none!important}
 .party .left{display:contents}
 .party .backglass{position:fixed;inset:0;z-index:0;border:0;border-radius:0;box-shadow:none}
 .party .machine{flex:1;width:100%;margin:0 auto}
@@ -36,7 +36,7 @@
   /* wide enough for a room, and never so wide that the screen loses its shape */
   .party .machine{max-width:min(calc(100vw - 260px),calc((100vh - 250px) * 1.9));gap:10px}
   .party .lever{right:-92px;top:8%;scale:1.7;transform-origin:50% 0}
-  .party .result{font-size:28px}
+  .party .showbox{height:clamp(120px,20vh,190px)}
   .party .songname{font-size:18px}
   .party .partyline{font-size:18px}
 }

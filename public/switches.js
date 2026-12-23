@@ -8,9 +8,7 @@ window.QF_SWITCHES = {
 	keyboard: true,       // Space or Enter spins when nothing else has the focus
 	credits: true,        // credits counted on the device (off: every spin is free and nothing is counted)
 	counter_roll: true,   // the credits counter rolls like a mechanical counter
-	holds: true,          // the HOLD keys light now and then
-	nudge: true,          // the NUDGE key lights now and then
-	phone_winline: true,  // on a phone, the win written across the foot of the reels
+	big_display: true,    // the big display's moving words, gauge and compliments (off: the same words as plain letters)
 	// leg 3 (brief 03): the library, the player and the card
 	library: true,        // a win pays a song from the library (public/library.js)
 	player: true,         // the song plays in the cabinet's screen (off: the card comes straight after the win)
@@ -29,8 +27,8 @@ window.QF_SWITCHES = {
 	win_stars: true,      // the symbols on the line burst into stars on a win
 	card_words: true,     // the card's message lights up word by word in a small neon sign
 	card_dust: true,      // closing the card turns it to dust (off: it fades down, as under Less motion)
-	led_ticker: true,     // the ticker and the advisory drawn as LED lights (off: the plain scrolling words)
-	nuggets: true,        // the advisory display's words change with what is happening
+	led_ticker: true,     // the ticker drawn as LED lights (off: the plain scrolling words)
+	nuggets: true,        // the big display's words change with what is happening
 	odds_board: true,     // the odds board's tiles change with what the player does
 	attract: true,        // attract mode after 20 seconds with nothing pressed (never while the machine rests)
 	sound: true,          // sound made in the page, from the first pull. Off: no sound and no mute key

@@ -3,10 +3,6 @@
    The resting neon colours are `mood` in theme.js; the back panel is its `scene`. Nothing flashes. */
 html[data-theme=webby]{--panel:#1c110a;--panel-2:#2e1c10;--plum:#4a2a14;--night:#0b0603;--night-2:#160c06;--rule:#7a5533}
 html[data-theme=webby] .themeline .tbn{color:#ffd9a0;text-shadow:0 0 8px rgba(255,140,50,.8)}
-/* the hold keys: the piano keys of a tape machine */
-html[data-theme=webby] .hold{border-radius:3px 3px 8px 8px;border-color:#f3e3c6;border-bottom-width:4px;background:linear-gradient(180deg,#f6ead3,#c9b795);color:#26170b}
-html[data-theme=webby] .hold:disabled{border-color:#7a5533;background:linear-gradient(180deg,#38261a,#241710);color:#cbb193}
-html[data-theme=webby] .hold.held{border-color:#ffd28a;border-bottom-width:2px;background:linear-gradient(180deg,#e8872c,#ffb055);color:#241003}
 html[data-theme=webby] .back{border-color:#e08a35;background:radial-gradient(circle at 28% 78%,transparent 0 8%,#d9c7a8 9% 10%,transparent 11%),radial-gradient(circle at 72% 78%,transparent 0 8%,#d9c7a8 9% 10%,transparent 11%),linear-gradient(160deg,#5a3216,#1c0f07)}
 html[data-theme=webby] .back .ic{color:#ffc27a}
 html[data-theme=webby] .back span{color:#ffd9a0;text-shadow:0 0 8px #ff9d3c}

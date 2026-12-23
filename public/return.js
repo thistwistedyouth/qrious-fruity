@@ -219,7 +219,7 @@ function fetchJs(src) {
 }
 function loadDeck() { return fetchJs('deck.js?v=10').then(function () { return QF.deck; }); }
 // The FOR panel (#need) and party mode (#party)
-function more(which) { fetchJs('for.js?v=1').then(function () { QF.more(which); }, function () { QF.machine.say('The Department could not open this just now. Try again in a moment.'); }); }
+function more(which) { fetchJs('for.js?v=2').then(function () { QF.more(which); }, function () { QF.machine.say('The Department could not open this just now. Try again in a moment.'); }); }
 function onHash() {
 	var h = window.location.hash.slice(1);
 	if ((h === 'need' && on('spin_for')) || (h === 'party' && on('party'))) more(h);
@@ -244,6 +244,11 @@ if (giftKey && on('sealed_spin')) {
 		var n = 0, w = setInterval(function () { if ($('deal').hidden || ++n > 40) { clearInterval(w); window.location.hash = 'gift'; } }, 100); // once the card has gone
 	});
 }
+
+/* -- THE BIG DISPLAY and its fifty compliments: show.js and kind.js, after the first press (brief 15) */
+if (on('big_display')) ['pointerdown', 'keydown'].forEach(function (t) {
+	document.addEventListener(t, function () { ['kind.js?v=1', 'show.js?v=1'].forEach(function (f) { fetchJs(f).catch(function () { /* the plain words stand */ }); }); }, { once: true });
+});
 
 /* -- "What this song did for me": did.js, after the first press (relay 2, leg 6, brief 14) */
 if (on('did')) ['pointerdown', 'keydown'].forEach(function (t) {

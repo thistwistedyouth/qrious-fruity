@@ -3,10 +3,6 @@
    The resting neon colours are `mood` in theme.js; the back panel is its `scene`. Nothing flashes. */
 html[data-theme=comedy]{--panel:#210a0c;--panel-2:#381114;--plum:#5e1420;--night:#0c0304;--night-2:#180608;--rule:#8f4a42}
 html[data-theme=comedy] .themeline .tbn{color:#ffe9b8;text-shadow:0 0 8px rgba(255,120,90,.8)}
-/* the hold keys: tickets, with a bite out of each side */
-html[data-theme=comedy] .hold{border-radius:4px;border-color:transparent;background:radial-gradient(circle at 0 50%,#210a0c 6px,transparent 6.5px),radial-gradient(circle at 100% 50%,#210a0c 6px,transparent 6.5px),linear-gradient(90deg,transparent 80%,rgba(33,10,12,.35) 80% 81%,transparent 81%),#ffe6ae;color:#5a0d16;box-shadow:none}
-html[data-theme=comedy] .hold:disabled{background:radial-gradient(circle at 0 50%,#210a0c 6px,transparent 6.5px),radial-gradient(circle at 100% 50%,#210a0c 6px,transparent 6.5px),linear-gradient(90deg,transparent 80%,rgba(33,10,12,.35) 80% 81%,transparent 81%),#4a1c1c;color:#eebfb0}
-html[data-theme=comedy] .hold.held{background:radial-gradient(circle at 0 50%,#210a0c 6px,transparent 6.5px),radial-gradient(circle at 100% 50%,#210a0c 6px,transparent 6.5px),linear-gradient(90deg,transparent 80%,rgba(33,10,12,.35) 80% 81%,transparent 81%),#ff9c7a;color:#2d0509}
 html[data-theme=comedy] .back{border-color:#ffcf5a;background:repeating-linear-gradient(90deg,#6d0a16 0,#c21a2c 14px,#6d0a16 28px)}
 html[data-theme=comedy] .back .ic{color:#ffe9b8}
 html[data-theme=comedy] .back span{color:#ffe9b8;text-shadow:0 0 6px #4a0610}

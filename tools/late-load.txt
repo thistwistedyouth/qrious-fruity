@@ -57,3 +57,7 @@ did.css         # its styles: fetched with did.js
 # Honest edge: a visitor who follows a theme's own link, or whose device remembers one of these as its last choice, fetches
 # that one theme and the advisory as the page opens (about 30 KB), for those two kinds of visit. YouTube is still not
 # touched until the advisory is accepted and a song is won.
+
+# Brief 15 (23 Dec 2026)
+show.js         # the big display: fetched by return.js at the first press or key anywhere on the page, never before
+kind.js         # the fifty compliments it shows on a miss: fetched with it

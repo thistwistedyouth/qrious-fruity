@@ -1,6 +1,6 @@
 /* Qrious Fruity: the life (leg 4, brief 04; docs/PLAN.md sections 3, 5, 11 and 20).
    The back panel with its Fly By Words visual and the colour mood of each win, the glass and the depth, the neon and the
-   bulbs breathing (to the song's BPM while it plays), the warm-up on the first visit, the ticker, the advisory display and the
+   bulbs breathing (to the song's BPM while it plays), the warm-up on the first visit, the ticker, the nuggets for the big display and the
    odds board, attract mode after 20 seconds idle, the stars burst on a win, the card's words in neon and its dust exit.
 
    NOTHING FLASHES: every change of light here takes 300 ms or more. The breath's pace changes slowly, so the light never
@@ -158,7 +158,7 @@ function warmUp() {
 	try { done = localStorage.getItem('qf.warm') === 'yes'; localStorage.setItem('qf.warm', 'yes'); } catch (e) { done = true; }
 	if (done || !on('warmup') || !Element.prototype.animate) return;
 	var list = ['.marquee .sign', '.tickrow', '#odds .tile:nth-child(1)', '#odds .tile:nth-child(2)', '#odds .tile:nth-child(3)',
-		'.window .bulbs:first-child', '#advisory', '.window .bulbs:last-of-type', '#spin', '#lever .knob', '.backglass'];
+		'.window .bulbs:first-child', '.showbox', '.window .bulbs:last-of-type', '#spin', '#lever .knob', '.backglass'];
 	list.forEach(function (sel, i) {
 		var el = document.querySelector(sel);
 		if (!el) return;
@@ -324,7 +324,7 @@ if (panel && on('fx')) {
 	}, { passive: true });
 }
 
-/* ---------------------------------------------------------------- the LED displays: the ticker and the advisory */
+/* ---------------------------------------------------------------- the LED ticker */
 var LED = LVM.pieces.words && LVM.pieces.words.ledticker, PACE = 24;
 var LED_O = LED ? LED.options.reduce(function (o, d) { o[d.key] = d.def; return o; }, {}) : null;
 function Board(box, colour, opts) {
@@ -379,7 +379,7 @@ function Board(box, colour, opts) {
 	};
 	return b;
 }
-var ticker = null, advisory = null;
+var ticker = null;
 var HOUSE_LINES = ['LIVE FROM THE DEPARTMENT: THE REELS ARE TURNING', 'IT PAYS OUT IN SONGS, NEVER MONEY', 'LAND A LINE, WIN A SONG', 'A WIN IS CERTAIN WITHIN FOUR PULLS', 'THE SONG PLAYS RIGHT HERE, WITH ITS CARD'];
 // THE NUGGETS, a stand-in set until leg 7: only the examples in PLAN section 16, and the Department's own plain advice.
 // Never a promise of a real outcome, and nothing urges another pull when the credits are low or out.
@@ -427,14 +427,12 @@ function nuggetsFor(m) {
 	return picked;
 }
 if (LED && on('led_ticker')) {
-	var tb = $('ticker'), ab = $('advisory');
+	var tb = $('ticker');
 	if (tb) { ticker = Board(tb, '#8be9ff'); ticker.say(TICKER_LINES); }
-	// Leg 7: the advisory is drawn a little brighter and in square lights, which read more clearly on a phone (brief 07).
-	if (ab) { advisory = Board(ab, '#ffd98a', { lights: 'Square' }); advisory.say(nuggetsFor('idle')); }
-	job(function (t) { if (ticker) ticker.draw(t); if (advisory) advisory.draw(t); }, 30);
+	job(function (t) { if (ticker) ticker.draw(t); }, 30);
 }
 
-/* ---------------------------------------------------------------- what is happening: the moment, the advisory, the odds board */
+/* ---------------------------------------------------------------- what is happening: the moment, the nuggets, the odds board */
 var spins = 0, won = false, songOn = false, spinning = false, afterDark = false;
 function credits() { return QF.credits && on('credits') ? QF.credits.get() : 30; }
 // Leg 7: the moments are the tags in public/nuggets.js. Resting and low credits come first, so nothing that asks for
@@ -468,7 +466,6 @@ function setTile(i, k, v, cls) {
 }
 function update() {
 	var m = moment();
-	if (advisory && on('nuggets')) advisory.say(nuggetsFor(m));
 	if (!on('odds_board')) return;
 	// THE ODDS BOARD (PLAN section 16, leg 7): the first and third tiles change with what the player does. None of them
 	// grows with the number of spins: nothing here says the next pull is more likely to give anything.
@@ -618,6 +615,10 @@ QF.life = {
 	clock: function () { return T; },
 	ticker: setTicker,
 	still: still,
+	// for the big display (show.js, brief 15): what is happening, a few of the Department's lines for it, a reel's symbol as a picture
+	moment: moment,
+	nuggets: function () { return nuggetsFor(moment()); },
+	symbol: symbol,
 	pearlsInSongs: pearlsInSongs
 };
 

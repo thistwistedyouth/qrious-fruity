@@ -19,25 +19,25 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=14">
-<script src="switches.js?v=12"></script>
+<link rel="stylesheet" href="style.css?v=15">
+<script src="switches.js?v=13"></script>
 <script src="door.js?v=2"></script>
 <!-- the theme engine (relay 2, leg 1). Here in the head so the theme that is to open (a theme link, your last choice,
      Christmas in season, or the usual mix) can ask for its own file before the reels are drawn. -->
-<script src="themes.js?v=6"></script>
+<script src="themes.js?v=7"></script>
 <script src="library.js?v=4" defer></script>
 <!-- the odds, in one small place (brief 11b): chosen first, and tested 10,000 times on every save -->
 <script src="odds.js?v=1" defer></script>
-<script src="machine.js?v=12" defer></script>
-<script src="player.js?v=14" defer></script>
+<script src="machine.js?v=13" defer></script>
+<script src="player.js?v=15" defer></script>
 <!-- the life (leg 4): the Fly By Words pieces a first visit needs, on a small stand-in for their contract, then the life and the sound.
      Ten more pieces are fetched by life.js at the first pull (relay 2, leg 1; tools/late-load.txt). -->
 <script src="fx/lvm-lite.js?v=4" defer></script>
 <script src="fx/backdrop-paint.js?v=4" defer></script>
 <script src="fx/words-ledticker.js?v=4" defer></script>
-<!-- the Department's nuggets for the advisory display (leg 7): the moment picks them -->
-<script src="nuggets.js?v=10" defer></script>
-<script src="life.js?v=14" defer></script>
+<!-- the Department's nuggets for the big display (leg 7): the moment picks them -->
+<script src="nuggets.js?v=11" defer></script>
+<script src="life.js?v=15" defer></script>
 <script src="sound.js?v=6" defer></script>
 <!-- the server (leg 5): the safety gate first, then the feed, the free-credit codes and the three safety cards.
      The send panel itself (send-panel.js) is fetched when it is opened. -->
@@ -45,7 +45,7 @@
 <script src="send.js?v=12" defer></script>
 <!-- coming back (leg 8). Before crowd.js, which tidies the address. -->
 <script src="notes.js?v=8" defer></script>
-<script src="return.js?v=14" defer></script>
+<script src="return.js?v=15" defer></script>
 <!-- the crowd and the share (leg 6; brief 11b): likes, share, the set of five, the chart -->
 <script src="crowd.js?v=11" defer></script>
 <!-- With scripts off the page may scroll, so the plain list under the cabinet can be reached. -->
@@ -132,7 +132,7 @@
 </section>
 </aside>
 
-<!-- THE MACHINE: bulbs, the screen with its three reels, holds, the advisory, credits, SPIN, NUDGE, the lever -->
+<!-- THE MACHINE: bulbs, the screen with its three reels, the big display, credits, SPIN, the lever -->
 <main class="machine" aria-label="The machine">
 <div class="window">
 <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -143,7 +143,6 @@
 <div class="reel"><svg class="ic sym c-strength" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-strength"/></svg><svg class="ic sym mid c-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-moon"/></svg><svg class="ic sym c-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-sun"/></svg></div>
 </div>
 <div class="payline" aria-hidden="true"></div>
-<p class="winline" id="winline" aria-hidden="true"></p>
 <div class="rest" id="rest" hidden>
 <p class="note">THE MACHINE IS RESTING</p>
 <p id="rest-words">It wakes at 06:00 UK time with 5 fresh credits, or with 5 more when a friend you shared a song with spins for the first time. Credits are free, and never sold.</p>
@@ -164,18 +163,15 @@
 </div>
 </div>
 <p class="result" id="result" role="status" aria-live="polite">Pull the lever or press Spin. Land a winning line to win a song.</p>
-<div class="holds" role="group" aria-label="Hold a reel">
-<button type="button" class="hold" id="hold-1" aria-label="Hold reel 1" disabled>HOLD</button>
-<button type="button" class="hold" id="hold-2" aria-label="Hold reel 2" disabled>HOLD</button>
-<button type="button" class="hold" id="hold-3" aria-label="Hold reel 3" disabled>HOLD</button>
-</div>
+<!-- THE BIG DISPLAY (brief 15), where the HOLD keys and the amber strip were. show.js draws on it after the first press;
+     until then the words stand as plain letters. The song bar shares its box while a song is on, so nothing jumps. -->
+<div class="showbox">
+<div class="show" id="show" aria-hidden="true"><p class="showtext" id="showtext">Pull the lever. Land a line. Win a song.</p></div>
 <div class="songbar" id="songbar" hidden>
 <p class="songname" id="songname"></p>
 <button type="button" class="playit" id="playit" hidden>Play it</button>
 <button type="button" class="skip" id="skip" hidden>Skip, free</button>
 </div>
-<div class="led advisory" id="advisory">
-<div class="run slow"><span>DEPARTMENT ADVISORY &#9670; LAND A WINNING LINE TO WIN A SONG. IT PLAYS ON THE SCREEN. SKIP IS FREE. &#9670; GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL. &#9670; THE HOUSE ALWAYS GIVES. &#9670; JACKPOTS ARE PAID IN GOOSEBUMPS. &#9670; </span><span aria-hidden="true">DEPARTMENT ADVISORY &#9670; LAND A WINNING LINE TO WIN A SONG. IT PLAYS ON THE SCREEN. SKIP IS FREE. &#9670; GAMBLE RESPONSIBLY. STAKE ONLY WHAT YOU CAN AFFORD TO FEEL. &#9670; THE HOUSE ALWAYS GIVES. &#9670; JACKPOTS ARE PAID IN GOOSEBUMPS. &#9670; </span></div>
 </div>
 <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </div>
@@ -184,7 +180,6 @@
 <div class="spinbox"><button type="button" class="spin" id="spin" disabled>SPIN</button>
 <!-- THE FOUR SMALL LIGHTS (brief 11b): one fills with each miss, so a win can be seen coming. machine.js fills them. -->
 <p class="lights" id="lights" role="img" aria-label="No misses in a row. A win is certain within 4 pulls."><i></i><i></i><i></i><i></i></p></div>
-<button type="button" class="nudge" id="nudge" disabled>NUDGE</button>
 <button type="button" class="forkey" id="for" hidden>FOR <b>ME</b></button>
 </div>
 <div class="lever" id="lever" aria-hidden="true"><span class="knob"></span><span class="arm"></span><span class="base"></span></div>
@@ -296,8 +291,8 @@
 <li>A miss is always three different cards, with no wild and no gold. The machine never shows a line made to look like a win that got away. A miss gives its credit back, so only a win costs a credit.</li>
 <li>The four small lights by SPIN fill with each miss. When three are lit, your next pull is certain to win.</li>
 <li>Press SPIN again while the reels turn and they stop at once. The result was already chosen, so stopping changes nothing.</li>
-<li>After some misses the NUDGE lights (about 1 miss in 4): it is free, and pressing it always turns the line into a win.</li>
-<li>After some misses the HOLD keys light: hold a reel and your next win will be that card. It does not change the chance of a win.</li>
+<li>A pull that does not win still gets you something: your credit back and a compliment from the machine. There are fifty.</li>
+<li>The gauge at each side of the big display fills by a third with each miss. When it is full, your next pull is certain to win, and a win opens the present on top.</li>
 <li>Free spins always win: the Daily Draw, a sealed spin from a friend, and the set of five's jackpot.</li>
 <li>The reels show the five tarot cards: The Sun (happy), The Star (truth), The Moon (dark), The Lovers (love) and Strength (fight).</li>
 <li>A won song plays in the screen by itself: your pull is the press. The reels stay until YouTube's player is ready, then the song takes the screen. If your browser holds it back, a Tap to play key appears beside the player. Skip is free.</li>
@@ -310,7 +305,7 @@
 <li>Like a card, or share it: your phone's share menu, a copied link, or a picture. Your friend sees "Someone won this and thought of you", and the song. A new player who comes through your link and spins once earns you 5 credits, collected on your next visit.</li>
 <li>Every card you win stamps your set of five. All five: the Department's certificate and a free jackpot spin. About 1 card in 20 comes gold.</li>
 <li>The weekly chart shows the five songs with the most Likes since Monday.</li>
-<li>Now and then a pearl appears: a short line from one of Clive's LineSwiper microbooks, with its book's name and a link to read the whole thing. They sit on the glass and in the advisory display, never over a song.</li>
+<li>Now and then a pearl appears: a short line from one of Clive's LineSwiper microbooks, with its book's name and a link to read the whole thing. They sit on the glass and in the big display, never over a song.</li>
 <li>Each day the Department draws one card for everyone, shown on the odds board, with one free spin on it for you that day.</li>
 <li>The THEME key beside the ticker changes the reels and the songs: Christmas, Ren, Chris Webby, Electric Six and Comedy. The five cards underneath stay the same. Christmas opens by itself from 1 December to 6 January, and Back to the usual mix is always one tap away. Each theme has its own Share key. Four of the themes have strong language in some songs: each shows a short advisory first, once a visit, and nothing from YouTube loads before you say yes to it. A theme with an artist's name on it was chosen by the Department. It is not run by, or connected to, the artist. In Christmas it snows: the snowflake key beside the ticker stops the falling, and your device remembers. Pulling the lever shakes the settled snow off.</li>
 <li>The FOR key: spin for yourself, a friend having a hard day or a party, or say what you need: calm, courage, a laugh, a cry or company. It gives half the card wins to the cards that fit, and leaves the chance of a win as it is. It is a tilt, not a promise, and a choice of songs, not advice.</li>
@@ -335,7 +330,7 @@
 <p>The server keeps only this: the songs people send in (the link, the card, the message and the nickname), what people say a song did for them (the song, their words and the nickname, shown on its card only if Clive approves it), counts against each song (likes and plays; likes also by week, for the chart. Reactions were taken off the machine on 23 December 2026: the numbers already counted are still held, and no new ones are taken), and anonymous codes for free credits (one-time codes, and a note of +5 against a share link's anonymous code when a new player comes through it, gone after 30 days). To slow robots down it keeps a scrambled form of your address for one day, never the address itself. Messages the safety gate holds are kept for Clive to read and are never shown to anyone else. The server also keeps the Department's own song lists and theme settings, which hold nothing about you.</p>
 <p>Your own device keeps your credits, your 18+ answer, the last card it dealt you, whether you turned the sound off, whether you stopped the Christmas snow, that it has warmed up once, the tickets for songs you sent in (so it can collect your credits if Clive approves one, and for its likes), the cards you liked, your set of five, the theme you last chose, whether you turned on pearls during songs, the tickets for the cards you won (the song, the card, the date and a number, the last 30), the days the Daily Draw was last shown to you and last taken, a sealed spin a friend sent you until you open it, the references of your approved songs until it has shown you them, and a secret of its own behind your share links, in its own storage (not a cookie). A share link carries only the song, its card and an anonymous code made from that secret, never anything about you. A sealed spin's link carries only its card, the number of the Department's note and that code. Clearing your browser's data clears them, and you start again with 200 free credits. Which theme advisories you have said yes to is kept only until you close the tab.</p>
 <p>A pearl's Read further link opens Clive's LineSwiper site, only when you press it.</p>
-<p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com). A song starts when your pull wins one, and YouTube's player loads then, never before (a song a friend shared with you starts with your own press). From that moment YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>
+<p>Songs play in YouTube's own player in its privacy mode (youtube-nocookie.com). A song starts when your pull wins one. YouTube's player loads at your first pull, unseen, and never before a pull (a song a friend shared with you starts with your own press). From that moment YouTube's own privacy terms cover its player. YouTube may show adverts on some songs.</p>
 <p>By playing a song here you also agree to <a href="https://www.youtube.com/t/terms" rel="noopener noreferrer">YouTube's Terms of Service</a>, and <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google's Privacy Policy</a> covers what its player does. Credits are never given for watching, liking or subscribing on YouTube.</p>
 <a class="close" href="#machine">Close</a>
 </div>

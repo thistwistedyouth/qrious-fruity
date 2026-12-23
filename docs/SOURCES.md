@@ -53,3 +53,6 @@ Looked at on 7 Dec 2026, changed nothing.
 - For the builder: take only books marked `access: true`, go gently (one page at a time, a pause between), and keep each pearl with its book's title and link.
 
 What leg 7 found when it built them (7 Dec 2026): the book pages no longer carry their lines as plain text. `https://lineswiper.com/microbook/pick-your-side/` now hands every visitor on (302) to `https://lineswiper.com/?book=pick-your-side`, which loads the book by script with a one-time key. The builder does not go round that (no pretending to be a search engine, no borrowing the key). It uses each book's own opening (its description, as in `ls_books.json`) and asks the site's public list which books are still published. Card 10 in `docs/RELAY.md` asks Clive whether he wants pearls from deeper inside the books, read another way.
+
+## Brief 15 (23 Dec 2026)
+The big display (`public/show.js`) was written for this machine. Fly By Words' Dots piece (`lyric-video-maker/assets/pieces/words-dots.js`, fly-by-words, commit a02b2f4) gave the idea of words spelt in small lights; no code was copied. The gauge and the present are drawn in code; the idea of a tube filling towards a present came from a photo Clive sent of another machine, and nothing of its look was used.

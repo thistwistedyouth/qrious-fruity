@@ -37,13 +37,6 @@ html[data-theme=christmas] .xm-robin.look{animation:xm-look 2.6s ease-in-out}
 @keyframes xm-hop{20%{translate:0 -9px}40%{translate:0 0}62%{translate:0 -6px}84%{translate:0 0}}
 @keyframes xm-look{25%,75%{rotate:-13deg;translate:-2px 0}}
 
-/* THE HOLD KEYS as stockings: red, a white fur cuff, a white toe. The word HOLD stays. */
-html[data-theme=christmas] .hold{position:relative;overflow:hidden;padding-top:8px;border-color:#e9eef8;border-radius:9px 9px 24px 9px;background:linear-gradient(180deg,#bd1422,#7c0a14);color:#fff4e0}
-html[data-theme=christmas] .hold::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:var(--xfur);box-shadow:0 1px 2px rgba(0,0,0,.45)}
-html[data-theme=christmas] .hold::after{content:"";position:absolute;right:-7px;bottom:-9px;width:26px;height:22px;border-radius:50%;background:#f4f8ff;opacity:.9}
-html[data-theme=christmas] .hold:disabled{border-color:#8a7f88;background:linear-gradient(180deg,#5c1a22,#3a0d13);color:#d3b3b7}
-html[data-theme=christmas] .hold:disabled::before,html[data-theme=christmas] .hold:disabled::after{opacity:.7}
-html[data-theme=christmas] .hold.held{background:linear-gradient(180deg,#ffd98a,#e0a52a);color:#3a1d0c}
 
 /* THE CURTAINS: red velvet with a white fur trim */
 

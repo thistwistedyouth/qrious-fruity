@@ -64,7 +64,6 @@ button:disabled{cursor:default}
 .led{background:#0a0a0a;border:1px solid #2c2c40;border-radius:4px;padding:3px 0;overflow:hidden;white-space:nowrap;text-align:left;font:400 18px/1 var(--led);color:var(--cyan);text-shadow:0 0 6px #33d4ff}
 .run{display:inline-block;animation:scroll 34s linear infinite}
 .run.slow{animation-duration:48s}
-.advisory{background:#120a02;border-color:#5a4214;color:var(--amber);text-shadow:0 0 6px #ff9d00;font-size:17px}
 
 /* the odds board */
 .odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -110,18 +109,6 @@ button:disabled{cursor:default}
 .reel .cell .sym{height:clamp(24px,20cqh,64px);opacity:.5;transition:transform .35s cubic-bezier(.34,1.4,.64,1),opacity .35s ease}
 .reel .cell.mid .sym{transform:scale(1.45);opacity:1}
 .reel{container-type:size}
-.reel.held{box-shadow:inset 0 8px 14px rgba(0,0,0,.35),inset 0 -8px 14px rgba(0,0,0,.35),inset 0 0 0 3px var(--amber)}
-.reel.nudge-me{box-shadow:inset 0 8px 14px rgba(0,0,0,.35),inset 0 -8px 14px rgba(0,0,0,.35),inset 0 0 0 3px var(--cyan)}
-
-/* the win across the foot of the reels: a phone only (a computer has its own line) */
-.winline{
-  position:absolute;left:-2px;right:-2px;bottom:-2px;z-index:2;margin:0;padding:5px 8px 4px;border-radius:0 0 8px 8px;
-  background:rgba(5,4,15,.86);border-top:1px solid var(--pink);
-  font:400 17px/1.05 var(--led);color:#ffd6ec;text-shadow:0 0 6px var(--pink);text-transform:uppercase;text-align:center;text-wrap:balance;
-  opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease;pointer-events:none;
-}
-.winline.show{opacity:1;transform:none}
-.winline:empty{display:none}
 
 /* the resting notice, over the reels when the credits are out */
 .rest{
@@ -136,19 +123,21 @@ button:disabled{cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .payline{position:absolute;left:-6px;right:-6px;top:50%;height:2px;margin-top:-1px;background:var(--pink);box-shadow:0 0 8px var(--pink)}
 
-/* the win line: spoken by screen readers on a phone, shown as well on a computer */
+/* what the machine says, for a screen reader; the big display shows the same words to everyone else */
 .result{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* holds and the nudge: unlit until the machine lights them */
-.holds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.hold,.nudge{border-radius:8px;border:1px solid var(--amber);background:#3a2a08;color:var(--amber-hi);font-weight:700;letter-spacing:.12em;box-shadow:0 0 12px rgba(255,200,87,.5);transition:background .3s,border-color .3s,color .3s,box-shadow .3s}
-.hold{height:44px;font-size:13px}
-.hold:disabled,.nudge:disabled{border-color:var(--rule);background:#1a1430;color:#8a82ab;box-shadow:none}
-.hold.lit,.nudge.lit{animation:litbreathe 2.6s ease-in-out infinite}
-.hold.held{background:var(--amber);color:#2b1d0c;border-color:var(--amber-hi);animation:none;box-shadow:0 0 16px rgba(255,200,87,.8)}
-.nudge.lit{border-color:var(--cyan);color:var(--cyan);background:#082a33;box-shadow:0 0 12px rgba(139,233,255,.5)}
+/* THE BIG DISPLAY (brief 15). Its box keeps one height, song or no song, so the screen never jumps */
+.showbox{height:96px;display:flex;flex-direction:column;gap:6px}
+.show{
+  position:relative;flex:1;min-height:0;overflow:hidden;border-radius:10px;background:#07040f;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--m-glow);box-shadow:0 0 0 1px #2a0f1c,0 0 14px color-mix(in srgb,var(--m-sign) 45%,transparent),inset 0 0 18px rgba(0,0,0,.8);
+}
+.show canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.showtext{padding:2px 12px;font:400 24px/1 var(--led);text-transform:uppercase;text-align:center;text-wrap:balance;color:var(--m-b1);text-shadow:0 0 8px var(--m-sign)}
+.show.lit .showtext{display:none}
+.songon .showtext{font-size:16px}
 
-/* credits, SPIN, NUDGE */
+/* credits and SPIN */
 .controls{display:flex;align-items:stretch;gap:8px}
 .credits{background:#0a0a0a;border:1px solid #3b3b55;border-radius:10px;padding:4px 10px;display:flex;flex-direction:column;justify-content:center;min-width:84px}
 .credits .k{font-size:9px;line-height:1.2;letter-spacing:.2em;color:var(--dim)}
@@ -167,7 +156,6 @@ button:disabled{cursor:default}
 .spin:disabled,.spin.resting{background:linear-gradient(180deg,#6e3a57,#42142d);border-color:#7d5a6c;color:#dcc6d2;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
 .spinning .spin{filter:brightness(.8)}
 .spin:active{transform:translateY(2px)}
-.nudge{width:62px;border-radius:14px;font-size:11px;line-height:1.2;letter-spacing:.08em}
 .lever{display:none}
 
 /* the last card's place and the licence plate */
@@ -194,11 +182,10 @@ button:disabled{cursor:default}
 .tv{position:absolute;inset:0}
 .tv iframe{display:block;width:100%;height:100%;border:0}
 
-/* the song bar takes the place of the HOLD keys while a song is on */
-.songbar{display:flex;align-items:center;gap:8px;min-height:44px}
+/* the song bar takes the lower part of the big display's box while a song is on */
+.songbar{flex:none;display:flex;align-items:center;gap:8px;min-height:44px}
 .songbar[hidden]{display:none}
-.songon .holds{display:none}
-.staged .winline,.staged .payline{display:none}
+.staged .payline{display:none}
 .songname{flex:1;min-width:0;font-size:12px;line-height:1.25;color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .songbar button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;font-weight:700;font-size:13px}
 .songbar button[hidden]{display:none}
@@ -343,16 +330,14 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .reels{gap:12px}
   .reel{border-radius:10px;box-shadow:inset 0 10px 18px rgba(0,0,0,.35),inset 0 -10px 18px rgba(0,0,0,.35)}
   .payline{left:-8px;right:-8px;height:3px;box-shadow:0 0 10px var(--pink)}
-  .result{position:static;width:auto;height:auto;overflow:visible;clip-path:none;text-align:center;font:400 24px/1 var(--led);color:#ffd6ec;text-shadow:0 0 8px var(--pink)}
-  .holds{gap:12px}
-  .hold{height:40px}
-  .advisory{font-size:19px}
+  .showbox{height:134px;gap:10px}
+  .showtext{font-size:34px}
+  .songon .showtext{font-size:26px}
   .controls{gap:12px}
   .credits{padding:6px 14px;min-width:100px}
   .credits .k{font-size:10px}
   .credits .num{font-size:44px}
   .spin{min-height:62px;letter-spacing:.2em}
-  .nudge{width:96px;font-size:13px;letter-spacing:.12em}
 
   /* the lever, at the cabinet's right side. Leg 2 makes it pull. */
   .lever{display:flex;flex-direction:column;align-items:center;position:absolute;right:-43px;top:56px;width:34px;height:230px}
@@ -365,8 +350,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .lever .arm{transform-origin:50% 100%;transform:scaleY(calc(1 - var(--pull) * .82))}
   .lever.spring .knob,.lever.spring .arm{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
   .lever[hidden]{display:none}
-  .winline{display:none}
-  .result{min-height:2.1em;display:flex;align-items:center;justify-content:center;text-transform:uppercase;text-wrap:balance;font-size:21px;line-height:1.05}
 
   .slot{
     grid-column:3;grid-row:2;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:0;overflow:hidden;
@@ -403,9 +386,8 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .sign,.bulbs i,.run{animation:none}
   .bulbs i{opacity:.85}
   .run{padding-left:8px}
-  .hold,.nudge,.spin{transition:none}
-  .hold.lit,.nudge.lit{animation:none}
-  .reel .cell .sym,.winline{transition:opacity .3s ease}
+  .spin{transition:none}
+  .reel .cell .sym{transition:opacity .3s ease}
   .reel .cell.mid .sym{transform:scale(1.45)}
   .lever.spring .knob,.lever.spring .arm{transition:transform .3s ease}
   .odo .digits{transition:none}
@@ -452,7 +434,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
 .led.lit{position:relative;height:26px;padding:0}
 .led.lit .run{display:none}
 .led.lit canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.advisory.lit{height:25px}
 
 /* the odds board: a tile changes with a fade */
 .tile .k,.tile .v{transition:opacity .35s ease}
@@ -483,7 +464,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .life .machine{border-color:var(--m-glow);--w:.4;box-shadow:0 0 0 5px #3a1d10,0 0 calc(16px + 28px * var(--w)) color-mix(in srgb,var(--m-glow) 45%,transparent)}
   .tickrow{flex:1;gap:8px}
   .led.lit.ticker{height:auto}
-  .advisory.lit{height:30px}
   .mute{width:40px;height:auto;border-radius:6px}
   .mute .ic{width:22px;height:22px}
   .glass .reels::after{border-radius:10px}
@@ -627,7 +607,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
    as the card is dealt). At 390 by 664 the player is then well over YouTube's 200 by 200. */
 @media (max-width:899px){
   .songon .last{display:none}
-  .advisory.lit{height:30px}
 }
 /* the certificate: no empty band above Close while nothing is being said */
 .certsheet .cstatus:empty{min-height:0;margin:-5px 0}
@@ -731,8 +710,6 @@ a.plate{text-decoration:none;color:#c9a86a}
 .lights i{width:8px;height:8px;border-radius:50%;background:rgba(40,4,24,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);transition:background .35s ease,box-shadow .35s ease}
 .lights i.on{background:#fff3d6;box-shadow:0 0 6px #ffc857,inset 0 0 0 1px #ffe9b0}
 .lights i.sure{background:var(--amber);box-shadow:0 0 0 1px #ffe9b0,0 0 9px #ffc857}
-.hold.held{font-size:11px;letter-spacing:.06em}
-.nudge.lit{font-size:10px}
 .doordeep{font-size:14px;color:#c9d1ff}
 /* THE CARD: plain and sharp. No tilt, no glow, dark text at a good size */
 .tarot{transform:none}

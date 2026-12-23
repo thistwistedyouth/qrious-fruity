@@ -64,7 +64,7 @@ var THEMES = [
 		} },
 	{ id: 'christmas', name: 'Christmas', banner: 'CHRISTMAS', small: 'The big ones, the daft ones and the honest ones. No strong language.',
 		share: 'The Department has decorated a fruit machine. It pays out in Christmas songs.', page: true, // its own small page and preview picture: public/christmas/
-		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 2, show: ['sun', 'star', 'gold'],
+		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 3, show: ['sun', 'star', 'gold'],
 		names: { sun: 'The Bauble', star: 'The Tree Star', moon: 'The Candle', lovers: 'The Mistletoe', strength: 'The Cracker', gold: 'The Sixpence' },
 		// the three the THEME panel shows; the other four are in themes/christmas/theme.js
 		symbols: {
@@ -76,7 +76,7 @@ var THEMES = [
 	{ id: 'ren', name: 'Ren', banner: 'DEPARTMENT APPROVED: REN', small: 'A hospital corridor at 3am that has learned to sing.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
 		share: 'The Department has put the night lights on and filled a fruit machine with Ren songs. It pays out in songs, never money.', page: true,
-		jackpot: 'The Standing Ovation', strong: true, v: 2, show: ['sun', 'moon', 'gold'],
+		jackpot: 'The Standing Ovation', strong: true, v: 3, show: ['sun', 'moon', 'gold'],
 		advisory: 'Some of these songs swear. Several of them go somewhere dark and come back carrying something. You may skip at any time, free.', yes: 'Go with him',
 		names: { sun: 'The Lamp', star: 'The Chart', moon: 'The Night Window', lovers: 'The Two Chairs', strength: 'The Double Doors', gold: 'The Standing Ovation' },
 		symbols: {
@@ -87,7 +87,7 @@ var THEMES = [
 	{ id: 'webby', name: 'Chris Webby', banner: 'DEPARTMENT APPROVED: CHRIS WEBBY', small: 'A late-night basement studio with the tape still running.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
 		share: 'The Department has found a basement studio with the tape still running. This fruit machine pays out in Chris Webby songs, never money.', page: true,
-		jackpot: 'The Last Wednesday Tape', strong: true, v: 2, show: ['sun', 'star', 'gold'],
+		jackpot: 'The Last Wednesday Tape', strong: true, v: 3, show: ['sun', 'star', 'gold'],
 		advisory: 'This artist may swear. This artist may also inspire. The Department has been unable to separate the two.', yes: 'I accept both',
 		names: { sun: 'The Desk Lamp', star: 'The Microphone', moon: 'The Headphones', lovers: 'The Two Mugs', strength: 'The Faders', gold: 'The Last Wednesday Tape' },
 		symbols: {
@@ -98,7 +98,7 @@ var THEMES = [
 	{ id: 'electric-six', name: 'Electric Six', banner: 'DEPARTMENT APPROVED: ELECTRIC SIX', small: 'A disco in a power station. Too much red. Nobody has complained.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artist.',
 		share: 'The Department has opened a disco in a power station. This fruit machine pays out in Electric Six songs, never money.', page: true,
-		jackpot: 'Danger, High Voltage Area', strong: true, v: 2, show: ['sun', 'lovers', 'gold'],
+		jackpot: 'Danger, High Voltage Area', strong: true, v: 3, show: ['sun', 'lovers', 'gold'],
 		advisory: 'Contains disco, innuendo and unreasonable confidence. Exposure may cause dancing that you will later describe as ironic.', yes: 'I understand the risk',
 		names: { sun: 'The Mirror Ball', star: 'The Gauge', moon: 'The Blown Fuse', lovers: 'The Plug and Socket', strength: 'The Pylon', gold: 'High Voltage' },
 		symbols: {
@@ -109,7 +109,7 @@ var THEMES = [
 	{ id: 'comedy', name: 'Comedy', banner: 'DEPARTMENT APPROVED: COMEDY', small: 'A tiny stage, a brick wall, one microphone, one heckler.',
 		note: 'Chosen by the Department. Not run by, or connected to, the artists.',
 		share: 'The Department has booked a tiny stage and one heckler. This fruit machine pays out in funny songs, never money.', page: true,
-		jackpot: 'The Fool', strong: true, v: 2, show: ['sun', 'moon', 'gold'],
+		jackpot: 'The Fool', strong: true, v: 3, show: ['sun', 'moon', 'gold'],
 		advisory: 'Strong language is present, mostly in the correct places. Laughter may dislodge something you were holding on to.', yes: 'Dislodge it',
 		names: { sun: 'The Custard Pie', star: 'The Open Mic', moon: 'The Sad Mask', lovers: 'The Double Act', strength: 'The Brick Wall', gold: 'The Fool' },
 		symbols: {

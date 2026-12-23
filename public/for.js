@@ -13,7 +13,7 @@ function $(id) { return d.getElementById(id); }
 function on(k) { return S[k] !== false; }
 function el(tag, cls, text, to) { var e = d.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (to) to.appendChild(e); return e; }
 var css = el('link');
-css.rel = 'stylesheet'; css.href = 'for.css?v=1';
+css.rel = 'stylesheet'; css.href = 'for.css?v=2';
 d.head.appendChild(css);
 var NAMES = { sun: 'The Sun', star: 'The Star', moon: 'The Moon', lovers: 'The Lovers', strength: 'Strength' };
 

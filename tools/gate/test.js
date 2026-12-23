@@ -199,6 +199,8 @@ const nuggetSets = shown('nuggets.js', 'QF_NUGGETS') || {};
 const nuggets = [].concat.apply([], Object.keys(nuggetSets).map((k) => nuggetSets[k]));
 // ADDED in leg 8: THE DEPARTMENT'S NOTES for a sealed spin (public/notes.js) reach a friend, so each goes through both gates.
 const notes = shown('notes.js', 'QF_NOTES') || [];
+// ADDED in brief 15: what the machine says on a miss (public/kind.js), shown to every visitor.
+const kinds = shown('kind.js', 'QF_KIND') || [];
 // ADDED in relay 2, leg 1: THE THEMES. The theme engine (public/themes.js) is run here as the browser runs it, then
 // every theme's own file (public/themes/<id>/theme.js) is handed to it. Every word a theme shows goes through both
 // gates on every save: its name, banner, small print, jackpot, reel names, waiting words, ticker lines, odds tiles,
@@ -330,7 +332,7 @@ const groups = {
   wholeWordFires: wholeWordFires.map((x) => add(x[0])), nicknames: nicknames.map((x) => add(x[0])), hopeful: hopeful.map(add),
   starters: starters.map(add), starterBy: starterBy.map(add), phrases: phraseTests.map((x) => add(x[0])),
   card6crisis: card6.crisis.map(add), card6harm: card6.harm.map(add), card6tender: card6.tender.map(add), card6guards: card6.guards.map(add),
-  pearls: pearls.map(add), pearlTitles: pearlTitles.map(add), nuggets: nuggets.map(add), notes: notes.map(add),
+  pearls: pearls.map(add), pearlTitles: pearlTitles.map(add), nuggets: nuggets.map(add), notes: notes.map(add), kinds: kinds.map(add),
   themeWords: themeWords.map(add), themeMessages: themeMessages.map(add)
 };
 
@@ -384,6 +386,14 @@ groups.themeMessages.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rud
 themeFacts.forEach((t) => fail(t));
 if (themeMessages.length < 15) fail('Only ' + themeMessages.length + ' theme card messages were found; Christmas alone has 15.');
 if (notes.length < 6) fail('public/notes.js holds only ' + notes.length + ' notes for a sealed spin.');
+groups.kinds.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A COMPLIMENT WAS HELD. Rewrite it in public/kind.js (never the gate): "' + texts[i] + '"'));
+if (kinds.length < 50 || new Set(kinds).size !== kinds.length) fail('public/kind.js must hold at least 50 different lines; it holds ' + new Set(kinds).size + '.');
+kinds.forEach((k) => {
+  if (k.length > 72) fail('This compliment is too long for the big display on a phone (72 letters at most): "' + k + '"');
+  if (/almost|nearly|so close|unlucky|just missed|next (time|pull)|try again|pull again|spin again|one more/i.test(k)) fail('A compliment on a miss must never hint that a win got away or ask for another pull: "' + k + '"');
+});
+const kindBook = fs.existsSync(path.join(ROOT, 'tools', 'library', 'KIND.md')) ? fs.readFileSync(path.join(ROOT, 'tools', 'library', 'KIND.md'), 'utf8') : '';
+kinds.forEach((k) => { if (kindBook.indexOf(k) === -1) fail('tools/library/KIND.md does not show this compliment to Clive: "' + k + '"'); });
 if (nuggets.length < 90) fail('public/nuggets.js holds only ' + nuggets.length + ' nuggets; the plan asks for about 100.');
 const nuggetBook = fs.existsSync(path.join(ROOT, 'tools', 'library', 'NUGGETS.md')) ? fs.readFileSync(path.join(ROOT, 'tools', 'library', 'NUGGETS.md'), 'utf8') : '';
 nuggets.forEach((n) => { if (nuggetBook.indexOf(n) === -1) fail('tools/library/NUGGETS.md does not show this nugget to Clive: "' + n + '"'); });
@@ -454,7 +464,7 @@ out.push('- ' + (danger.length + dangerHere.length) + ' danger messages get the 
 out.push('- ' + (ordinary.length + songWords.length) + ' ordinary messages and song words pass; ' + wholeWordClear.length + ' messages with a phrase inside a longer word pass (the whole-word rule).');
 out.push('- ' + nicknames.length + ' nicknames are kept or become Anonymous as they should.');
 out.push('- Leg 7 (card 6): ' + card6.crisis.length + ' more danger messages get the safety card, ' + card6.harm.length + ' more the quiet card, ' + card6.tender.length + ' more the gentle card, and ' + card6.guards.length + ' song words near them pass.');
-out.push('- ' + pearls.length + ' pearls, ' + pearlTitles.length + ' book titles, ' + nuggets.length + ' nuggets and ' + notes.length + ' sealed spin notes pass, with no rude word.');
+out.push('- ' + pearls.length + ' pearls, ' + pearlTitles.length + ' book titles, ' + nuggets.length + ' nuggets, ' + kinds.length + ' compliments and ' + notes.length + ' sealed spin notes pass, with no rude word.');
 out.push('- Relay 2: ' + themeWords.length + ' theme words (names, banners, small print, jackpots, reel names, ticker lines, odds tiles) and ' + themeMessages.length + ' theme card messages pass, with no rude word. The usual mix plays no theme\'s song and no STRONG one.');
 out.push('- Relay 2, leg 3: ' + (themeFacts.desk || 0) + ' checks on what the desk sends the machine: the page reads Clive\'s words through the gate again, a binned song leaves, a STRONG song waits for its advisory, a theme switched off cannot be opened.');
 // ADDED by brief 11b (Clive, 23 Dec 2026): THE ODDS. public/odds.js chooses every result, and here it is pulled 10,000

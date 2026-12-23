@@ -3,10 +3,6 @@
    The resting neon colours are `mood` in theme.js; the back panel is its `scene`. Nothing flashes. */
 html[data-theme=electric-six]{--panel:#23060a;--panel-2:#3d0a11;--plum:#6b0a16;--night:#0d0103;--night-2:#1c0307;--rule:#a8444a}
 html[data-theme=electric-six] .themeline .tbn{color:#ffd23a;text-shadow:0 0 8px rgba(255,40,60,.9)}
-/* the hold keys: hazard bands along the top, chrome underneath */
-html[data-theme=electric-six] .hold{border-radius:5px;border-color:#fff;padding-top:7px;background:repeating-linear-gradient(-45deg,#ffd23a 0 8px,#1a0a02 8px 16px) 0 0/100% 7px no-repeat,linear-gradient(180deg,#fff2f0,#c79a98);color:#2a0308}
-html[data-theme=electric-six] .hold:disabled{border-color:#a8444a;background:linear-gradient(180deg,#4a1016,#2e080d);color:#f0b9b6}
-html[data-theme=electric-six] .hold.held{border-color:#fff3c0;background:linear-gradient(180deg,#ffe27a,#ffb92e);color:#2a0308}
 html[data-theme=electric-six] .back{border-color:#ffd23a;background:repeating-linear-gradient(-45deg,#ffd23a 0 12px,#1a0a02 12px 24px) 0 0/100% 14px no-repeat,repeating-linear-gradient(-45deg,#ffd23a 0 12px,#1a0a02 12px 24px) 0 100%/100% 14px no-repeat,linear-gradient(160deg,#a00c1a,#2a0308)}
 html[data-theme=electric-six] .back .ic{color:#ffe27a}
 html[data-theme=electric-six] .back span{color:#ffd3d0;text-shadow:0 0 8px #ff2f3f}

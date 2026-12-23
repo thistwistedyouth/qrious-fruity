@@ -16,6 +16,13 @@
    the machine, and SPIN works throughout. ON A PHONE it comes up after the song, or on Skip. Every card is kept in
    the deck by itself (deck.js), so there is no "Keep the card".
 
+   ONE PLAYER FOR THE VISIT (brief 15, Clive, 23 Dec 2026: "Needs to play from the spin click if possible?"). An iPhone
+   lets a video start with sound only from a press inside that same player, and forgets it if the player is thrown away.
+   So YouTube's player loads once, unseen, at the first pull (never before a pull), and every song uses it again. A pull
+   that wins tells it to fetch its song DURING THE PRESS, silent and held still until the reels have stopped and the
+   player is in full view; then the sound comes on and it plays. If a phone still says no, "Tap to play" (or "Tap for
+   sound") shows as before, and that one tap opens the player for the rest of the visit.
+
    THE PLAYER TALKS TO THE PAGE by messages (the same ones YouTube's own iframe_api script sends), so no
    script is fetched from youtube.com: everything YouTube comes from youtube-nocookie.com.
 
@@ -52,7 +59,7 @@ var mq = window.matchMedia ? matchMedia('(min-width:900px)') : null;
 // Party mode (relay 2, leg 5) has no card over the screen, so there a phone behaves as a computer does.
 function wide() { return !!(mq && mq.matches) || document.documentElement.classList.contains('party'); }
 
-var cabinet = $('machine'), reels = $('reels'), winline = $('winline'), rest = $('rest'), spinKey = $('spin'), nudgeKey = $('nudge');
+var cabinet = $('machine'), reels = $('reels'), rest = $('rest'), spinKey = $('spin');
 var stage = $('stage'), tv = $('tv'), spot = $('cardspot'), empty = $('card-empty');
 var songbar = $('songbar'), songname = $('songname'), playit = $('playit'), skipKey = $('skip');
 var deal = $('deal'), dealbox = $('dealbox'), tarot = $('tarot'), flip = $('flip'), lastKey = $('lastcard');
@@ -77,6 +84,9 @@ function showWait(song, kind) { var t = kind === 'jackpot' && themeOf(song); ret
 /* ---------------------------------------------------------------- what is happening now */
 // now = { song, kind, phase: 'waiting' | 'loading' | 'playing' | 'card' (a phone's card), auto: starts by itself, gift }
 var now = null, timer = 0, loadTimer = 0, listenTimer = 0, tapTimer = 0, frame = null, heard = false, opened = false, playing = false, started = false;
+// The one player: ready once it has answered; inside, the song in it; primed, that song was asked for during the press and
+// waits, silent; cueing, a song was put in it after the press; hush, YouTube says its sound is off; own, the visitor's doing.
+var arrived = false, ready = false, inside = '', primed = false, cueing = false, hush = false, own = false, bad = '', viewed = 0, slow = false;
 // shown = the card that is showing ({ song, kind, gift }), in the column on a computer or over the machine on a phone.
 var shown = null;
 // The player's own clock: { at: seconds, when: Date.now() } from its last message.
@@ -88,27 +98,35 @@ function songTime() {
 
 function clearTimers() { clearTimeout(timer); clearTimeout(loadTimer); clearTimeout(tapTimer); clearInterval(listenTimer); }
 
-// Take the player away entirely, so the song stops and nothing is left behind.
+// Throw the player away: only when it broke or never answered.
+function scrap() {
+	clearInterval(listenTimer);
+	if (frame) { try { frame.src = 'about:blank'; } catch (e) { /* already gone */ } frame.remove(); }
+	frame = null; heard = arrived = ready = primed = cueing = hush = own = false; inside = '';
+	tv.textContent = '';
+	stage.hidden = true;
+}
+// The song stops and the reels come back. The player itself stays, unseen and still, for the next song.
 function tearDown() {
 	clearTimers();
-	if (frame) { try { frame.src = 'about:blank'; } catch (e) { /* already gone */ } frame.remove(); }
-	frame = null; heard = false; opened = false; playing = false; started = false; clock = null;
-	tv.textContent = '';
+	opened = playing = started = false; clock = null;
+	stage.classList.add('wait');
+	if (frame && ready) { command('stopVideo'); if (primed && !own) command('unMute'); primed = cueing = false; inside = ''; hideFrame(); }
+	else scrap();
 	playit.textContent = 'Play it';
 	skipKey.textContent = 'Skip, free';
-	stage.hidden = true;
-	stage.classList.add('wait');
 	cabinet.classList.remove('staged', 'songon');
 	songbar.hidden = true; playit.hidden = true; skipKey.hidden = true;
 	reels.removeAttribute('aria-hidden');
 }
+// Unseen, it is out of the way of Tab and of a screen reader too.
+function hideFrame() { stage.setAttribute('aria-hidden', 'true'); if (frame) { if (document.activeElement === frame) frame.blur(); frame.tabIndex = -1; } }
 
 /* ---------------------------------------------------------------- a win */
 document.addEventListener('qf:win', function (e) {
 	var d = e.detail || {};
 	if (!d.song) return;
 	if (now && now.phase === 'card') return; // never happens: the reels wait while a phone's card is out
-	tearDown();
 	now = { song: d.song, kind: d.out ? d.out.kind : 'genre', phase: 'waiting', auto: true, gift: false };
 	QF.machine.pause(true);
 	cabinet.classList.add('songon');
@@ -122,12 +140,27 @@ document.addEventListener('qf:win', function (e) {
 // A jackpot's show (relay 2, leg 5): a tap on it, or the Skip key while it plays, goes straight to the song.
 function skipShow() { if (!now || !now.show || now.phase !== 'waiting') return false; openStage(); return true; }
 // Any spin clears whatever was on the screen.
-document.addEventListener('qf:spin', function () { if (now && now.phase !== 'card') { tearDown(); now = null; } });
+// And this runs inside the press itself, so it is where an iPhone will listen: a pull that wins asks for its song now.
+document.addEventListener('qf:spin', function (e) {
+	if (now && now.phase !== 'card') { tearDown(); now = null; }
+	if (!on('player')) return;
+	var song = (e.detail || {}).song, any = QF.themes && on('themes') ? QF.themes.songs() : window.QF_LIBRARY || [];
+	bad = '';
+	if (!frame) { if (song || any.length) make(song || any[Math.floor(Math.random() * any.length)]); }
+	else if (ready && song) prime(song);
+});
+function at(song) { return song.start > 0 ? Math.floor(song.start) : 0; }
+function prime(song) {
+	own = hush;
+	primed = true; inside = song.id;
+	command('mute');
+	command('loadVideoById', [song.id, at(song)]);
+}
 
 playit.addEventListener('click', function () {
 	if (!now) return;
 	// "Tap to play": the browser held the song back, so this press asks again, and the player takes the focus.
-	if (now.phase === 'playing') { command('playVideo'); if (frame) frame.focus(); return; }
+	if (now.phase === 'playing') { own = false; command('unMute'); command('playVideo'); playit.hidden = true; if (frame) frame.focus(); return; }
 	if (now.phase !== 'waiting') return;
 	// A shared song waiting for its one press: this is the press.
 	now.auto = true;
@@ -141,7 +174,6 @@ playit.addEventListener('click', function () {
 function openStage() {
 	clearTimeout(timer);
 	if (!now) return;
-	QF.machine.dim();
 	now.show = false;
 	skipKey.textContent = 'Skip, free';
 	now.phase = 'loading';
@@ -156,28 +188,43 @@ function openStage() {
 
 /* ---------------------------------------------------------------- the player */
 function load() {
-	var song = now.song;
-	speak('Loading ' + credit(song) + '.');
+	speak('Loading ' + credit(now.song) + '.');
+	if (bad && bad === now.song.id) { failed(0); return; }
+	if (!frame) make(now.song);
+	frame.title = 'YouTube player: ' + credit(now.song);
+	// If the player never answers (a blocker, say), show it anyway once it has arrived: Skip still brings the card.
+	clearTimeout(loadTimer);
+	loadTimer = setTimeout(function () {
+		if (opened) return;
+		if (arrived) { showPlayer(); return; }
+		loadTimer = setTimeout(function () { if (!opened) failed(0); }, 12000);
+	}, 8000);
+	fit();
+}
+// The song that is wanted goes into the player, and the screen fades to it once it is there.
+function fit() {
+	if (!now || now.phase !== 'loading' || !ready || opened) return;
+	if (inside === now.song.id) { showPlayer(); return; }
+	inside = now.song.id; cueing = true;
+	command('cueVideoById', [now.song.id, at(now.song)]);
+	setTimeout(function () { if (cueing && now && now.phase === 'loading') { cueing = false; showPlayer(); } }, 1500);
+}
+function make(song) {
 	var q = ['enablejsapi=1', 'playsinline=1', 'rel=0', 'origin=' + encodeURIComponent(location.origin)];
-	if (song.start > 0) q.push('start=' + Math.floor(song.start));
+	if (at(song)) q.push('start=' + at(song));
 	var f = document.createElement('iframe');
 	f.src = HOST + '/embed/' + encodeURIComponent(song.id) + '?' + q.join('&');
-	f.title = 'YouTube player: ' + credit(song);
+	f.title = 'YouTube player';
 	f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
 	f.setAttribute('allowfullscreen', '');
 	f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); // YouTube will not play without knowing the site
-	f.addEventListener('load', function () {
-		if (frame !== f) return;
-		hello();
-		// If the player loads but never answers (a blocker, say), show it anyway: Skip still brings the card.
-		clearTimeout(loadTimer);
-		loadTimer = setTimeout(function () { if (frame === f && !opened) showPlayer(); }, 6000);
-	});
+	f.addEventListener('load', function () { if (frame === f) { arrived = true; hello(); } });
 	tv.textContent = '';
 	tv.appendChild(f);
-	frame = f;
-	clearTimeout(loadTimer);
-	loadTimer = setTimeout(function () { if (frame === f && !opened) failed(0); }, 20000);
+	frame = f; inside = song.id;
+	stage.classList.add('wait');
+	stage.hidden = false; // laid out but unseen, so it can get ready behind the reels
+	hideFrame();
 }
 
 // Say hello until the player answers (YouTube's own script does the same).
@@ -207,19 +254,26 @@ window.addEventListener('message', function (e) {
 		command('addEventListener', ['onStateChange']);
 		command('addEventListener', ['onError']);
 	}
-	if (d.event === 'onReady' || d.event === 'initialDelivery') { if (!opened) showPlayer(); }
+	if (d.info && typeof d.info.muted === 'boolean') hush = d.info.muted;
+	if (d.event === 'onReady' || d.event === 'initialDelivery') { ready = true; fit(); }
 	else if (d.event === 'onStateChange') changed(d.info);
 	else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') changed(d.info.playerState);
 	if (d.event === 'infoDelivery' && d.info && typeof d.info.currentTime === 'number' && isFinite(d.info.currentTime)) clock = { at: Math.max(0, d.info.currentTime), when: Date.now() };
-	else if (d.event === 'onError') failed(d.info);
+	else if (d.event === 'onError') {
+		if (now && (now.phase === 'loading' || now.phase === 'playing')) failed(d.info);
+		else if (primed) bad = inside; // the reels are still turning: it is said when they stop
+		else scrap();
+	}
 });
 
 // YouTube's states: -1 not started, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued.
 function changed(state) {
+	slow = state === 3;
+	if (primed) { if (state === 1) command('pauseVideo'); return; } // asked for during the press: it waits for the reels
+	if (cueing) { if (state !== 5) return; cueing = false; fit(); return; }
 	if (!now || (now.phase !== 'playing' && now.phase !== 'loading')) return;
 	if (state === 1 && !playing) {
 		playing = true; started = true;
-		clearTimeout(tapTimer);
 		if (now.phase === 'playing') playit.hidden = true; // "Tap to play" is no longer needed
 		if (clock) clock.when = Date.now();
 		if (!opened) showPlayer();
@@ -227,8 +281,9 @@ function changed(state) {
 	} else if (state === 2 && playing) {
 		if (clock) clock = { at: songTime(), when: Date.now() };
 		playing = false;
+		if (now.auto && Date.now() - viewed < 1500) tapToPlay(); // an iPhone that will not let the sound on stops it here
 		emit('qf:song', { song: now.song, state: 'paused' });
-	} else if (state === 0 && opened) {
+	} else if (state === 0 && opened && started) {
 		emit('qf:song', { song: now.song, state: 'ended' });
 		finish();
 	}
@@ -241,18 +296,27 @@ function showPlayer() {
 	clearTimeout(loadTimer);
 	now.phase = 'playing';
 	cabinet.classList.add('staged');
-	if (winline) winline.classList.remove('show');
 	reels.setAttribute('aria-hidden', 'true');
 	stage.classList.remove('wait');
+	stage.removeAttribute('aria-hidden');
+	if (frame) frame.removeAttribute('tabindex');
 	var hadFocus = document.activeElement, mine = now;
 	setTimeout(function () {
 		if (now !== mine || now.phase !== 'playing') return;
 		if (frame && (!hadFocus || hadFocus === document.body || stage.contains(hadFocus))) frame.focus();
 		// The player is in full view: now, and never before, the song is told to start. The pull was the press.
+		var held = primed;
+		primed = false; viewed = Date.now();
 		if (!mine.auto || started) return;
+		if (held) { command('seekTo', [at(mine.song), true]); if (!own) command('unMute'); }
 		command('playVideo');
 		clearTimeout(tapTimer);
-		tapTimer = setTimeout(function () { if (now === mine && now.phase === 'playing' && !started) tapToPlay(); }, TAP_AFTER);
+		tapTimer = setTimeout(function check() {
+			if (now !== mine || now.phase !== 'playing') return;
+			if (!started && slow && Date.now() - viewed < 9000) { tapTimer = setTimeout(check, 1000); return; } // only a slow line: it is on its way
+			if (!started) tapToPlay();
+			else if (held && hush && !own) tapToPlay('Tap for sound');
+		}, TAP_AFTER);
 	}, FADE_MS);
 	speak((now.gift ? GIFT_WORDS + '. ' : '') + 'Now playing: ' + credit(now.song) + '. It starts by itself. Skip is free.');
 	emit('qf:song', { song: now.song, state: 'ready' });
@@ -261,10 +325,10 @@ function showPlayer() {
 }
 
 // The browser held the song back: a key in the song bar, beside the player and never over it.
-function tapToPlay() {
-	playit.textContent = 'Tap to play';
+function tapToPlay(words) {
+	playit.textContent = words || 'Tap to play';
 	playit.hidden = false;
-	speak('The song has not started. Press Tap to play, or press play on YouTube\'s player.');
+	speak(words ? 'The song is playing without sound. Press Tap for sound.' : 'The song has not started. Press Tap to play, or press play on YouTube\'s player.');
 }
 
 // The song would not play here: the credit comes back, and its card comes out all the same.
@@ -273,6 +337,7 @@ function failed(code) {
 	emit('qf:song', { song: now.song, state: 'failed', code: code });
 	if (now.auto && !now.gift && QF.credits) QF.credits.add(1, 'failed');
 	QF.machine.say('The Department could not get this one to play here. Your credit is back, and here is its card.');
+	scrap();
 	finish();
 }
 

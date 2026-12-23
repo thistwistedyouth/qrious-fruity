@@ -1,5 +1,5 @@
 /* Qrious Fruity: the Department's nuggets (leg 7, brief 07; PLAN section 16).
-   About 100 lines in the Department's voice for the amber advisory display, each tagged with the moment it suits.
+   About 100 lines in the Department's voice for the big display (brief 15; it was the amber strip), each tagged with the moment it suits.
    life.js picks a few from the moment's list whenever the moment changes (never on every small event).
    THE LINE THEY HOLD: they play with gambling words; they never promise a real outcome; nothing urges another pull
    when the credits are low or out; nothing mocks distress; no line about a win that did not happen, ever.
@@ -56,7 +56,7 @@ window.QF_NUGGETS = {
 		'HEADPHONES RECOMMENDED. HEART OPTIONAL BUT ENCOURAGED.',
 		'WIN CONFIRMED. VALUE: IMMEASURABLE. CASH VALUE: NONE.',
 		'THIS PAYOUT HAS BEEN CHECKED FOR TRUTH BY THE DEPARTMENT.',
-		'REACT FREELY. IT IS COUNTED, NOT TRACKED.',
+		'LIKE FREELY. IT IS COUNTED, NOT TRACKED.',
 		'EPIPHANY STATUS: IMMINENT. OR AT LEAST A GOOD CHORUS.',
 		'A SONG IS A LETTER SOMEONE WROTE TO A STRANGER. TODAY THE STRANGER IS YOU.',
 		'THE DEPARTMENT HAS DISPATCHED ONE (1) STIMULUS.'
