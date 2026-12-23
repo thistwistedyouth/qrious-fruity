@@ -205,7 +205,7 @@ d.addEventListener('qf:spin', function () {
 	busyAt = Date.now();
 	if (!mine() || !made) return;
 	shake();
-	if (!calm()) pulse($('lever'), 'xm-sw', 1300);
+	if (!calm()) pulse($('lever'), 'xm-sw', 2100);
 });
 d.addEventListener('qf:win', function (e) {
 	var out = (e.detail || {}).out || {};

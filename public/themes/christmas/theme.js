@@ -9,9 +9,8 @@
 'use strict';
 if (!window.QF || !window.QF.themes) return;
 window.QF.themes.add('christmas', {
-	wait: 'Warming the mince pies',
 	by: 'The Department',
-	jackwait: 4200, // The Sixpence's show (late.js): the curtains wait this many thousandths of a second for it
+	jackwait: 4200, // The Sixpence's show (late.js): the song waits this many thousandths of a second for it
 	// how the reels are drawn (the bauble, the tree star and the pudding are in themes.js, for the THEME panel)
 	symbols: {
 		moon: '<path d="M5 21V9.5a7 7 0 0 1 14 0V21M3.4 21h17.2M10.6 21v-5.6h2.8V21M12 15.4v-1.2"/><path d="M12 9.3c1.3 1.5 1.6 2.3 1.6 3a1.6 1.6 0 0 1-3.2 0c0-.7.3-1.5 1.6-3z"/>',

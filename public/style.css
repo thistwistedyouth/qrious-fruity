@@ -193,33 +193,6 @@ button:disabled{cursor:default}
 .stage[hidden]{display:none}
 .tv{position:absolute;inset:0}
 .tv iframe{display:block;width:100%;height:100%;border:0}
-.curtains{position:absolute;inset:0;z-index:1;overflow:hidden}
-.curtains[hidden]{display:none}
-.drape{
-  position:absolute;top:0;bottom:0;width:51%;
-  background:repeating-linear-gradient(90deg,#5c0d1c 0 14px,#7a1426 14px 22px,#4a0a17 22px 30px);
-  box-shadow:inset 0 -20px 30px rgba(0,0,0,.6);
-  transition:transform .4s cubic-bezier(.5,.05,.3,1);
-}
-.drape.l{left:0;transform-origin:0 50%;box-shadow:inset 0 -20px 30px rgba(0,0,0,.6),inset -6px 0 10px rgba(0,0,0,.45)}
-.drape.r{right:0;transform-origin:100% 50%;box-shadow:inset 0 -20px 30px rgba(0,0,0,.6),inset 6px 0 10px rgba(0,0,0,.45)}
-.curtains.open .drape.l{transform:translateX(-100%) scaleX(.7)}
-.curtains.open .drape.r{transform:translateX(100%) scaleX(.7)}
-.curtains.fade{opacity:0;transition:opacity .35s ease}
-.cwords{
-  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  padding:10px 12px;text-align:center;transition:opacity .3s ease;
-}
-.curtains.open .cwords{opacity:0}
-.cmood{font:400 20px/1 var(--led);color:#ffe9b0;text-shadow:0 0 8px #ffc857,0 1px 2px #000;letter-spacing:.04em}
-.csong{font:700 15px/1.3 var(--card);color:#fff3d6;text-shadow:0 0 10px rgba(255,200,87,.5),0 2px 4px #000;text-wrap:balance}
-.cwait{font:400 18px/1 var(--led);color:var(--amber);text-shadow:0 0 6px #ff9d00,0 1px 2px #000;letter-spacing:.08em;animation:glow 2.4s ease-in-out infinite}
-.cwait[hidden],.cnote[hidden]{display:none}
-.cnote{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px;padding:8px;border-radius:10px;background:rgba(5,4,15,.78);font-size:13px;line-height:1.4;color:#fbe9ff}
-.cnotekeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.cnotekeys button{min-height:44px;border-radius:10px;font-weight:700;font-size:13px;line-height:1.15;padding:4px 6px}
-.copen{border:2px solid #b9c8ff;background:#26307a;color:#fff}
-.crespin{border:1px solid #4b5299;background:#141a3d;color:#dfe6ff}
 
 /* the song bar takes the place of the HOLD keys while a song is on */
 .songbar{display:flex;align-items:center;gap:8px;min-height:44px}
@@ -261,13 +234,10 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
 }
 .back .ic{width:46%;height:auto;aspect-ratio:1}
 .back span{font:400 15px/1 var(--sign);letter-spacing:.06em;color:#ff9ccf;text-shadow:0 0 8px var(--pink)}
-.cnum{font:700 12px/1 var(--card);letter-spacing:.2em;color:#8a6a1f}
 .cbig{width:50px;height:50px;stroke-width:1.6}
 .g-sun .cbig{color:var(--sun)}.g-star .cbig{color:var(--star)}.g-moon .cbig{color:var(--moon)}
 .g-lovers .cbig{color:var(--lovers)}.g-strength .cbig{color:var(--strength)}
 .cname{font:700 18px/1.1 var(--card);letter-spacing:.08em;color:#2a2140}
-.cjack{font:400 17px/1 var(--led);color:#8a5a00;letter-spacing:.04em}
-.cjack[hidden]{display:none}
 .cmsg{font:600 13px/1.5 var(--card);color:#3d3358;text-wrap:pretty}
 .csig{font-size:11px;font-style:italic;color:#5b4f78}
 .ccredit{font-size:11px;line-height:1.35;color:#6b5f86;text-wrap:balance}
@@ -402,9 +372,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
     grid-column:3;grid-row:2;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:0;overflow:hidden;
     border-radius:14px;border:1px solid var(--rule);background:var(--panel);padding:16px;
   }
-  .coinslot{flex:1;min-height:60px;max-height:190px;border-radius:14px;border:1px solid var(--amber);background:linear-gradient(180deg,#5a4214,#2b1d0c);box-shadow:inset 0 0 26px rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center}
-  .coinslot span{width:58%;height:12px;border-radius:6px;background:var(--night);box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(255,217,138,.4)}
-  .pays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 
   .last{grid-column:3;grid-row:3;border-radius:14px;border:1px solid var(--rule);background:var(--panel);padding:14px 14px 14px 18px;gap:16px}
   .lastcard{width:52px;height:74px}
@@ -417,10 +384,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .songbar{min-height:40px;gap:12px}
   .songname{font-size:14px}
   .songbar button{min-height:40px}
-  .cmood{font-size:26px}
-  .csong{font-size:20px}
-  .cwait{font-size:22px}
-  .cnote{font-size:15px;padding:12px}
   .dealbox{max-width:400px}
   .tarot{width:280px}
 }
@@ -446,8 +409,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .reel .cell.mid .sym{transform:scale(1.45)}
   .lever.spring .knob,.lever.spring .arm{transition:transform .3s ease}
   .odo .digits{transition:none}
-  .drape{transition:none}
-  .cwait{animation:none}
   button.lastcard{transition:none}
   button.lastcard:not(:disabled):hover{transform:rotate(-6deg)}
   .dealshade{transition:opacity .3s ease}
@@ -513,10 +474,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
 
 /* the card's words in neon, and its dust */
 .front{position:relative}
-.cmsg.neoned{color:transparent;align-self:stretch;min-height:7.4em;display:flex;align-items:center;justify-content:center}
-.neonc{position:absolute;pointer-events:none;display:block}
-.neonc[hidden]{display:none}
-.dustc{position:fixed;z-index:26;pointer-events:none;transform:rotate(-1.5deg)}
 
 /* while the page is hidden nothing moves */
 .pageoff *,.pageoff *::before,.pageoff *::after{animation-play-state:paused!important}
@@ -593,19 +550,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
 
 /* ---------- the crowd and the share (leg 6, brief 06): reactions, the card's Like and Share, gold, the set, the chart ---------- */
 /* THE REACTIONS: under the screen while a song is up (in the advisory's place on a phone), and on the card */
-.reacts{display:flex;flex-direction:column;gap:3px}
-.reacts[hidden]{display:none}
-.rkeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,minmax(0,1.3fr));gap:5px}
-.rk{position:relative;min-height:40px;padding:2px;border-radius:10px;border:1px solid #4b5299;background:#141a3d;color:#eef0ff;display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.1;transition:background .3s ease,border-color .3s ease}
-.rk .re{font-size:19px;line-height:1}
-.rk:not(.word) .rw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.rk.word{font-weight:700;color:var(--amber-hi);border-color:#7a5a14;background:#2b2210;white-space:nowrap}
-.rk .rn{font:400 15px/1 var(--led);color:var(--cyan)}
-.rk .rn:empty{display:none}
-.rk.bump{animation:bump .45s ease}
-.rline{font-size:10.5px;line-height:1.2;color:var(--dim);text-align:center}
-@keyframes bump{40%{transform:scale(1.12)}}
-@media (max-width:899px){.reacting .advisory{display:none}}
 
 /* the card: a tag over it, the reactions, Like and Share in their own row, a line that says what happened */
 .ctag{font:400 20px/1 var(--led);color:var(--amber);text-shadow:0 0 6px #ff9d00;letter-spacing:.06em;text-align:center}
@@ -622,13 +566,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
 .tarot.rare .front{background:linear-gradient(180deg,#fff6dc,#f1dca8);border:3px solid #e5b93c;box-shadow:0 0 0 5px #3a2a08,0 0 0 8px #e5b93c,0 18px 40px rgba(0,0,0,.6),0 0 50px rgba(255,200,87,.6)}
 
 /* Oh Yeah! and Let's Go! spin out (adapted from qrioustherapy.com, docs/SOURCES.md); the effects layer */
-.spinwords{position:fixed;left:0;right:0;top:0;bottom:0;z-index:27;pointer-events:none;overflow:hidden}
-.sw{position:absolute;font:400 34px/1 var(--sign);color:var(--amber-hi);text-shadow:0 0 6px #ff9d00,0 0 18px #ff6a00;white-space:nowrap;opacity:0;transform:translate(-50%,-50%);animation:sw-spin 1.5s cubic-bezier(.5,0,.4,1) forwards}
-.sw.still{animation:sw-fade 1.4s ease forwards}
-@keyframes sw-spin{0%{opacity:0;transform:translate(-50%,-50%) scale(.05) rotate(0deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(200deg)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(360deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(620deg)}}
-@keyframes sw-fade{0%,100%{opacity:0;transform:translate(-50%,-50%)}30%,70%{opacity:1;transform:translate(-50%,-50%)}}
-.fxlayer{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:27;pointer-events:none}
-.fxlayer[hidden]{display:none}
 
 /* the set of five: its cards everywhere, a gold one glowing; on a phone a small key beside the plate opens it */
 .cap{font:400 11px/1.2 var(--text);letter-spacing:.2em;color:var(--amber)}
@@ -681,15 +618,8 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
   .setkey,.oddskey{display:none}
   .left{position:relative}
   .chart{display:flex;position:absolute;left:14px;right:14px;top:14px;z-index:2;padding:10px 12px;border-radius:10px;background:rgba(5,4,15,.74);border:1px solid rgba(255,200,87,.4)}
-  .rk .rw{font-size:11px}
-  .rk:not(.word){flex-direction:column;gap:1px;min-height:52px}
-  .rk:not(.word) .rw{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;text-align:center}
-  .rk .re{font-size:18px}
-  .sw{font-size:46px}
 }
 @media (prefers-reduced-motion:reduce){
-  .sw{animation:sw-fade 1.4s ease forwards}
-  .rk.bump{animation:none}
 }
 
 /* ---------- leg 7 (brief 07): the send-in show, the pearls, and the mends ---------- */
@@ -702,7 +632,6 @@ button.lastcard:not(:disabled):hover{transform:rotate(-3deg) translateY(-3px)}
 /* the certificate: no empty band above Close while nothing is being said */
 .certsheet .cstatus:empty{min-height:0;margin:-5px 0}
 /* the slot on a computer glows, slowly */
-.coinslot span{animation:slotglow 3.2s ease-in-out infinite}
 @keyframes slotglow{0%,100%{box-shadow:inset 0 2px 4px #000,0 0 4px rgba(255,200,87,.25)}50%{box-shadow:inset 0 2px 4px #000,0 0 16px rgba(255,200,87,.85)}}
 
 /* THE SEND-IN SHOW is send-panel.css and THE PEARLS are pearls.css, each fetched with its script (relay 2, leg 1). */
@@ -752,11 +681,12 @@ a.plate{text-decoration:none;color:#c9a86a}
 .tback{min-height:24px;margin:-7px 0;padding:0 8px;border-radius:999px;border:1px solid #4b5299;background:#141a3d;color:#eef0ff;font:inherit;font-size:10.5px;font-weight:600;line-height:1;letter-spacing:0;cursor:pointer;transition:background .3s ease,border-color .3s ease}
 .tback:hover{background:#1c2452;border-color:#8be9ff}
 /* THE THEME CURTAINS: over the reels, under the song's stage. They slide; under Less motion they fade. */
-.tcurt{z-index:3;border-radius:8px;transition:opacity .4s ease}
-.tcurt.away{opacity:0}
-.tcurt.still .drape{transition:none}
 /* THE PANEL OF THEMES */
 .themetiles{display:grid;grid-template-columns:1fr;gap:8px}
+.themerow{display:flex;gap:8px;align-items:stretch}
+.themerow .themetile{flex:1;min-width:0}
+.themeshare{flex:none;min-width:64px;border-radius:12px;border:1px solid #ff9ccf;background:#3a0f2a;color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:background .3s ease}
+.themeshare:hover{background:#5a1540}
 .themetile{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid #4b5299;background:#100c24;color:var(--soft);cursor:pointer;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease}
 .themetile:hover{background:#17123a;border-color:#8be9ff}
 .themetile[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 12px rgba(255,200,87,.35)}
@@ -770,3 +700,62 @@ a.plate{text-decoration:none;color:#c9a86a}
   .themeline{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){.themekey{animation:none}}
+
+/* ---------- brief 11b: Clive's twelve changes (23 Dec 2026). What these replaced is in retired/2026-12-23-the-twelve-changes/ ---------- */
+/* NO CURTAINS: the player loads unseen behind the reels, then a quick fade to it */
+.stage{transition:opacity .35s ease}
+.stage.wait{opacity:0;pointer-events:none}
+/* THE FOUR SMALL LIGHTS by SPIN: one fills with each miss; the fourth glows when the next pull is certain */
+.spinbox{position:relative;flex:1;min-width:0;display:flex}
+.spinbox .spin{flex:1;width:100%;padding-bottom:10px}
+.lights{position:absolute;left:0;right:0;bottom:7px;display:flex;justify-content:center;gap:8px;pointer-events:none}
+.lights i{width:8px;height:8px;border-radius:50%;background:rgba(40,4,24,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);transition:background .35s ease,box-shadow .35s ease}
+.lights i.on{background:#fff3d6;box-shadow:0 0 6px #ffc857,inset 0 0 0 1px #ffe9b0}
+.lights i.sure{background:var(--amber);box-shadow:0 0 0 1px #ffe9b0,0 0 9px #ffc857}
+.hold.held{font-size:11px;letter-spacing:.06em}
+.nudge.lit{font-size:10px}
+.doordeep{font-size:14px;color:#c9d1ff}
+/* THE CARD: plain and sharp. No tilt, no glow, dark text at a good size */
+.tarot{transform:none}
+.front{gap:10px;padding:18px 16px 14px;background:#fbf3e0;border:2px solid #b8913a;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.back{box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.tarot.gold .front,.tarot.rare .front{background:#fff6dc;border:3px solid #c99a1e;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.cbig{width:54px;height:54px;stroke-width:1.7}
+.front .cname{font:700 20px/1.15 var(--card);letter-spacing:.06em;color:#1c1530}
+.cmsg{font:500 17px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1c1530;text-wrap:pretty}
+.csig{font-size:14px;font-style:italic;color:#3d3358}
+.csig[hidden]{display:none}
+.ccredit{align-self:stretch;padding-top:9px;border-top:1px solid #d6c49a;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;font-weight:600;line-height:1.35;color:#2a2140;text-wrap:balance}
+.ctag{font:700 13px/1.25 var(--card);letter-spacing:.08em;text-shadow:none;color:var(--amber-hi)}
+/* its keys: Share the biggest, then Like, As a picture, Send a spin */
+.cardshare,.cardshare:has(.gift:not([hidden])){display:flex;flex-wrap:wrap;gap:8px}
+.cardshare .ck{flex:1 1 0;min-width:0}
+.cardshare .ck[hidden]{display:none}
+.cardshare .share{flex:1 0 100%;min-height:52px;font-size:17px;font-weight:700;letter-spacing:.06em;border:2px solid #ff9ccf;background:linear-gradient(180deg,var(--pink),#c3166d);color:#fff}
+.cardspot{display:none}
+/* ON A COMPUTER the card sits in the right-hand column and never covers the machine */
+@media (min-width:900px){
+  .slot{justify-content:flex-start;gap:10px;padding:12px}
+  .slotgo{flex:none;min-height:36px;font-size:13px}
+  .cardspot{display:flex;flex:1;min-height:0;align-items:flex-start;justify-content:center;overflow:auto}
+  .cardempty{margin:auto 0;padding:0 10px;font-size:13px;line-height:1.5;color:var(--dim);text-align:center}
+  .cardempty[hidden]{display:none}
+  .deal.side{position:static;z-index:auto;padding:0;width:100%;margin:auto 0;overflow:hidden}
+  .deal.side[hidden]{display:none}
+  .deal.side .dealshade,.deal.side .cardmain{display:none}
+  .deal.side .dealbox{max-width:none;gap:6px}
+  .deal.side .cstatus:empty{min-height:0;height:0;margin:0}
+  .deal.side .ctag{font-size:11px;line-height:1.3}
+  .deal.side .tarot{width:100%;max-width:236px}
+  .deal.side .front{gap:6px;padding:12px 14px 10px}
+  .deal.side .cbig{width:38px;height:38px}
+  .deal.side .front .cname{font-size:18px}
+  .deal.side .cmsg{font-size:15px;line-height:1.4}
+  .deal.side .ccredit{padding-top:7px;font-size:13px}
+  .deal.side .cardshare .share{min-height:44px;font-size:16px}
+  .deal.side .cardshare .ck{min-height:38px;font-size:12px}
+  .deal.side .help{font-size:11px;line-height:1.4}
+  .last{padding:8px 12px;gap:10px}
+  .last .lastcard,.last #lastline{display:none}
+}
+@media (prefers-reduced-motion:reduce){.stage,.lights i{transition:none}}

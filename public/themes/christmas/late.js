@@ -4,7 +4,7 @@
 
    THE SIXPENCE: when the reels land on three puddings, the pudding stands in a soft blue flame, the sixpence rises out of
    it, bells ring, and snow.js brings a heavy fall for ten seconds. It is drawn inside the screen and UNDER the stage, so
-   it is never over YouTube's player. The curtains wait for it (themes.js: jackwait; player.js). A pull ends it at once.
+   it is never over YouTube's player. The song waits for it (themes.js: jackwait; player.js). A pull ends it at once.
    Under Less motion it is a still picture.
 
    THE SOUNDS are made in code through sound.js (QF.sound.add), so the mute key governs them and nothing is fetched:

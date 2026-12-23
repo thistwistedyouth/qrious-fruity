@@ -754,7 +754,9 @@ function qf_heat(array $in): array
     return [200, ['ok' => true, 'song' => $song, 'kinds' => $kinds, 'likes' => $likes, 'hot' => $hot]];
 }
 
-/** The weekly chart: the five songs with the most Hit My Core since Monday, only songs the machine plays. */
+/** The weekly chart: the five songs with the most Likes since Monday, only songs the machine plays (brief 11b, Clive,
+    23 Dec 2026: the reactions are gone from the page, so the chart counts Likes. The old Hit My Core counts stay in the
+    table untouched). */
 function qf_chart(): array
 {
     $db = qf_db();
@@ -762,7 +764,7 @@ function qf_chart(): array
     $hidden = [];
     foreach ($db->query('SELECT video FROM hidden') as $r) { $hidden[$r['video']] = true; }
     $db->prepare('DELETE FROM weekly WHERE week < ?')->execute([qf_week() - 8]); // only the last two months are kept
-    $q = $db->prepare("SELECT song, n FROM weekly WHERE what = 'react:core' AND week = ? ORDER BY n DESC, song ASC LIMIT 40");
+    $q = $db->prepare("SELECT song, n FROM weekly WHERE what = 'like' AND week = ? ORDER BY n DESC, song ASC LIMIT 40");
     $q->execute([qf_week()]);
     $out = [];
     foreach ($q as $r) {
@@ -856,6 +858,9 @@ function qf_count(array $in, string $what, string $who = ''): array
             ->execute([$song, $kind, qf_week()]);
     }
     if ($what === 'like') {
+        // by week too, for the chart: a number against a song and a week, nothing else
+        $db->prepare('INSERT INTO weekly (song, what, week, n) VALUES (?, ?, ?, 1) ON CONFLICT (song, what, week) DO UPDATE SET n = n + 1')
+            ->execute([$song, 'like', qf_week()]);
         $db->prepare('UPDATE songs SET likes = likes + 1 WHERE video = ?')->execute([$song]);
     }
     return [200, ['ok' => true, 'counted' => true]];

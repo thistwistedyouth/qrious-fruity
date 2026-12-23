@@ -36,6 +36,7 @@ function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 /* ---------------------------------------------------------------- the themes */
 var THEMES = [
 	{ id: 'mix', name: 'The usual mix', banner: 'THE USUAL MIX', small: 'Every card. The songs the Department began with, and the ones players sent in.',
+		share: 'A fruit machine from the Department of Qrious Threads. It pays out in songs, never money.',
 		jackpot: 'a Ren song', strong: false, show: ['sun', 'star', 'moon'], names: {}, symbols: {}, ready: true,
 		// for a song Clive adds at his desk without a message of its own (every word through both gates, tools/gate/test.js)
 		messages: {
@@ -56,6 +57,7 @@ var THEMES = [
 				'Filed under getting back up. The form has been filled in for you.']
 		} },
 	{ id: 'christmas', name: 'Christmas', banner: 'CHRISTMAS', small: 'The big ones, the daft ones and the honest ones. No strong language.',
+		share: 'The Department has decorated a fruit machine. It pays out in Christmas songs.', page: true, // its own small page and preview picture: public/christmas/
 		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 2, show: ['sun', 'star', 'gold'],
 		names: { sun: 'The Bauble', star: 'The Tree Star', moon: 'The Candle', lovers: 'The Mistletoe', strength: 'The Cracker', gold: 'The Sixpence' },
 		// the three the THEME panel shows; the other four are in themes/christmas/theme.js
@@ -275,6 +277,7 @@ function desk(d, G) {
 			if (!o.made || !o.name || look.look) return;
 			t = Object.create(look);
 			t.id = o.id; t.look = look.id; t.name = String(o.name).slice(0, 30); t.banner = t.name.toUpperCase();
+			t.page = false; t.share = ''; // a made theme has no page of its own: its Share key sends a ?t= link with plain words
 			t.curator = String(o.curator || '').slice(0, 30);
 			t.small = t.curator ? 'Songs chosen by ' + t.curator + '.' : 'A theme from the Department.';
 			t.jackpot = "the curator's pick"; t.strong = !!o.strong; t.advisory = '';
@@ -327,27 +330,21 @@ function change(t) {
 	draw();
 	emit('qf:theme', { id: lk(t), theme: t });
 }
-// The curtains close over the reels, the machine changes behind them, and they open on the new look.
-// Under Less motion the curtains fade in and out and nothing slides.
+// NO CURTAINS (brief 11b): the reels fade out, the machine changes, and they fade back in on the new look.
+// One short line says that some songs go deep, in place of a warning before each one.
+var DEEP = 'Some of these songs go somewhere deep. Skip is always free.';
 function swap(t) {
-	var c = $('tcurt'), w = $('tcurt-words');
-	if (!c || !root.classList.contains('door-open')) { change(t); return Promise.resolve(true); }
-	var still = reduced();
-	if (w) w.textContent = t.banner;
-	c.classList.toggle('still', still);
-	c.classList.add(still ? 'away' : 'open');
-	c.hidden = false;
-	void c.offsetWidth;
-	c.classList.remove(still ? 'away' : 'open');
-	return wait(still ? 450 : 1150).then(function () {
+	var r = $('reels');
+	if (!r || !root.classList.contains('door-open')) { change(t); return Promise.resolve(true); }
+	r.style.transition = 'opacity .35s ease';
+	r.style.opacity = '0';
+	return wait(380).then(function () {
 		change(t);
-		return wait(still ? 500 : 700);
+		r.style.opacity = '1';
+		return wait(380);
 	}).then(function () {
-		c.classList.add(still ? 'away' : 'open');
-		return wait(still ? 450 : 1000);
-	}).then(function () {
-		c.hidden = true;
-		say(t.id === 'mix' ? 'Back to the usual mix. ' + t.small : 'The machine is now in ' + t.name + '. ' + t.small);
+		r.style.transition = ''; r.style.opacity = '';
+		say((t.id === 'mix' ? 'Back to the usual mix. ' : 'The machine is now in ' + t.name + '. ') + DEEP);
 		return true;
 	});
 }
@@ -399,7 +396,8 @@ function tiles() {
 	var now = new Date();
 	list().forEach(function (t) {
 		symbols(t);
-		var b = document.createElement('button'), row = span('ts', '');
+		var rowBox = document.createElement('div'), b = document.createElement('button'), row = span('ts', ''), sh = document.createElement('button');
+		rowBox.className = 'themerow';
 		b.type = 'button'; b.className = 'themetile'; b.setAttribute('data-theme', t.id);
 		b.setAttribute('aria-pressed', t === cur ? 'true' : 'false');
 		b.appendChild(span('tb', t.banner));
@@ -410,7 +408,12 @@ function tiles() {
 		var note = t === cur ? 'OPEN NOW' : pending === t.id ? 'OPENS AFTER THIS SONG' : inSeason(t, now) ? 'IN SEASON' : t.strong ? 'STRONG LANGUAGE' : '';
 		if (note) b.appendChild(span('tn', note));
 		b.addEventListener('click', function () { choose(t.id); });
-		box.appendChild(b);
+		// Each theme's own Share key (brief 11b): its own link and words (crowd.js makes the link and shares it).
+		sh.type = 'button'; sh.className = 'themeshare'; sh.textContent = 'Share';
+		sh.setAttribute('aria-label', 'Share ' + (t.id === 'mix' ? 'the usual mix' : 'the ' + t.name + ' theme'));
+		sh.addEventListener('click', function () { if (QF.crowd && QF.crowd.theme) QF.crowd.theme(t, $('themes-status')); });
+		rowBox.appendChild(b); rowBox.appendChild(sh);
+		box.appendChild(rowBox);
 	});
 }
 function choose(id) {

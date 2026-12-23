@@ -1,14 +1,11 @@
-/* Qrious Fruity: the crowd and the share (leg 6, brief 06; docs/PLAN.md sections 6, 7, 11, 12 and 19).
-   THE REACTIONS: Hit My Core, Made Me Laugh, Touched My Heart, Thanks to the Creator, and the two spinning words
-   Oh Yeah! and Let's Go!, under the screen while a song is up and on the card after it. COUNTED, NOT TRACKED: a press
-   is a number against the song in its 5 second slot (on the card, against the song only), nothing about who pressed.
-   One count of each kind per slot from this device; the words still spin on every press.
-   HOT MOMENTS: api/heat.php gives a song's hottest slot; when the player's own clock reaches it, confetti and stars
-   go off around the player, on a layer with a hole cut exactly where the player is. Nothing is ever over it.
-   LIKES on the card (once a card from this device: qf.likes). SHARE: the phone's share menu, or the link copied on a
-   computer (only on a press). The link carries only the song's ID, its card and an anonymous code made from this
-   device's own secret (qf.me): a new player who comes through it and spins once leaves the sharer +5, collected on
-   their next visit. The card and the certificate as pictures: keepsake.js, loaded only when asked for.
+/* Qrious Fruity: the crowd and the share (leg 6, brief 06; reworked by brief 11b, Clive's twelve changes, 23 Dec 2026).
+   THE REACTIONS AND THE HOT MOMENTS ARE GONE (brief 11b; the old code is in retired/2026-12-23-the-twelve-changes/).
+   LIKE stays, on the card (once a card from this device: qf.likes), and the weekly chart counts Likes.
+   SHARE: the phone's share menu, or the link copied on a computer (only on a press). The link carries only the song's
+   ID, its card and an anonymous code made from this device's own secret (qf.me): a new player who comes through it and
+   spins once leaves the sharer +5, collected on their next visit. A friend who opens it sees "Someone won this and
+   thought of you" and the song (player.js, gift). Each theme has its own Share key in the THEME panel (themes.js).
+   The card and the certificate as pictures: keepsake.js, loaded only when asked for.
    THE TICKER reads approved card messages from the feed, each read by the safety gate again here; a held one is
    skipped. COLLECT THE FIVE (qf.set), the certificate and its free jackpot spin; RARE GOLD CARDS; THE WEEKLY CHART. */
 (function () {
@@ -24,7 +21,6 @@ var API = 'api/';
 var ID = /^[A-Za-z0-9_-]{11}$/, CODE = /^[a-f0-9]{16}$/, SECRET = /^[a-f0-9]{40}$/;
 var GENRES = ['sun', 'star', 'moon', 'lovers', 'strength'];
 var NAMES = { sun: 'The Sun', star: 'The Star', moon: 'The Moon', lovers: 'The Lovers', strength: 'Strength' };
-var WORDS = { core: 'Hit My Core', laugh: 'Made Me Laugh', heart: 'Touched My Heart', thanks: 'Thanks to the Creator', ohyeah: 'Oh Yeah!', letsgo: 'Let\'s Go!' };
 
 function raw(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
 function load(k, d) { try { var v = JSON.parse(window.localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -46,238 +42,49 @@ function findSong(id) { var l = library(); for (var i = 0; i < l.length; i++) if
 function credit(song) { return song.title + ', by ' + song.artist; }
 function tell(node, text) { if (!node) return; node.textContent = ''; setTimeout(function () { node.textContent = text; }, 60); }
 
-var cabinet = $('machine'), reacts = $('reacts'), cardkeys = $('cardkeys'), songbar = $('songbar'), stage = $('stage');
+var cabinet = $('machine');
 var deal = $('deal'), tarot = $('tarot'), tag = $('card-tag'), status = $('card-status');
 var likeKey = $('card-like'), shareKey = $('card-share'), picKey = $('card-pic');
-if (!cabinet || !reacts || !deal) return;
+if (!cabinet || !deal) return;
 
 // What the machine knew before this visit: a device that has never opened the 18+ door is a new player.
 var newPlayer = raw('qf.door') !== 'yes';
 
-// A quiet voice for the reactions during a song (the card has its own line).
+// A quiet voice for what this file has to say away from the card (the card has its own line).
 var voice = document.createElement('p');
 voice.className = 'sr';
 voice.setAttribute('role', 'status');
 voice.setAttribute('aria-live', 'polite');
 cabinet.appendChild(voice);
 
-/* ---------------------------------------------------------------- the counts for the song on the screen */
-var heat = { song: '', kinds: {}, likes: 0, hot: null, at: 0 };
+/* ---------------------------------------------------------------- the likes of the song on the card */
+var heat = { song: '', likes: 0, at: 0 };
 function readHeat(song) {
 	if (!song || !ID.test(song.id)) return;
-	if (heat.song === song.id && Date.now() - heat.at < 20000) { drawCounts(); return; }
-	heat = { song: song.id, kinds: {}, likes: 0, hot: null, at: Date.now() };
-	drawCounts();
+	if (heat.song === song.id && Date.now() - heat.at < 20000) { drawLike(); return; }
+	heat = { song: song.id, likes: 0, at: Date.now() };
+	drawLike();
 	if (!server()) return;
 	get('heat.php?song=' + encodeURIComponent(song.id)).then(function (d) {
 		if (!d || !d.ok || heat.song !== song.id) return;
-		heat.kinds = d.kinds || {};
 		heat.likes = Number(d.likes) || 0;
-		heat.hot = d.hot && typeof d.hot.at === 'number' ? d.hot : null;
-		drawCounts();
+		drawLike();
 	}).catch(quiet);
 }
-var keys = Array.prototype.slice.call(reacts.querySelectorAll('.rk'));
-function drawCounts() {
-	keys.forEach(function (b) {
-		var k = b.getAttribute('data-k'), n = Number(heat.kinds[k]) || 0;
-		b.querySelector('.rn').textContent = n ? String(n) : '';
-		b.setAttribute('aria-label', WORDS[k] + (n ? ', ' + n + ' so far' : ''));
-	});
-	drawLike();
-}
 
-/* ---------------------------------------------------------------- the reactions */
-var dealt = 0, sent = {};
-// Where a press counts: a moment of the song while it plays, otherwise the song only (-1).
-function context() {
-	var song = QF.player.song(), phase = QF.player.phase();
-	if (!song || !ID.test(song.id)) return null;
-	if (phase === 'card') return { song: song, at: -1, slot: 'card' + dealt };
-	var t = QF.player.time();
-	if (t >= 0) return { song: song, at: Math.min(7200, Math.floor(t)), slot: 'm' + Math.floor(t / 5) + '.' + dealt };
-	return { song: song, at: -1, slot: 'before' + dealt };
-}
-function press(b) {
-	var k = b.getAttribute('data-k');
-	if (!WORDS[k]) return;
-	b.classList.remove('bump');
-	void b.offsetWidth;
-	b.classList.add('bump');
-	if (k === 'ohyeah' || k === 'letsgo') spinWord(WORDS[k]);
-	if (k === 'heart') { var r = b.getBoundingClientRect(); effect('hearts', r.left + r.width / 2, r.top); }
-	var c = context();
-	if (!c || !server()) return;
-	var key = c.song.id + k + c.slot;
-	if (sent[key]) return;
-	sent[key] = true;
-	post('react.php', { song: c.song.id, kind: k, at: c.at }).then(function (d) {
-		if (!d || !d.ok) return;
-		if (heat.song === c.song.id) { heat.kinds[k] = (Number(heat.kinds[k]) || 0) + 1; drawCounts(); }
-		tell(QF.player.phase() === 'card' ? status : voice, WORDS[k] + ', counted.');
-	}).catch(quiet);
-}
-keys.forEach(function (b) { b.addEventListener('click', function () { press(b); }); });
-
-function showReacts(where) {
-	if (!on('reactions')) { reacts.hidden = true; return; }
-	if (where === 'card') { if (reacts.parentNode !== cardkeys) cardkeys.appendChild(reacts); }
-	else if (songbar && reacts.previousElementSibling !== songbar) songbar.parentNode.insertBefore(reacts, songbar.nextSibling);
-	reacts.hidden = false;
-	cabinet.classList.toggle('reacting', where !== 'card');
-}
-function hideReacts() {
-	reacts.hidden = true;
-	cabinet.classList.remove('reacting');
-	if (songbar && reacts.parentNode !== songbar.parentNode) songbar.parentNode.insertBefore(reacts, songbar.nextSibling);
-}
-
-/* ---------------------------------------------------------------- the song: plays, reactions, the hot moment */
-var played = null, hotTimer = 0, hotDone = false;
-document.addEventListener('qf:win', function () { played = null; hotDone = false; });
+/* ---------------------------------------------------------------- a play is counted, once a song */
+var played = null;
+document.addEventListener('qf:win', function () { played = null; });
 document.addEventListener('qf:song', function (e) {
 	var d = e.detail || {}, song = d.song;
-	if (!song) return;
-	if (d.state === 'ready' || d.state === 'playing' || d.state === 'paused') { showReacts('song'); readHeat(song); }
-	if (d.state === 'playing') {
-		if (played !== song && server() && ID.test(song.id)) { played = song; post('play.php', { song: song.id }).catch(quiet); }
-		watchHot(song);
-	}
-	if (d.state === 'ended' || d.state === 'skipped' || d.state === 'failed') { stopHot(); hideReacts(); }
+	if (!song || d.state !== 'playing') return;
+	if (played !== song && server() && ID.test(song.id)) { played = song; post('play.php', { song: song.id }).catch(quiet); }
 });
-document.addEventListener('qf:spin', function () { stopHot(); if (deal.hidden) hideReacts(); });
 
-function watchHot(song) {
-	stopHot();
-	if (!on('hot_moments') || hotDone) return;
-	hotTimer = setInterval(function () {
-		if (QF.player.song() !== song || QF.player.phase() !== 'playing') { stopHot(); return; }
-		if (!heat.hot || heat.song !== song.id) return;
-		var t = QF.player.time();
-		if (t >= heat.hot.at && t < heat.hot.at + 6) { hotDone = true; stopHot(); fanfare(); }
-	}, 250);
-}
-function stopHot() { clearInterval(hotTimer); hotTimer = 0; }
-
-/* ---------------------------------------------------------------- the effects layer: never over the player */
-var DPR = Math.min(2, window.devicePixelRatio || 1);
-var layer = null, lctx = null, fx = [], raf = 0, LVM = window.LVM;
-function fxReady() { return LVM && LVM.pieces && LVM.pieces.fx; }
-function holeFor(w, h) {
-	// The layer covers the screen, with the player's own box cut out of it: what is drawn there is never seen.
-	var r = stage && !stage.hidden ? stage.getBoundingClientRect() : null;
-	if (!r || !r.width) return 'none';
-	var x0 = Math.floor(r.left) - 2, y0 = Math.floor(r.top) - 2, x1 = Math.ceil(r.right) + 2, y1 = Math.ceil(r.bottom) + 2;
-	return 'path(evenodd, "M0 0H' + w + 'V' + h + 'H0Z M' + x0 + ' ' + y0 + 'H' + x1 + 'V' + y1 + 'H' + x0 + 'Z")';
-}
-function sizeLayer() {
-	if (!layer) {
-		layer = document.createElement('canvas');
-		layer.className = 'fxlayer';
-		layer.setAttribute('aria-hidden', 'true');
-		document.body.appendChild(layer);
-		lctx = layer.getContext('2d');
-	}
-	var w = window.innerWidth, h = window.innerHeight;
-	if (layer.width !== Math.round(w * DPR) || layer.height !== Math.round(h * DPR)) { layer.width = Math.round(w * DPR); layer.height = Math.round(h * DPR); }
-	var hole = holeFor(w, h);
-	if (layer.style.clipPath !== hole) layer.style.clipPath = hole === 'none' ? '' : hole;
-	layer.hidden = false;
-}
-// One effect: a Fly By Words fx piece (confetti or hearts) from a point on the screen, or a burst of stars.
-function effect(kind, x, y) {
-	if (!fxReady()) return;
-	var piece = LVM.pieces.fx[kind];
-	if (!piece) return;
-	sizeLayer();
-	fx.push({ piece: piece, x: x / window.innerWidth, y: y / window.innerHeight, seed: Math.floor(rand() * 1e9), born: performance.now() });
-	run();
-}
-function stars(points) {
-	var STARS = LVM && LVM.inPairs && LVM.inPairs.stars;
-	if (!STARS || reduced() || !on('win_stars')) return;
-	sizeLayer();
-	var src = document.createElement('canvas');
-	src.width = layer.width; src.height = layer.height;
-	var x = src.getContext('2d');
-	x.fillStyle = '#ffd98a';
-	points.forEach(function (p) {
-		var cx = p[0] * DPR, cy = p[1] * DPR, R = 18 * DPR;
-		x.beginPath();
-		for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.42 : R; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-		x.closePath(); x.fill();
-	});
-	fx.push({ stars: STARS, src: src, born: performance.now(), life: 1.4 });
-	run();
-}
-function run() { if (!raf) raf = requestAnimationFrame(frame); }
-function frame(now) {
-	raf = 0;
-	if (!layer) return;
-	sizeLayer();
-	var w = layer.width, h = layer.height;
-	lctx.setTransform(1, 0, 0, 1, 0, 0);
-	lctx.clearRect(0, 0, w, h);
-	var f = { t: now / 1000, reduce: reduced() };
-	fx = fx.filter(function (e) {
-		var age = (now - e.born) / 1000;
-		try {
-			if (e.stars) {
-				if (age >= e.life) return false;
-				e.stars.exit(lctx, w, h, age / e.life, null, e.src);
-				lctx.setTransform(1, 0, 0, 1, 0, 0);
-				return true;
-			}
-			if (age >= (e.piece.life || 6)) return false;
-			lctx.save();
-			e.piece.draw(lctx, w, h, f, {}, { seed: e.seed, age: age, x: e.x, y: e.y });
-			lctx.restore();
-			return true;
-		} catch (x) { return false; }
-	});
-	if (fx.length && !document.hidden) raf = requestAnimationFrame(frame);
-	else { fx = []; lctx.clearRect(0, 0, w, h); layer.hidden = true; }
-}
-// THE HOT MOMENT: confetti from three places around the player, and a ring of stars, all outside its box.
-function fanfare() {
-	if (!fxReady()) return;
-	var W = window.innerWidth, H = window.innerHeight, r = stage && !stage.hidden ? stage.getBoundingClientRect() : { left: W * 0.2, right: W * 0.8, top: H * 0.3, bottom: H * 0.6 };
-	var below = Math.min(H - 20, r.bottom + 40), above = Math.max(20, r.top - 30);
-	effect('confetti', W * 0.3, below);
-	effect('confetti', W * 0.7, below);
-	effect('confetti', W * 0.5, above);
-	stars([[W * 0.15, below], [W * 0.5, below + 10], [W * 0.85, below], [W * 0.25, above], [W * 0.75, above]]);
-	tell(voice, 'The crowd\'s favourite moment of this song. Confetti.');
-}
-
-/* ---------------------------------------------------------------- Oh Yeah! and Let's Go! spin out */
-// From the middle of the screen when the card is out; while a song is up, from the middle of the reactions, cut off at
-// the player's lower edge so a word never crosses it. Under Less motion they fade in and out without turning.
-var spinBox = $('spinwords');
-function spinWord(text) {
-	if (!spinBox) return;
-	var r = stage && !stage.hidden ? stage.getBoundingClientRect() : null, cx, cy;
-	if (r && r.width) {
-		spinBox.style.top = Math.ceil(r.bottom + 2) + 'px';
-		var k = reacts.getBoundingClientRect();
-		cx = k.left + k.width / 2; cy = k.top + k.height / 2 - (r.bottom + 2);
-	} else {
-		spinBox.style.top = '0px';
-		cx = window.innerWidth / 2; cy = window.innerHeight / 2;
-	}
-	var w = document.createElement('span');
-	w.className = 'sw' + (reduced() ? ' still' : '');
-	w.textContent = text;
-	w.style.left = cx + 'px';
-	w.style.top = cy + 'px';
-	spinBox.appendChild(w);
-	setTimeout(function () { w.remove(); }, 1700);
-}
-
-/* ---------------------------------------------------------------- the card: reactions, Like, Share, gold, the set */
+/* ---------------------------------------------------------------- the card: Like, Share, gold, the set */
 var liked = load('qf.likes', []);
 if (!Array.isArray(liked)) liked = [];
-function cardSong() { return QF.player.phase() === 'card' ? QF.player.song() : null; }
+function cardSong() { return QF.player.card(); }
 function drawLike() {
 	var song = cardSong();
 	if (!likeKey || !song) return;
@@ -302,9 +109,8 @@ if (likeKey) likeKey.addEventListener('click', function () {
 var pendingCert = false;
 document.addEventListener('qf:card', function (e) {
 	var d = e.detail || {}, song = d.song;
-	dealt++;
 	if (status) status.textContent = '';
-	showReacts('card');
+	tarot.classList.remove('rare');
 	if (likeKey) likeKey.hidden = !on('likes');
 	if (shareKey) shareKey.hidden = !on('share');
 	if (picKey) picKey.hidden = !on('share_picture');
@@ -321,12 +127,10 @@ document.addEventListener('qf:card', function (e) {
 	}
 	stamp(song.genre, gold);
 });
-// When the card goes away, the reactions go with it, and a new certificate is shown.
-new MutationObserver(function () {
-	if (!deal.hidden) return;
-	hideReacts();
-	if (pendingCert) { pendingCert = false; window.location.hash = 'cert'; }
-}).observe(deal, { attributes: true, attributeFilter: ['hidden'] });
+// A new certificate is shown when a phone's card goes away, or, on a computer, when the song is done.
+function showCert() { if (pendingCert) { pendingCert = false; window.location.hash = 'cert'; } }
+new MutationObserver(function () { if (deal.hidden) showCert(); }).observe(deal, { attributes: true, attributeFilter: ['hidden'] });
+document.addEventListener('qf:free', function () { if (QF.player.wide()) showCert(); });
 
 /* ---------------------------------------------------------------- share: the link, the picture */
 var me = raw('qf.me') && load('qf.me', '');
@@ -346,15 +150,16 @@ function shareLink(song) {
 	return home() + (f ? '?f=' + f : '');
 }
 function coarse() { return !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
-function copyLink(url, node, said) {
+// On a computer the words go with the link (brief 11b), so what is pasted reads as Clive wrote it: the words, then the link.
+function copyLink(url, node, said, words) {
 	var done = function () { tell(node, said); keep('qf.shared', true); };
-	if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { tell(node, 'Copy this link: ' + url); keep('qf.shared', true); });
+	if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(words ? words + ' ' + url : url).then(done, function () { tell(node, 'Copy this link: ' + url); keep('qf.shared', true); });
 	else { tell(node, 'Copy this link: ' + url); keep('qf.shared', true); }
 }
 function share(song, node) {
 	var url = shareLink(song);
 	// Only the card and the song: never a visitor's message.
-	var text = song ? 'I won ' + NAMES[song.genre] + ' at the Qrious Fruity machine: ' + credit(song) + '.' : 'A fruit machine that pays out in songs, never money.';
+	var text = song ? 'I won this song on Qrious Fruity and it made me think of you: ' + credit(song) + '.' : 'A fruit machine that pays out in songs, never money.';
 	// Leg 8, spin for someone: the share words say who the spin was for.
 	if (song && QF.spinFor) text = QF.spinFor + ' ' + text;
 	send(url, text, node, song);
@@ -363,11 +168,11 @@ function share(song, node) {
 function send(url, text, node, song) {
 	if (coarse() && navigator.share) {
 		navigator.share({ title: 'Qrious Fruity', text: text, url: url }).then(function () { keep('qf.shared', true); tell(node, 'Shared.'); }, function (e) {
-			if (!e || e.name !== 'AbortError') copyLink(url, node, 'The link is copied. Paste it anywhere.');
+			if (!e || e.name !== 'AbortError') copyLink(url, node, 'The link is copied. Paste it anywhere.', text);
 		});
 		return;
 	}
-	copyLink(url, node, typeof song === 'string' ? song : song ? 'The link is copied. Paste it anywhere: it opens the machine with this card waiting.' : 'The link is copied. Paste it anywhere.');
+	copyLink(url, node, typeof song === 'string' ? song : song ? 'The link is copied, with its words. Paste it to a friend: it opens the machine with this song for them.' : 'The link is copied. Paste it anywhere.', text);
 }
 if (shareKey) shareKey.addEventListener('click', function () { var s = cardSong(); if (s) share(s, status); });
 var restShare = $('rest-share');
@@ -412,12 +217,20 @@ function save(blob, name, node) {
 	tell(node, 'The picture is saved to your downloads.');
 }
 // Leg 7: the send-in show's ticket uses these (Share: the machine's link, never a message; Save ticket: a picture).
-QF.crowd = { share: share, sharePicture: sharePicture, send: send, code: function () { return on('referral') && CODE.test(myCode) ? myCode : ''; }, home: home };
+QF.crowd = { share: share, sharePicture: sharePicture, send: send, code: function () { return on('referral') && CODE.test(myCode) ? myCode : ''; }, home: home,
+	// A theme's own Share key (brief 11b; themes.js draws it): its own link and its own words. Christmas has its own
+	// small page with its own preview picture (public/christmas/); any other theme opens through ?t=.
+	theme: function (t, node) {
+		if (!t || !/^[a-z][a-z0-9-]{1,23}$/.test(t.id)) return;
+		var f = on('referral') && CODE.test(myCode) ? myCode : '';
+		var url = t.id === 'mix' ? home() + (f ? '?f=' + f : '') : t.page ? home() + t.id + '/' + (f ? '?f=' + f : '') : home() + '?t=' + t.id + (f ? '&f=' + f : '');
+		send(url, t.share || (t.name + ': a fruit machine from the Department of Qrious Threads. It pays out in songs, never money.'), node, 'The link is copied. Paste it anywhere: it opens the machine in ' + (t.id === 'mix' ? 'the usual mix' : t.name) + '.');
+	} };
 if (picKey) picKey.addEventListener('click', function () {
 	var song = cardSong();
 	if (!song) return;
 	var info = { song: song, name: NAMES[song.genre] || 'The Sun', gold: tarot.classList.contains('rare') || tarot.classList.contains('gold'), jackpot: tarot.classList.contains('gold'), jackName: QF.themes && on('themes') ? QF.themes.jackpot(song) : 'a Ren song' };
-	sharePicture(function (K) { return K.card(info); }, 'qrious-fruity-' + song.genre + '.jpg', status, 'I won ' + info.name + ' at qriousfruity.com: ' + credit(song) + '.');
+	sharePicture(function (K) { return K.card(info); }, 'qrious-fruity-' + song.genre + '.jpg', status, 'I won this song on Qrious Fruity and it made me think of you: ' + credit(song) + '.');
 });
 
 /* ---------------------------------------------------------------- a friend arrives through a link */
@@ -440,8 +253,15 @@ function tryGift() {
 	if (!song && !feedDone) return; // the feed may still bring it
 	giftWaiting = false;
 	if (!song) { QF.machine.say('The Department could not find that song any more. Pull the lever for one of your own.'); return; }
-	if (!QF.player.deal(song, 'genre', { gift: true })) setTimeout(function () { QF.player.deal(song, 'genre', { gift: true }); }, 900);
+	// "Someone won this and thought of you" (brief 11b). A new visitor has just pressed the 18+ door's key, and that
+	// press starts the song; a returning visitor gets one "Play it" key. A STRONG song waits for its theme's advisory
+	// (leg 4), so it shows its card and does not play from a link.
+	var pressed = newPlayer && doorPressed > 0 && Date.now() - doorPressed < 8000;
+	var go = function () { return song.strong ? QF.player.deal(song, 'genre', { gift: true }) : QF.player.gift(song, pressed); };
+	if (!go()) setTimeout(go, 900);
 }
+var doorPressed = 0;
+document.addEventListener('qf:door', function () { doorPressed = Date.now(); });
 document.addEventListener('qf:feed', function (e) { feedDone = true; tryGift(); ticker((e.detail || {}).songs || []); });
 setTimeout(function () { feedDone = true; tryGift(); }, 5000);
 
@@ -537,7 +357,7 @@ function readChart() {
 			var s = findSong(r.id), li = document.createElement('li'), name = document.createElement('span'), n = document.createElement('span');
 			name.className = 'cs'; name.textContent = credit(s);
 			n.className = 'cn'; n.textContent = String(Number(r.n) || 0);
-			n.setAttribute('aria-label', (Number(r.n) || 0) + ' Hit My Core');
+			n.setAttribute('aria-label', (Number(r.n) || 0) + ((Number(r.n) || 0) === 1 ? ' like' : ' likes') + ' this week');
 			li.appendChild(name); li.appendChild(n);
 			list.appendChild(li);
 		});
@@ -576,5 +396,4 @@ function opened() {
 if (root.classList.contains('door-open')) opened();
 else document.addEventListener('qf:door', opened, { once: true });
 if (window.location.hash) onHash();
-window.addEventListener('resize', function () { if (layer && !layer.hidden) sizeLayer(); });
 })();

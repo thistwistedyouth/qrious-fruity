@@ -203,3 +203,10 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Leg 3: likes and plays are counted for theme and desk songs too. "Check library" covers every theme.
 - Leg 3: a "Reject all relay tests" key on the queue; the old test messages wait for Clive and that key (they could not be rejected without going into the desk).
 - Leg 3: one sentence added to the privacy note and to `CLAUDE.md`'s "kept on the server" rule: the server also keeps the Department's own song lists and theme settings, which hold nothing about any visitor. `tools/check.sh` not changed; the gate's phrases not changed; tests only added to.
+- Brief 11b: the odds are a win about 1 pull in 2 overall, the jackpot 5.05% of the wins (about 1 pull in 40), in `public/odds.js`. Qrious Zero no longer appears. On a miss every row on the glass is three different cards.
+- Brief 11b: the nudge turns two reels to one of the cards on the line, free, and resets the count. One reel can be held; the hold stays until the win; no jackpot while a reel is held. The holds light after about 1 miss in 3 when the nudge has not.
+- Brief 11b: SPIN reads STOP while the reels turn. A song that will not play gives its credit back and its card still comes out.
+- Brief 11b: the card's face loses its number and the jackpot line (still read aloud to a screen reader); the message is in the plain page font. "Signed" is hidden when the sender is The Department. One flip for a fresh win.
+- Brief 11b: on a phone the card has "Spin again" and "Close". On a computer the last card sits in the column from the start, and a certificate opens when the song is done.
+- Brief 11b: sharing on a computer copies the words and then the link. A shared STRONG song shows its card only (leg 4's advisory first). A theme made at the desk shares a `?t=` link.
+- Brief 11b: the chart counts Likes in the table already there; `react.php` stays, unused; the old reaction counts are untouched. The share pages and their pictures say "Someone won this and thought of you". Three ticker lines changed. `tools/check.sh` not changed; the gate's phrases not changed; tests only added to (the 10,000 pulls).

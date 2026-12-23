@@ -14,9 +14,9 @@ window.QF_SWITCHES = {
 	// leg 3 (brief 03): the library, the player and the card
 	library: true,        // a win pays a song from the library (public/library.js)
 	player: true,         // the song plays in the cabinet's screen (off: the card comes straight after the win)
-	curtains: true,       // the curtains open onto the player (off: it appears with a fade)
+	curtains: true,       // retired by brief 11b: there are no curtains; the player fades in
 	dark_note: true,      // the content note before a Dark song, with a free respin. Part of the promise: leave it on.
-	card: true,           // the tarot card pops out after the song, and the last card opens again from the foot
+	card: true,           // the tarot card: beside the machine as the song starts on a computer, after the song on a phone
 	card_flip: true,      // the card flips over in 3D (off: it fades in, as under Less motion)
 	// leg 4 (brief 04): the life
 	fx: true,             // the Fly By Words visual on the back panel, a different one for each card (off: the plain painted panel)
@@ -40,8 +40,8 @@ window.QF_SWITCHES = {
 	server: true,         // the page talks to the server: filing songs, and collecting the +2 and +10 free credits
 	feed: true,           // songs Clive has approved join the machine, and songs he hid leave it
 	// leg 6 (brief 06): the crowd and the share
-	reactions: true,      // the four core reactions, Oh Yeah! and Let's Go!, under the screen and on the card, counted against the song
-	hot_moments: true,    // confetti and stars around the player when it reaches the song's most reacted moment
+	reactions: true,      // retired by brief 11b: the reactions were taken off the machine
+	hot_moments: true,    // retired by brief 11b, with the reactions
 	likes: true,          // Like on the card (and the likes reward for an approved card's sender, collected through its ticket)
 	share: true,          // Share on the card: the phone's share menu, or the link copied on a computer
 	share_picture: true,  // the card (and the certificate) as a picture made on the device
@@ -49,11 +49,11 @@ window.QF_SWITCHES = {
 	ticker_feed: true,    // the ticker reads approved card messages from the feed (off: the Department's own lines)
 	set_five: true,       // collect the five: the set, the certificate and its free jackpot spin
 	gold_cards: true,     // about 1 card in 20 comes with a gold edge
-	chart: true,          // the weekly chart of Hit My Core
+	chart: true,          // the weekly chart of Likes
 	// leg 7 (brief 07): the send-in show, the pearls. (The nuggets and the odds board use nuggets and odds_board above.)
 	// The safety gate still has no switch: with the show off, the gate's cards work exactly the same.
 	send_show: true,      // the look-up tunes in, the seal, the slot, the reels and the ticket move (off: they appear with fades, as under Less motion)
-	pearls: true,         // lines from Clive's LineSwiper microbooks on the curtains, the card, the glass and the advisory
+	pearls: true,         // lines from Clive's LineSwiper microbooks on the glass and in the advisory
 	pearls_glass: true,   // a pearl drifting on the glass (the back panel on a computer; the reels in attract mode on a phone)
 	// leg 8 (brief 08): coming back and the polish
 	daily_draw: true,     // one card a day for everyone on the odds board, with one free spin on it a day

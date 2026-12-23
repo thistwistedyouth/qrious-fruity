@@ -80,7 +80,7 @@ WHAT THIS CHANGES IN THE LEGS BELOW: wherever a later leg says "curtains", read 
 | 1 | Make room, the theme engine, Christmas songs | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/09-make-room-the-theme-engine-christmas-songs.md`) |
 | 2 | Christmas: decorate the machine and make it snow | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/10-christmas-decorate-the-machine-and-make-it-snow.md`) |
 | 3 | The song manager on the desk (SAFE) | Opus, high | DONE 23 Dec 2026 (brief `docs/steps/11-the-song-manager-on-the-desk.md`). THE LOCK TEST SAID NOT ON, so the desk stays shut and the manager waits behind it |
-| 3b | Clive's twelve changes (winning lines, no curtains, the plain card, and nine more) | the leg 3 session | waiting (brief `docs/steps/11b-clives-twelve-changes.md`) |
+| 3b | Clive's twelve changes (winning lines, no curtains, the plain card, and nine more) | the leg 3 session | DONE, 23 Dec 2026 (brief `docs/steps/11b-clives-twelve-changes.md`) |
 | 4 | Ren, Webby, Electric Six and Comedy, and the advisory | Opus, high | waiting |
 | 5 | "I need...", theme jackpots, dedications, party mode | Opus, high | waiting |
 | 6 | "What this song did for me" (SAFE), the last walk. THEN THE ONE STOP | Opus, high | waiting |

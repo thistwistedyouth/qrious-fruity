@@ -150,7 +150,8 @@ qf_count(['song' => 'VwtAjv04pt8', 'kind' => 'heart', 'at' => -1], 'react');
 [, $h] = qf_heat(['song' => 'VwtAjv04pt8']);
 ok(is_array($h['hot']) && $h['hot']['at'] === 90 && $h['hot']['n'] === 3, 'three reactions in the slot from 90 seconds make the hot moment (the card\'s do not count)');
 [$st] = qf_heat(['song' => 'not a song']); ok($st === 400, 'the heat of a made-up song name is refused');
-[, $c] = qf_chart(); ok(($c['songs'][0]['id'] ?? '') === 'VwtAjv04pt8' && $c['songs'][0]['n'] === 1, 'the weekly chart counts Hit My Core');
+[, $c] = qf_chart(); ok($c['songs'] === [], 'the weekly chart no longer counts Hit My Core (brief 11b: it counts Likes)');
+ok((int) $db->query("SELECT n FROM weekly WHERE what = 'react:core' AND song = 'VwtAjv04pt8'")->fetchColumn() === 1, 'the old Hit My Core count stays in the database, untouched');
 
 // Likes: one a day per song from one address; ten on an approved card pay its sender +5 through the ticket.
 $db->prepare("UPDATE submissions SET state = 'approved' WHERE id = ?")->execute([$id]);
@@ -160,6 +161,12 @@ $db->prepare('UPDATE songs SET likes = 0 WHERE submission = ?')->execute([$id]);
 for ($i = 1; $i <= 10; $i++) { $_SERVER['REMOTE_ADDR'] = '198.51.100.' . $i; qf_count(['song' => 'AAAAAAAAAAA'], 'like', qf_who()); }
 $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
 ok((int) $db->query("SELECT likes FROM songs WHERE submission = $id")->fetchColumn() === 11, 'an approved card counts its likes');
+$wasHidden = (bool) $db->query("SELECT COUNT(*) FROM hidden WHERE video = 'AAAAAAAAAAA'")->fetchColumn();
+[, $c] = qf_chart(); ok(!$wasHidden || $c['songs'] === [], 'a hidden song is left off the weekly chart, however many Likes it has');
+$kept = $db->query("SELECT * FROM hidden WHERE video = 'AAAAAAAAAAA'")->fetchAll(PDO::FETCH_ASSOC);
+$db->exec("DELETE FROM hidden WHERE video = 'AAAAAAAAAAA'");
+[, $c] = qf_chart(); ok(($c['songs'][0]['id'] ?? '') === 'AAAAAAAAAAA' && $c['songs'][0]['n'] === 11, 'the weekly chart counts Likes (11 this week for the liked song)');
+foreach ($kept as $r) { $db->prepare('INSERT INTO hidden (' . implode(', ', array_keys($r)) . ') VALUES (' . implode(', ', array_fill(0, count($r), '?')) . ')')->execute(array_values($r)); }
 [, $c] = qf_claim(['tickets' => [$ticket]], $who);
 ok($c['credits'] === 5 && $c['likes'] === 5 && !in_array($ticket, $c['done'], true), '10 likes pay +5 once, and the device keeps the ticket');
 [, $c] = qf_claim(['tickets' => [$ticket]], $who);

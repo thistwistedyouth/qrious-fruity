@@ -1,33 +1,29 @@
-/* Qrious Fruity: the player and the card (leg 3, brief 03; docs/PLAN.md section 5).
+/* Qrious Fruity: the player and the card (leg 3, brief 03; reworked by brief 11b, Clive's twelve changes, 23 Dec 2026).
    A win's song plays in the cabinet's own screen, in YouTube's own player in privacy mode (youtube-nocookie.com).
-   THE PULL IS THE PRESS (brief 10b, Clive, 23 Dec 2026): after a win the song starts by itself. YouTube's player
-   loads behind the closed curtains, the curtains open as soon as it is ready, and only when the player is in full
-   view is it told to play, never before. If the browser holds the song back, a "Tap to play" key shows in the song
-   bar beside the player about two seconds later, never over it. Nothing is ever laid over the player, and the
-   song is never cut short except by the visitor's own Skip, which is one tap and free, or by the visitor's own
-   SPIN, which takes the song away and turns the reels again (brief 07b).
-   ANYTHING THAT PUTS A SONG ON THE SCREEN WITHOUT A PULL (a shared link, the deck, if a later leg adds one) must
-   leave now.auto false, so that song waits for a press. Today only a win puts a song on the screen.
+   THE PULL IS THE PRESS (brief 10b): after a win the song starts by itself.
+   NO CURTAINS (brief 11b): the reels stay in view while YouTube's player loads unseen behind them. When it is ready
+   there is a quick fade to the video (0.35 seconds), and only then, with the player in full view, is it told to play.
+   If the browser holds the song back, a "Tap to play" key shows in the song bar beside the player about two seconds
+   later, never over it. Nothing is ever laid over the player, and the song is never cut short except by the
+   visitor's own Skip, which is one tap and free, or by the visitor's own SPIN (brief 07b).
+   NO WARNING BEFORE A DARK SONG (brief 11b): it plays like any other. The door and each theme say, once, "Some of
+   these songs go somewhere deep. Skip is always free." The Samaritans line stays on a Dark song's card.
+   ANYTHING THAT PUTS A SONG ON THE SCREEN WITHOUT A PULL must leave now.auto false until a press: a shared song
+   (QF.player.gift) plays after the 18+ door's own press, or waits for one "Play it" key.
 
-   THE ORDER: the reels settle, half a second later the curtains come down over the screen with the song's name,
-   "WARMING THE VALVES..." while YouTube's player loads behind them, then the curtains open (0.4 seconds, a quick
-   fade under Less motion) and the song starts. A lit NUDGE gets about four seconds first. A Dark song asks first:
-   "This one sits with something heavy. Play it, or spin again for free." When the song ends, or is skipped,
-   the tarot card pops out and flips over (a fade under Less motion), and is read out to screen readers.
-   After a Dark song the Samaritans line sits under the card. The last card peeks at the foot of the machine
-   and opens again with a tap.
+   THE CARD (brief 11b): plain and sharp. Its name and symbol, the message, the song, and "Signed" only when a real
+   person sent it. ON A COMPUTER it sits in the right-hand column as the song starts and stays there; it never covers
+   the machine, and SPIN works throughout. ON A PHONE it comes up after the song, or on Skip. Every card is kept in
+   the deck by itself (deck.js), so there is no "Keep the card".
 
    THE PLAYER TALKS TO THE PAGE by messages (the same ones YouTube's own iframe_api script sends), so no
    script is fetched from youtube.com: everything YouTube comes from youtube-nocookie.com.
 
-   For later legs, events on document (detail in brackets):
+   Events on document (detail in brackets):
      qf:song   the player changed (song, state: 'ready', 'playing', 'paused', 'ended', 'skipped', 'failed')
-               leg 4: the neon breathes to song.bpm while state is 'playing'
-     qf:card   a card popped out (song, kind, again: true when reopened from the foot)
-   Leg 4 (life.js) draws the card's words in neon on qf:card, and closeCard() asks QF.life.dust(tarot) for the dust exit.
-   Leg 6 (crowd.js) wires the reactions, Like and Share on the card, and reads the player's own clock:
-     QF.player.song(), .phase(), .time() (seconds into the song, -1 when not known), .deal(song, kind, { gift })
-   The time comes from the player's own messages (infoDelivery currentTime), never from a script of YouTube's. */
+     qf:card   a card is out (song, kind, again: true when it is not a fresh win, gift: a friend's song)
+   QF.player: song(), phase() ('waiting', 'loading', 'playing', 'card' or ''), time(), card() (the song on the card
+   that is showing), wide(), leave(), deal(song, kind, { again, gift }), gift(song, pressed). */
 (function () {
 'use strict';
 
@@ -47,16 +43,16 @@ var CARDS = {
 	lovers: { name: 'The Lovers', num: 'VI', mood: 'love' },
 	strength: { name: 'Strength', num: 'VIII', mood: 'fight' }
 };
-var DARK_WORDS = 'This one sits with something heavy. Play it, or spin again for free.';
 var HELP_WORDS = 'If this stirred something, Samaritans are there day or night on 116 123 (UK). This machine is not a support service.';
-// The waits, in thousandths of a second (brief 10b): after the reels settle; for a lit nudge; the curtains opening
-// (style.css .drape is .4s); the fade under Less motion; and how long the song has to start before "Tap to play".
-var SETTLE = 500, NUDGE_WAIT = 4000, OPEN_MS = 450, FADE_MS = 400, TAP_AFTER = 2000;
-var TILT = 'rotate(-1.5deg)'; // the card sits a little crooked, as in the mock (style.css .tarot)
+// The waits, in thousandths of a second: after the reels settle; the fade to the video (style.css .stage is .35s);
+// and how long the song has to start before "Tap to play".
+var SETTLE = 500, FADE_MS = 360, TAP_AFTER = 2000;
+var GIFT_WORDS = 'Someone won this and thought of you';
+var mq = window.matchMedia ? matchMedia('(min-width:900px)') : null;
+function wide() { return !!(mq && mq.matches); }
 
 var cabinet = $('machine'), reels = $('reels'), winline = $('winline'), rest = $('rest'), spinKey = $('spin'), nudgeKey = $('nudge');
-var stage = $('stage'), tv = $('tv'), curtains = $('curtains');
-var cMood = $('c-mood'), cSong = $('c-song'), cWait = $('c-wait'), cNote = $('c-note'), cNoteWords = $('c-note-words'), cOpen = $('c-open'), cRespin = $('c-respin');
+var stage = $('stage'), tv = $('tv'), spot = $('cardspot'), empty = $('card-empty');
 var songbar = $('songbar'), songname = $('songname'), playit = $('playit'), skipKey = $('skip');
 var deal = $('deal'), dealbox = $('dealbox'), tarot = $('tarot'), flip = $('flip'), lastKey = $('lastcard');
 var againKey = $('card-again'), keepKey = $('card-keep'), help = $('card-help'), tag = $('card-tag');
@@ -71,22 +67,18 @@ cabinet.appendChild(voice);
 function speak(text) { voice.textContent = ''; setTimeout(function () { voice.textContent = text; }, 60); }
 
 function credit(song) { return song.title + ', by ' + song.artist; }
-// Relay 2, leg 1: the jackpot's name and the curtains' waiting words come from the song's theme (public/themes.js).
+// Relay 2, leg 1: the jackpot's name comes from the song's theme (public/themes.js).
 function themeOf(song) { return QF.themes && on('themes') ? QF.themes.of(song) : null; }
 function jackName(song) { var t = themeOf(song); return (t && t.jackpot) || 'a Ren song'; }
-function waitWords(song) { var t = themeOf(song); return (t && t.wait) || 'Warming the valves'; }
-// Relay 2, leg 2: a theme's own jackpot show (Christmas: The Sixpence) plays over the reels first, so the curtains wait for it.
+// Relay 2, leg 2: a theme's own jackpot show (Christmas: The Sixpence) plays over the reels first, so the song waits for it.
 function showWait(song, kind) { var t = kind === 'jackpot' && themeOf(song); return (t && t.jackwait > 0 && Math.min(8000, t.jackwait)) || 0; }
-function moodLine(song, kind) {
-	if (kind === 'jackpot') return 'JACKPOT: ' + jackName(song).toUpperCase();
-	var c = CARDS[song.genre] || CARDS.sun;
-	return c.name.toUpperCase() + '. A ' + c.mood.toUpperCase() + ' SONG.';
-}
 
 /* ---------------------------------------------------------------- what is happening now */
-// now = { song, kind, phase: 'waiting' | 'curtains' | 'playing' | 'card', failed, auto: starts by itself (a win) }
+// now = { song, kind, phase: 'waiting' | 'loading' | 'playing' | 'card' (a phone's card), auto: starts by itself, gift }
 var now = null, timer = 0, loadTimer = 0, listenTimer = 0, tapTimer = 0, frame = null, heard = false, opened = false, playing = false, started = false;
-// The player's own clock: { at: seconds, when: Date.now() } from its last message (leg 6, hot moments).
+// shown = the card that is showing ({ song, kind, gift }), in the column on a computer or over the machine on a phone.
+var shown = null;
+// The player's own clock: { at: seconds, when: Date.now() } from its last message.
 var clock = null;
 function songTime() {
 	if (!clock || !now || now.phase !== 'playing') return -1;
@@ -103,8 +95,7 @@ function tearDown() {
 	tv.textContent = '';
 	playit.textContent = 'Play it';
 	stage.hidden = true;
-	curtains.hidden = false;
-	curtains.className = 'curtains';
+	stage.classList.add('wait');
 	cabinet.classList.remove('staged', 'songon');
 	songbar.hidden = true; playit.hidden = true; skipKey.hidden = true;
 	reels.removeAttribute('aria-hidden');
@@ -114,31 +105,17 @@ function tearDown() {
 document.addEventListener('qf:win', function (e) {
 	var d = e.detail || {};
 	if (!d.song) return;
-	if (now && now.phase === 'card') return; // never happens: the reels wait while a card is out
+	if (now && now.phase === 'card') return; // never happens: the reels wait while a phone's card is out
 	tearDown();
-	now = { song: d.song, kind: d.out ? d.out.kind : 'genre', phase: 'waiting', failed: false, auto: true };
+	now = { song: d.song, kind: d.out ? d.out.kind : 'genre', phase: 'waiting', auto: true, gift: false };
 	QF.machine.pause(true);
 	cabinet.classList.add('songon');
 	songbar.hidden = false;
+	skipKey.hidden = false;
 	songname.textContent = credit(d.song);
-	var go = on('player') ? openStage : finish;
-	// After a wildcard the NUDGE may be lit (free): the visitor gets about four seconds to use it, then the song plays.
-	// "Play it" is there for anyone who does not want to wait.
-	if (nudgeKey && !nudgeKey.disabled && nudgeKey.classList.contains('lit')) {
-		playit.hidden = false;
-		timer = setTimeout(go, NUDGE_WAIT);
-		return;
-	}
-	timer = setTimeout(go, SETTLE + showWait(d.song, now.kind));
+	timer = setTimeout(on('player') ? openStage : finish, SETTLE + showWait(d.song, now.kind));
 });
-// A press on the lit NUDGE starts the four seconds again, so the song never arrives while the reel is still dropping.
-// The nudge's own win (qf:win, nudged) then takes over.
-if (nudgeKey) nudgeKey.addEventListener('click', function () {
-	if (!now || now.phase !== 'waiting' || playit.hidden) return;
-	clearTimeout(timer);
-	timer = setTimeout(on('player') ? openStage : finish, NUDGE_WAIT);
-});
-// A free respin or any other spin clears whatever was on the screen.
+// Any spin clears whatever was on the screen.
 document.addEventListener('qf:spin', function () { if (now && now.phase !== 'card') { tearDown(); now = null; } });
 
 playit.addEventListener('click', function () {
@@ -146,69 +123,33 @@ playit.addEventListener('click', function () {
 	// "Tap to play": the browser held the song back, so this press asks again, and the player takes the focus.
 	if (now.phase === 'playing') { command('playVideo'); if (frame) frame.focus(); return; }
 	if (now.phase !== 'waiting') return;
+	// A shared song waiting for its one press: this is the press.
+	now.auto = true;
+	playit.hidden = true;
+	if (now.gift) QF.machine.say(GIFT_WORDS + ': ' + credit(now.song) + '.');
 	if (!on('player')) { finish(); return; }
 	openStage();
 });
 
-/* ---------------------------------------------------------------- the curtains */
+/* ---------------------------------------------------------------- the song loads behind the reels */
 function openStage() {
 	clearTimeout(timer);
 	if (!now) return;
 	QF.machine.dim();
-	now.phase = 'curtains';
-	cabinet.classList.add('staged');
-	if (winline) winline.classList.remove('show');
+	now.phase = 'loading';
 	if (rest) rest.hidden = true;
-	reels.setAttribute('aria-hidden', 'true');
-	cMood.textContent = moodLine(now.song, now.kind);
-	cSong.textContent = credit(now.song);
-	// Leg 7: a pearl from Clive's microbooks is written across the closed curtains (pearl-show.js, once loaded).
-	var cp = $('c-pearl');
-	if (cp) { cp.hidden = true; if (QF.pearls && on('pearls')) QF.pearls.curtain(now.song); }
-	curtains.hidden = false;
-	curtains.className = 'curtains';
+	stage.classList.add('wait'); // unseen, and it cannot be pressed, until the player is ready
 	stage.hidden = false;
 	playit.hidden = true;
 	skipKey.hidden = false;
-	songname.textContent = credit(now.song);
-	if (now.song.dark && on('dark_note')) {
-		note(DARK_WORDS, 'Play it');
-		speak(moodLine(now.song, now.kind) + ' ' + credit(now.song) + '. ' + DARK_WORDS);
-		cOpen.focus();
-		return;
-	}
+	songname.textContent = (now.gift ? GIFT_WORDS + ': ' : '') + credit(now.song);
 	load();
 }
-
-function note(words, openWords) {
-	cWait.hidden = true;
-	cNote.hidden = false;
-	cNoteWords.textContent = words;
-	cOpen.textContent = openWords;
-	cRespin.textContent = 'Spin again, free';
-}
-
-cOpen.addEventListener('click', function () {
-	if (!now || now.phase !== 'curtains') return;
-	if (now.failed) finish();
-	else load();
-});
-cRespin.addEventListener('click', function () {
-	if (!now) return;
-	tearDown();
-	now = null;
-	QF.machine.pause(false);
-	spinKey.focus();
-	QF.machine.spin({ free: true });
-});
 
 /* ---------------------------------------------------------------- the player */
 function load() {
 	var song = now.song;
-	cNote.hidden = true;
-	cWait.hidden = false;
-	cWait.textContent = waitWords(song).toUpperCase() + '...';
-	speak(waitWords(song) + '. ' + credit(song) + '.');
+	speak('Loading ' + credit(song) + '.');
 	var q = ['enablejsapi=1', 'playsinline=1', 'rel=0', 'origin=' + encodeURIComponent(location.origin)];
 	if (song.start > 0) q.push('start=' + Math.floor(song.start));
 	var f = document.createElement('iframe');
@@ -220,9 +161,9 @@ function load() {
 	f.addEventListener('load', function () {
 		if (frame !== f) return;
 		hello();
-		// If the player loads but never answers (a blocker, say), open anyway: Skip still brings the card.
+		// If the player loads but never answers (a blocker, say), show it anyway: Skip still brings the card.
 		clearTimeout(loadTimer);
-		loadTimer = setTimeout(function () { if (frame === f && !opened) openCurtains(); }, 6000);
+		loadTimer = setTimeout(function () { if (frame === f && !opened) showPlayer(); }, 6000);
 	});
 	tv.textContent = '';
 	tv.appendChild(f);
@@ -258,7 +199,7 @@ window.addEventListener('message', function (e) {
 		command('addEventListener', ['onStateChange']);
 		command('addEventListener', ['onError']);
 	}
-	if (d.event === 'onReady' || d.event === 'initialDelivery') { if (!opened) openCurtains(); }
+	if (d.event === 'onReady' || d.event === 'initialDelivery') { if (!opened) showPlayer(); }
 	else if (d.event === 'onStateChange') changed(d.info);
 	else if (d.event === 'infoDelivery' && d.info && typeof d.info.playerState === 'number') changed(d.info.playerState);
 	if (d.event === 'infoDelivery' && d.info && typeof d.info.currentTime === 'number' && isFinite(d.info.currentTime)) clock = { at: Math.max(0, d.info.currentTime), when: Date.now() };
@@ -267,13 +208,13 @@ window.addEventListener('message', function (e) {
 
 // YouTube's states: -1 not started, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued.
 function changed(state) {
-	if (!now || (now.phase !== 'playing' && now.phase !== 'curtains')) return;
+	if (!now || (now.phase !== 'playing' && now.phase !== 'loading')) return;
 	if (state === 1 && !playing) {
 		playing = true; started = true;
 		clearTimeout(tapTimer);
 		if (now.phase === 'playing') playit.hidden = true; // "Tap to play" is no longer needed
 		if (clock) clock.when = Date.now();
-		if (!opened) openCurtains();
+		if (!opened) showPlayer();
 		emit('qf:song', { song: now.song, state: 'playing' });
 	} else if (state === 2 && playing) {
 		if (clock) clock = { at: songTime(), when: Date.now() };
@@ -285,29 +226,30 @@ function changed(state) {
 	}
 }
 
-// The curtains open the moment the player is ready (brief 10b: the fixed 1.2 second wait is gone).
-function openCurtains() {
+// The player is ready: a quick fade from the reels to the video (brief 11b: no curtains), then it plays.
+function showPlayer() {
 	if (!now || opened) return;
 	opened = true;
 	clearTimeout(loadTimer);
 	now.phase = 'playing';
-	cWait.hidden = true;
-	cNote.hidden = true;
-	var still = !on('curtains') || reduced();
-	curtains.classList.add(still ? 'fade' : 'open');
+	cabinet.classList.add('staged');
+	if (winline) winline.classList.remove('show');
+	reels.setAttribute('aria-hidden', 'true');
+	stage.classList.remove('wait');
 	var hadFocus = document.activeElement, mine = now;
 	setTimeout(function () {
 		if (now !== mine || now.phase !== 'playing') return;
-		curtains.hidden = true; // gone, so nothing sits over the player
 		if (frame && (!hadFocus || hadFocus === document.body || stage.contains(hadFocus))) frame.focus();
 		// The player is in full view: now, and never before, the song is told to start. The pull was the press.
 		if (!mine.auto || started) return;
 		command('playVideo');
 		clearTimeout(tapTimer);
 		tapTimer = setTimeout(function () { if (now === mine && now.phase === 'playing' && !started) tapToPlay(); }, TAP_AFTER);
-	}, still ? FADE_MS : OPEN_MS);
-	speak('The curtains are open: ' + credit(now.song) + (now.auto ? '. It starts by itself.' : '. Press play on YouTube\'s player.') + ' Skip is free.');
+	}, FADE_MS);
+	speak((now.gift ? GIFT_WORDS + '. ' : '') + 'Now playing: ' + credit(now.song) + '. It starts by itself. Skip is free.');
 	emit('qf:song', { song: now.song, state: 'ready' });
+	// On a computer the card arrives in the right-hand column as the song starts, and stays there.
+	if (wide() && on('card')) dealCard(now.song, now.kind, false, now.gift);
 }
 
 // The browser held the song back: a key in the song bar, beside the player and never over it.
@@ -317,21 +259,13 @@ function tapToPlay() {
 	speak('The song has not started. Press Tap to play, or press play on YouTube\'s player.');
 }
 
+// The song would not play here: the credit comes back, and its card comes out all the same.
 function failed(code) {
 	if (!now || now.phase === 'card') return;
 	emit('qf:song', { song: now.song, state: 'failed', code: code });
-	if (frame) frame.remove();
-	frame = null; heard = false; opened = false; playing = false; started = false;
-	tv.textContent = '';
-	playit.hidden = true; playit.textContent = 'Play it';
-	clearTimers();
-	now.phase = 'curtains';
-	now.failed = true;
-	curtains.hidden = false;
-	curtains.className = 'curtains';
-	note('The Department could not get this one to play here. Spin again for free, or see its card.', 'See the card');
-	speak('The Department could not get this one to play here. Spin again for free, or see its card.');
-	cRespin.focus();
+	if (now.auto && !now.gift && QF.credits) QF.credits.add(1, 'failed');
+	QF.machine.say('The Department could not get this one to play here. Your credit is back, and here is its card.');
+	finish();
 }
 
 skipKey.addEventListener('click', function () {
@@ -340,83 +274,80 @@ skipKey.addEventListener('click', function () {
 	finish();
 });
 
-// The song ended or was skipped: the stage goes, and the card pops out.
+// The song ended or was skipped: the stage goes. On a phone the card comes up now; on a computer it is already in
+// its column (or goes there now, if the song never reached the screen).
 function finish() {
 	if (!now) return;
-	var song = now.song, kind = now.kind;
+	var song = now.song, kind = now.kind, gift = now.gift, had = shown && shown.song === song;
 	tearDown();
-	if (!on('card')) { now = null; QF.machine.pause(false); spinKey.focus(); return; }
-	dealCard(song, kind, false);
+	now = null;
+	if (!on('card')) { QF.machine.pause(false); spinKey.focus(); return; }
+	if (wide()) {
+		if (!had) dealCard(song, kind, false, gift);
+		QF.machine.pause(false);
+		spinKey.focus();
+		return;
+	}
+	dealCard(song, kind, false, gift);
 }
 
 /* ---------------------------------------------------------------- the card */
+// A real person sent it: anyone but the Department itself.
+function signedBy(song) { var by = String(song.by || '').trim(); return by && by !== 'The Department' ? by : ''; }
 function dealCard(song, kind, again, gift) {
-	var c = CARDS[song.genre] || CARDS.sun;
-	now = { song: song, kind: kind, phase: 'card', gift: !!gift };
-	QF.machine.pause(true);
-	$('card-num').textContent = c.num;
+	var c = CARDS[song.genre] || CARDS.sun, side = wide(), by = signedBy(song);
+	shown = { song: song, kind: kind, gift: !!gift };
+	if (!side) { now = { song: song, kind: kind, phase: 'card', gift: !!gift }; QF.machine.pause(true); }
 	$('card-use').setAttribute('href', '#s-' + song.genre);
 	$('card-back-use').setAttribute('href', kind === 'jackpot' ? '#s-gold' : '#s-' + song.genre);
 	$('card-name').textContent = c.name.toUpperCase();
-	$('card-jack').hidden = kind !== 'jackpot';
-	$('card-jack').textContent = 'JACKPOT: ' + jackName(song);
-	$('card-words').textContent = '“' + song.card + '”';
-	$('card-sig').textContent = 'Signed, ' + song.by;
-	$('card-credit').textContent = 'The song: ' + credit(song);
-	// Leg 7: a pearl under the sender's message, with Read further (pearl-show.js, once loaded).
-	var kp = $('card-pearl');
-	if (kp) { kp.hidden = true; if (QF.pearls && on('pearls')) QF.pearls.card(song); }
+	$('card-words').textContent = song.card;
+	$('card-sig').textContent = by ? 'Signed, ' + by : '';
+	$('card-sig').hidden = !by;
+	$('card-credit').textContent = credit(song);
 	tarot.className = 'tarot g-' + song.genre + (kind === 'jackpot' ? ' gold' : '');
 	help.hidden = !song.dark;
-	if (tag) { tag.hidden = !gift; tag.textContent = gift ? 'SOMEONE WON YOU THIS' : ''; }
+	if (tag) { tag.hidden = !gift; tag.textContent = gift ? GIFT_WORDS.toUpperCase() : ''; }
 	var canSpin = QF.machine.canSpin();
 	againKey.hidden = !canSpin;
-	keepKey.textContent = canSpin ? 'Keep the card' : 'Keep the card. The machine rests until 06:00 UK time.';
-	$('card-said').textContent = (gift ? 'Someone won you this. ' : again ? 'Your last card. ' : 'A card pops out. ') + c.name + '.' + (kind === 'jackpot' ? ' Jackpot: ' + jackName(song) + '.' : '') +
-		' ' + song.card + ' Signed, ' + song.by + '. The song: ' + credit(song) + '.' + (song.dark ? ' ' + HELP_WORDS : '');
-	QF.machine.say((gift ? 'Someone won you this: ' : again ? 'Your last card: ' : 'A card pops out: ') + c.name + '.');
+	keepKey.textContent = canSpin ? 'Close' : 'Close. The machine rests until 06:00 UK time.';
+	var said = (gift ? GIFT_WORDS + '. ' : again ? 'Your card. ' : 'Your card is out. ') + c.name + '.' + (kind === 'jackpot' ? ' Jackpot: ' + jackName(song) + '.' : '') +
+		' ' + song.card + (by ? ' Signed, ' + by + '.' : '') + ' The song: ' + credit(song) + '.' + (song.dark ? ' ' + HELP_WORDS : '') + ' It is kept in your deck.';
+	$('card-said').textContent = said;
 
+	deal.classList.toggle('side', side);
+	if (side && spot && deal.parentNode !== spot) spot.appendChild(deal);
+	if (!side && deal.parentNode !== document.body) document.body.appendChild(deal);
+	if (empty) empty.hidden = true;
+	if (side) { dealbox.removeAttribute('aria-modal'); dealbox.setAttribute('role', 'region'); }
+	else { dealbox.setAttribute('aria-modal', 'true'); dealbox.setAttribute('role', 'dialog'); }
 	deal.hidden = false;
-	deal.classList.remove('in');
+	deal.classList.remove('in', 'going');
 	requestAnimationFrame(function () { requestAnimationFrame(function () { deal.classList.add('in'); }); });
 	flip.style.transform = '';
-	if (reduced() || (again && !gift)) {
-		tarot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced() ? 350 : 450, easing: 'ease' });
-	} else {
-		tarot.animate([
-			{ transform: 'translateY(70px) scale(.5) rotate(-1.5deg)', opacity: 0 },
-			{ transform: 'translateY(-6px) scale(1.02) rotate(-1.5deg)', opacity: 1, offset: 0.7 },
-			{ transform: TILT, opacity: 1 }
-		], { duration: 650, easing: 'cubic-bezier(.3,.9,.4,1)' });
-		if (on('card_flip')) {
-			flip.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 1100, delay: 600, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'backwards' });
-		}
+	// Plain and still (brief 11b): the card fades in, and a fresh win turns over once. No tilt, no glow.
+	tarot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease' });
+	if (!again && !reduced() && on('card_flip')) {
+		flip.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], { duration: 900, delay: 250, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'backwards' });
 	}
-	dealbox.focus();
+	if (side) speak(said); // it does not take the focus on a computer: the song and SPIN keep it
+	else { QF.machine.say((gift ? GIFT_WORDS + ': ' : again ? 'Your card: ' : 'Your card is out: ') + c.name + '.'); dealbox.focus(); }
 	emit('qf:card', { song: song, kind: kind, again: !!again, gift: !!gift });
 }
 
+// A phone's card closes with one tap. On a computer the card stays in its column until the next one.
 function closeCard(then) {
 	if (!now || now.phase !== 'card' || deal.classList.contains('going')) return;
 	deal.classList.add('going');
 	deal.classList.remove('in');
-	// Leg 4: the card turns to dust (life.js, from Fly By Words' exits/dust.js). Under Less motion, or if the dust is
-	// switched off, there is none, and the card fades down to the foot as before.
-	var gone = QF.life && QF.life.dust ? QF.life.dust(tarot) : null, a = null;
-	if (!gone) {
-		a = tarot.animate([{ opacity: 1, transform: TILT }, { opacity: 0, transform: reduced() ? TILT : 'translateY(60px) scale(.55) rotate(-1.5deg)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
-		gone = a.finished;
-	}
-	gone.then(function () {
-		if (a) a.cancel();
+	var a = tarot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease-in', fill: 'forwards' });
+	a.finished.then(function () {
+		a.cancel();
 		deal.hidden = true;
-		tarot.style.opacity = '';
-		tarot.style.transition = '';
 		deal.classList.remove('going');
 		now = null;
 		QF.machine.pause(false);
 		if (then === 'spin') { spinKey.focus(); QF.machine.spin(); }
-		else if (lastKey && !lastKey.disabled) lastKey.focus();
 		else spinKey.focus();
 	});
 }
@@ -425,9 +356,9 @@ againKey.addEventListener('click', function () { closeCard('spin'); });
 keepKey.addEventListener('click', function () { closeCard(); });
 deal.querySelector('.dealshade').addEventListener('click', function () { closeCard(); });
 
-// Escape closes the card; Tab stays inside it while it is out.
+// Escape closes a phone's card; Tab stays inside it while it is out. The card in the column is part of the page.
 document.addEventListener('keydown', function (e) {
-	if (deal.hidden) return;
+	if (deal.hidden || deal.classList.contains('side')) return;
 	if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeCard(); return; }
 	if (e.key !== 'Tab') return;
 	var keys = Array.prototype.filter.call(dealbox.querySelectorAll('button, a[href]'), function (k) { return !k.hidden && k.offsetParent !== null; });
@@ -437,22 +368,38 @@ document.addEventListener('keydown', function (e) {
 	else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
 });
 
-// The last card, peeking at the foot: a tap opens it again.
-if (lastKey) lastKey.addEventListener('click', function () {
-	if (now || QF.machine.isBusy() || !on('card')) return;
+// The last card at the foot (a phone): a tap opens it again.
+function lastAgain() {
 	var l = QF.machine.last();
 	if (l && l.song) dealCard(l.song, l.kind, true);
+}
+if (lastKey) lastKey.addEventListener('click', function () {
+	if ((now && !wide()) || QF.machine.isBusy() || !on('card')) return;
+	lastAgain();
 });
+// The screen changed shape (a window resized, a tablet turned): the card moves to where it belongs.
+function reshape() {
+	if (now && now.phase === 'card' && wide()) { now = null; QF.machine.pause(false); }
+	if (shown && !deal.hidden && wide() !== deal.classList.contains('side')) {
+		if (wide()) dealCard(shown.song, shown.kind, true, shown.gift);
+		else { deal.hidden = true; }
+	}
+}
+if (mq) { if (mq.addEventListener) mq.addEventListener('change', reshape); else if (mq.addListener) mq.addListener(reshape); }
+// On a computer the column shows your last card from the start, once the door is open.
+function firstCard() { if (wide() && on('card') && !shown && !now) lastAgain(); }
+if (document.documentElement.classList.contains('door-open')) setTimeout(firstCard, 600);
+else document.addEventListener('qf:door', function () { setTimeout(firstCard, 600); }, { once: true });
 
-// For leg 6 (crowd.js): what is on the screen, the player's clock, and a card dealt from a shared link.
+// For crowd.js, return.js and deck.js: what is on the screen, the player's clock, a card to show, a friend's song.
 QF.player = {
 	song: function () { return now ? now.song : null; },
 	phase: function () { return now ? now.phase : ''; },
 	time: songTime,
-	isGift: function () { return !!(now && now.gift); },
-	// Brief 07b: SPIN while a song has the screen. The machine asks whether the curtains hold a note that offers a free
-	// spin (a Dark song's note, or a song that would not play), then tells the song to leave. No card pops out.
-	noteUp: function () { return !!(now && now.phase === 'curtains' && !cNote.hidden); },
+	isGift: function () { return !!(shown && shown.gift); },
+	card: function () { return shown && !deal.hidden ? shown.song : null; },
+	wide: wide,
+	// Brief 07b: SPIN while a song has the screen. The machine tells the song to leave. On a phone no card pops out.
 	leave: function () {
 		if (!now || now.phase === 'card') return false;
 		emit('qf:song', { song: now.song, state: 'skipped' });
@@ -462,9 +409,28 @@ QF.player = {
 		return true;
 	},
 	deal: function (song, kind, o) {
-		if (!song || now || QF.machine.isBusy() || !on('card')) return false;
-		// leg 8: { again: true } opens a card from the deck as "your card", without stamping the set again
+		if (!song || QF.machine.isBusy() || !on('card')) return false;
+		if (now && !wide()) return false;
+		// { again: true } opens a card from the deck as "your card", without stamping the set again
 		dealCard(song, kind || 'genre', !!(o && (o.gift || o.again)), !!(o && o.gift));
+		return true;
+	},
+	// A SHARED SONG (brief 11b): "Someone won this and thought of you". pressed: the visitor has just pressed the 18+
+	// door's own key, and that press starts it. Otherwise it waits for one "Play it" key. Never by itself.
+	gift: function (song, pressed) {
+		if (!song || now || QF.machine.isBusy() || !on('player')) return false;
+		tearDown();
+		now = { song: song, kind: 'genre', phase: 'waiting', auto: !!pressed, gift: true };
+		QF.machine.pause(true);
+		cabinet.classList.add('songon');
+		songbar.hidden = false;
+		skipKey.hidden = false;
+		songname.textContent = GIFT_WORDS + ': ' + credit(song);
+		QF.machine.say(GIFT_WORDS + ': ' + credit(song) + '.' + (pressed ? '' : ' Press Play it.'));
+		if (pressed) { timer = setTimeout(openStage, SETTLE); return true; }
+		playit.textContent = 'Play it';
+		playit.hidden = false;
+		playit.focus();
 		return true;
 	}
 };

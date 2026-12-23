@@ -83,8 +83,9 @@ def draw(face):
     tx = 245
     d.text((tx, 40), 'THE DEPARTMENT OF QRIOUS THREADS', font=font(13), fill=AMBER, anchor='lt')
     d.text((tx, 64), 'QRIOUS FRUITY', font=font(46), fill=PINK, anchor='lt', stroke_width=2, stroke_fill=PINK_DEEP)
-    d.text((tx, 134), 'Someone won you a song:', font=font(22), fill=CREAM, anchor='lt')
-    d.text((tx, 164), name + '. ' + mood.capitalize() + '.', font=font(24), fill=glow, anchor='lt')
+    d.text((tx, 126), 'Someone won this', font=font(20), fill=CREAM, anchor='lt')
+    d.text((tx, 148), 'and thought of you:', font=font(20), fill=CREAM, anchor='lt')
+    d.text((tx, 178), name + '. ' + mood.capitalize() + '.', font=font(24), fill=glow, anchor='lt')
     d.text((tx, 214), 'A fruit machine that pays out', font=font(16), fill=DIM, anchor='lt')
     d.text((tx, 236), 'in songs, never money. 18+.', font=font(16), fill=DIM, anchor='lt')
     d.text((tx, 264), 'qriousfruity.com', font=font(18), fill=AMBER, anchor='lt')

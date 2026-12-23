@@ -434,6 +434,57 @@ out.push('- Leg 7 (card 6): ' + card6.crisis.length + ' more danger messages get
 out.push('- ' + pearls.length + ' pearls, ' + pearlTitles.length + ' book titles, ' + nuggets.length + ' nuggets and ' + notes.length + ' sealed spin notes pass, with no rude word.');
 out.push('- Relay 2: ' + themeWords.length + ' theme words (names, banners, small print, jackpots, reel names, ticker lines, odds tiles) and ' + themeMessages.length + ' theme card messages pass, with no rude word. The usual mix plays no theme\'s song and no STRONG one.');
 out.push('- Relay 2, leg 3: ' + (themeFacts.desk || 0) + ' checks on what the desk sends the machine: the page reads Clive\'s words through the gate again, a binned song leaves, a STRONG song waits for its advisory, a theme switched off cannot be opened.');
+// ADDED by brief 11b (Clive, 23 Dec 2026): THE ODDS. public/odds.js chooses every result, and here it is pulled 10,000
+// times with a fixed sequence of numbers (so the answer is the same on every run). "Test 10,000 pulls: about 1 win in
+// 2, never 4 misses in a row." Also: the jackpot near 1 pull in 40; EVERY LOSING LINE IS THREE DIFFERENT CARDS WITH NO
+// WILD AND NO GOLD; a held reel chooses the card of the next win and never its chance; a free spin always wins.
+{
+  const box = {};
+  new Function('window', fs.readFileSync(require('path').join(__dirname, '..', '..', 'public', 'odds.js'), 'utf8'))(box);
+  const O = box.QF_ODDS, CARDS5 = ['sun', 'star', 'moon', 'lovers', 'strength'];
+  let seed = 20261223;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const isMiss = (f) => f.length === 3 && new Set(f).size === 3 && f.every((c) => CARDS5.indexOf(c) > -1);
+  const isWin = (f) => { if (f.every((c) => c === 'gold')) return true; const named = f.filter((c) => c !== 'wild'); return f.length === 3 && named.length > 0 && named.every((c) => c === named[0] && CARDS5.indexOf(c) > -1); };
+  if (!O || !O.draw) fail('public/odds.js has lost QF_ODDS.draw: nothing could choose a pull.');
+  else {
+    const N = 10000;
+    let misses = 0, wins = 0, jack = 0, longest = 0, badMiss = 0, badWin = 0, rescue = 0, lost = 0;
+    for (let i = 0; i < N; i++) {
+      const d = O.draw({ misses }, rnd);
+      if (d.win) { wins++; misses = 0; if (d.kind === 'jackpot') jack++; if (!isWin(d.faces)) badWin++; }
+      else { lost++; misses++; longest = Math.max(longest, misses); if (!isMiss(d.faces)) badMiss++; if (d.rescue) rescue++; }
+    }
+    if (wins / N < 0.47 || wins / N > 0.52) fail('10,000 pulls: ' + wins + ' wins. It should be about 1 win in 2.');
+    if (longest > 3) fail('10,000 pulls: ' + longest + ' misses in a row. There must never be 4.');
+    if (jack / N < 1 / 55 || jack / N > 1 / 30) fail('10,000 pulls: ' + jack + ' jackpots. It should be about 1 pull in 40.');
+    if (badMiss) fail(badMiss + ' losing lines were not three different cards with no wild and no gold (a near miss).');
+    if (badWin) fail(badWin + ' winning lines were not a winning line.');
+    if (rescue / lost < 0.2 || rescue / lost > 0.3) fail('The nudge lit on ' + rescue + ' of ' + lost + ' misses. It should be about 1 miss in 4.');
+    // the chance at each step, 20,000 pulls each
+    const want = [0.4, 0.5, 0.6, 1], got = [];
+    for (let m = 0; m < 4; m++) { let w = 0; for (let i = 0; i < 20000; i++) if (O.draw({ misses: m }, rnd).win) w++; got.push(w / 20000); if (Math.abs(w / 20000 - want[m]) > 0.02) fail('After ' + m + ' misses the chance of a win was ' + (w / 200).toFixed(1) + '%, not ' + want[m] * 100 + '%.'); }
+    // a held reel: the same chance, the next win is its card, and it keeps its card on a miss
+    let hm = 0, hw = 0, hbad = 0, hold = -1, wish = '';
+    for (let i = 0; i < N; i++) {
+      const d = O.draw({ misses: hm, hold, wish }, rnd);
+      if (hold >= 0 && d.faces[hold] !== wish) hbad++;
+      if (d.win) { hw++; hm = 0; if (hold >= 0 && (d.kind !== 'genre' || d.genre !== wish)) hbad++; if (!isWin(d.faces)) hbad++; hold = -1; wish = ''; }
+      else { hm++; if (!isMiss(d.faces) || hm > 3) hbad++; if (hold < 0) { hold = i % 3; wish = d.faces[hold]; } }
+    }
+    if (hbad) fail('With a reel held, ' + hbad + ' pulls broke the promise (the next win is that card, the chance is the same, a miss is three different cards).');
+    if (hw / N < 0.47 || hw / N > 0.52) fail('With a reel held there were ' + hw + ' wins in 10,000: holding must not change the chance.');
+    // a free spin always wins; the Daily Draw lands on its card; the set of five's gift is the jackpot
+    let fbad = 0;
+    for (let i = 0; i < 2000; i++) {
+      const a = O.draw({ misses: i % 4, sure: true }, rnd), b = O.draw({ misses: 0, genre: CARDS5[i % 5] }, rnd), c = O.draw({ misses: 0, jackpot: true }, rnd);
+      if (!a.win || !isWin(a.faces) || !b.win || b.genre !== CARDS5[i % 5] || !isWin(b.faces) || c.kind !== 'jackpot') fbad++;
+    }
+    if (fbad) fail(fbad + ' free spins did not win as promised.');
+    out.push('- Brief 11b, the odds (' + N.toLocaleString('en-GB') + ' pulls with a fixed sequence): ' + wins + ' wins, which is 1 in ' + (N / wins).toFixed(2) + '; the longest run of misses was ' + longest + ' (never 4); ' + jack + ' jackpots, which is 1 pull in ' + Math.round(N / jack) + '; every one of the ' + lost + ' losing lines was three different cards with no wild and no gold; the nudge lit on 1 miss in ' + (lost / rescue).toFixed(1) + '. The chance of a win measured ' + got.map((g) => Math.round(g * 100) + '%').join(', ') + ' after 0, 1, 2 and 3 misses. With a reel held: ' + hw + ' wins in ' + N.toLocaleString('en-GB') + ', every one on the held card. Free spins always won.');
+  }
+}
+
 const resultText = out.join('\n') + '\n';
 
 if (writeResults) { fs.writeFileSync(RESULTS, resultText); console.log('Written: tools/GATE-RESULTS.md'); }

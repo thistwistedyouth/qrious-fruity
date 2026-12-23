@@ -9,7 +9,7 @@
 og/            # the five preview pictures: fetched by social sites, never by the machine
 won/           # the five share pages: opened from a shared link, then they hand on to the machine
 keepsake.js    # the picture maker: fetched when Share picture or the certificate is pressed
-pearls.js      # the pearls (leg 7): fetched by life.js after the first pull (qf:spin), first shown on the curtains that pull brings down
+pearls.js      # the pearls (leg 7): fetched by life.js after the first pull (qf:spin), first shown on the glass and in the advisory display
 pearl-show.js  # what shows the pearls (leg 7): fetched right after pearls.js, so also only after the first pull
 deck.js        # the deck and the sealed spin panel (leg 8): fetched by return.js only when #deck or #gift is opened (a press on DECK, Send a spin, or a link in How it works)
 
@@ -17,16 +17,12 @@ deck.js        # the deck and the sealed spin panel (leg 8): fetched by return.j
 send-panel.js   # the send-in panel and its show: fetched by send.js when Send a song in is opened (#send). The gate and the three safety cards are NOT here: they are first load.
 send-panel.css  # the show's styles: fetched with send-panel.js
 pearls.css      # the pearls' styles: fetched by life.js with pearls.js, after the first pull
-fx/backdrop-lasers.js      # The Star's back panel: fetched by life.js at the first pull (qf:spin), with the nine below
+fx/backdrop-lasers.js      # The Star's back panel: fetched by life.js at the first pull (qf:spin), with the four below
 fx/backdrop-night.js       # The Moon's back panel
 fx/backdrop-glass.js       # The Lovers' back panel
 fx/backdrop-lissajous.js   # Strength's back panel
 fx/mangle-kaleidoscope.js  # Strength's kaleidoscope
-fx/words-neon.js           # the card's words in neon: first needed when a card is dealt
 fx/exit-stars.js           # the star burst on a win
-fx/exit-dust.js            # the card turning to dust when it is closed
-fx/fx-confetti.js          # a hot moment's confetti (crowd.js), during a song
-fx/fx-hearts.js            # a like's hearts (crowd.js), on a card
 # Honest edges: before the first pull, attract mode shows only the back panels already here (the paint swirl).
 # A card opened before any pull (a shared song arriving, or the last card from the foot) fetches the ten pieces then;
 # for a shared song that is as the page opens, for that one kind of visit.

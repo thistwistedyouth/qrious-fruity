@@ -12,7 +12,7 @@ What Clive said (7 Dec 2026, typos corrected):
 - "People can submit videos for review, like on qrioustherapy.com, and share the prize they won."
 
 ## 2. The promise (it cannot take anything)
-- Credits are earned, never bought. Nothing it pays out is worth money. Every spin wins a song.
+- Credits are earned, never bought. Nothing it pays out is worth money. A pull must land a winning line to win a song (CHANGED by Clive, 23 Dec 2026, brief `docs/steps/11b-clives-twelve-changes.md`: it was "every spin wins a song"); a miss gives its credit back and a win is certain within four pulls.
 - No staged near misses. The reels land fairly: the result is chosen first, honestly at random, and the reels show it.
 - When credits run out the machine rests, with a Department notice, and wakes at dawn or when a friend arrives through your link.
 - The "gamble responsibly" line becomes a Department advisory, and the footer carries a small real link to a gambling support service (GamCare, gamcare.org.uk) because the machine borrows the look of gambling.
@@ -40,7 +40,7 @@ On a phone held upright the cabinet fills the screen and the lever becomes the S
 | Strength | Fight | red and amber | a kaleidoscope (`chaos-kaleido.js` or `mangle-kaleidoscope.js` over `backdrop-lissajous.js`) |
 | Wild | any | rainbow | the genre of the other two reels |
 
-How a spin pays: three the same plays that genre. Two the same plus a wild plays that genre. Anything else plays a WILDCARD song from any genre. Every spin wins.
+How a spin pays: three the same plays that genre. Two the same plus a wild plays that genre. Anything else is a miss: three different cards, the credit back (CHANGED by Clive, 23 Dec 2026, brief 11b: it used to play a wildcard song, and every spin won).
 
 THE JACKPOT, about one spin in forty: three gold Ren symbols. It plays a Ren song from the jackpot pool, with the full show. The label says "JACKPOT: a Ren song", which is fact. Clive's own wording was "powered by Ren"; that waits until Ren's team says yes (Clive's question at the stop).
 

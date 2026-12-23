@@ -500,7 +500,6 @@ document.addEventListener('qf:card', function (e) {
 	if (d.song && d.song.dark && !d.again) afterDark = true;
 	if (!d.again && !d.gift) dealtNow = true;
 	setTimeout(update, 0); // after crowd.js has stamped the set
-	cardWords(d);
 });
 
 /* ---------------------------------------------------------------- attract mode (PLAN section 11) */
@@ -576,152 +575,14 @@ function burst() {
 	});
 }
 
-/* ---------------------------------------------------------------- the card's words in neon (PLAN section 5) */
-// words-neon.js from Fly By Words: the sender's message as tube lettering in a small neon sign set into the card, each word
-// lighting up in turn as the card turns over ("Light up as sung"), in the card's own colour. The words stay in the page for
-// screen readers; the sign is drawn over the same place. Under Less motion every word is lit at once. If the message would
-// come out smaller than 10.5 px, the plain words stay instead.
-var CARD_COLOUR = { sun: '#ffb84d', star: '#7fd8ef', moon: '#c9d1ff', lovers: '#ff8fbf', strength: '#ff8a70', jackpot: '#e5b93c' };
-var neon = { c: null, job: null, g: null, colour: '#ffffff' };
-var FACE = 'ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", Verdana, sans-serif';
-// the size the sign will give the words (the same fitting as words-neon.js), to keep them readable
-function neonSize(x, text, bw, bh) {
-	var fs = U.clamp(Math.min(bw * 0.17, bh * 0.44), 12, 150);
-	for (var tries = 0; tries < 12; tries++) {
-		x.font = '700 ' + fs.toFixed(2) + 'px ' + FACE;
-		var words = text.split(' '), rows = 1, row = '';
-		for (var i = 0; i < words.length; i++) {
-			var tr = row ? row + ' ' + words[i] : words[i];
-			if (row && x.measureText(tr).width > bw) { rows++; row = words[i]; } else row = tr;
-		}
-		if (rows * fs * 1.3 <= bh || fs <= 12) break;
-		fs = Math.max(12, fs * 0.86);
-	}
-	return fs;
-}
-function stopNeon() {
-	if (neon.job) neon.job.dead = true;
-	neon.job = null;
-	var w = $('card-words');
-	if (w) w.classList.remove('neoned');
-	if (neon.c) neon.c.hidden = true;
-}
-function cardWords(d) {
-	stopNeon();
-	var front = $('card-front'), words = $('card-words'), NEON = LVM.pieces.words && LVM.pieces.words.neon;
-	if (!NEON && on('card_words') && d.song && !d.retry) {
-		// A card opened before any pull (a shared song, the last card): the sign is fetched now and lights when it lands.
-		loadPieces().then(function () { if (QF.player && QF.player.phase() === 'card' && QF.player.song() === d.song) cardWords({ song: d.song, kind: d.kind, again: true, retry: true }); });
-		return;
-	}
-	if (!NEON || !on('card_words') || !front || !words || !d.song) return;
-	var text = String(d.song.card || '').trim();
-	if (!text) return;
-	if (!neon.c) { neon.c = document.createElement('canvas'); neon.c.className = 'neonc'; neon.c.setAttribute('aria-hidden', 'true'); front.appendChild(neon.c); }
-	var c = neon.c;
-	words.classList.add('neoned');
-	var W = words.offsetWidth, H = words.offsetHeight, cw = W / 0.92, ch = H / 0.84;
-	c.style.width = cw + 'px'; c.style.height = ch + 'px';
-	c.style.left = (words.offsetLeft - (cw - W) / 2) + 'px'; c.style.top = (words.offsetTop - (ch - H) / 2) + 'px';
-	var w = c.width = Math.round(cw * DPR), h = c.height = Math.round(ch * DPR), x = c.getContext('2d');
-	var ow = w * 0.92, oh = h * 0.84, pad = Math.min(ow, oh) * 0.14;
-	if (neonSize(x, text, ow - 2 * pad, oh - 2 * pad) / DPR < 10.5) { words.classList.remove('neoned'); return; }
-	c.hidden = false;
-	var lag = still() || d.again ? 0.15 : 1.2, n = LVM.wordsOf(text).length, step = Math.min(0.16, 2.6 / Math.max(1, n)), t0 = T + lag;
-	var g = { texts: [text], marks: [LVM.wordsOf(text).map(function (wd, i) { return t0 + 0.45 + i * step; })], start: t0 };
-	var colour = CARD_COLOUR[d.kind === 'jackpot' ? 'jackpot' : d.song.genre] || '#ffffff';
-	var o = { colour: 'Pink', frame: 'Rounded', sing: 'Brighten' };
-	neon.job = job(function (t) {
-		x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
-		// the dark glass behind the sign (the same rounded shape as its frame), so the tubes read on the cream card
-		var a = ease((t - t0) / 0.5), r = Math.min(ow, oh) * 0.2, X = (w - ow) / 2, Y = h / 2 - oh / 2;
-		if (a <= 0) return;
-		x.globalAlpha = a; x.fillStyle = '#140c2a';
-		x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + ow, Y, X + ow, Y + oh, r); x.arcTo(X + ow, Y + oh, X, Y + oh, r); x.arcTo(X, Y + oh, X, Y, r); x.arcTo(X, Y, X + ow, Y, r); x.closePath(); x.fill();
-		x.globalAlpha = 1;
-		try { NEON.draw.call({}, x, w, h, { t: t, reduce: still(), band: true, drive: 0.5, dpr: 1, group: { cur: g, prev: null } }, o, { colour: colour }); } catch (e) { stopNeon(); }
-	}, still() ? 4 : 30);
-}
-
-/* ---------------------------------------------------------------- the card's dust exit (PLAN section 5) */
-// exits/dust.js from Fly By Words: the card crumbles into grains from the left and a breeze carries them off to the right
-// and up. The grains are pieces of a picture of the card drawn here in code. player.js asks for it when the card is closed;
-// under Less motion, or with the switch off, it answers null and the card fades as before.
-function wrapText(x, text, maxW) {
-	var out = [], row = '';
-	String(text || '').split(/\s+/).forEach(function (wd) { var tr = row ? row + ' ' + wd : wd; if (row && x.measureText(tr).width > maxW) { out.push(row); row = wd; } else row = tr; });
-	if (row) out.push(row);
-	return out;
-}
-function cardPicture(tarot, d) {
-	var front = $('card-front'), W = tarot.offsetWidth, H = tarot.offsetHeight, R = 6, PW = W + 2 * R, PH = H + 2 * R;
-	var SW = PW * 1.6, SH = PH * 1.35, top = SH - PH;
-	var c = document.createElement('canvas');
-	c.width = Math.round(SW * d); c.height = Math.round(SH * d);
-	var x = c.getContext('2d'), gold = tarot.classList.contains('gold') ? '#e5b93c' : '#c9a24a';
-	x.scale(d, d); x.translate(0, top);
-	function rr(X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
-	rr(0, 0, PW, PH, 18); x.fillStyle = gold; x.fill();
-	rr(1, 1, PW - 2, PH - 2, 17); x.fillStyle = '#1a1640'; x.fill();
-	var g = x.createLinearGradient(0, R, 0, R + H); g.addColorStop(0, '#fbf3e2'); g.addColorStop(1, '#efe1c4');
-	rr(R, R, W, H, 14); x.fillStyle = g; x.fill(); x.lineWidth = 2; x.strokeStyle = gold; x.stroke();
-	x.translate(R, R);
-	x.textAlign = 'center'; x.textBaseline = 'top';
-	var fr = front.getBoundingClientRect();
-	Array.prototype.forEach.call(front.children, function (el) {
-		if (el.tagName.toLowerCase() === 'svg') {
-			// an SVG has no offset box: its place is read from the screen (the card's small tilt makes this a pixel or two out)
-			var q = el.getBoundingClientRect(), face = ($('card-use').getAttribute('href') || '').replace('#s-', ''), img = symbol(face, SYM_COLOURS[face] || '#2a2140');
-			if (img.ready) x.drawImage(img, q.left - fr.left, q.top - fr.top, q.width, q.height);
-			return;
-		}
-		if (el.hidden || !el.offsetHeight) return;
-		var L = el.offsetLeft, Tp = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight, cs = getComputedStyle(el);
-		if (el === neon.c) { x.drawImage(el, L, Tp, w, h); return; }
-		if (el.classList.contains('neoned')) return;
-		x.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-		x.fillStyle = cs.color;
-		var lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
-		wrapText(x, el.textContent, w + 2).forEach(function (line, i) { x.fillText(line, L + w / 2, Tp + i * lh + (lh - parseFloat(cs.fontSize)) / 2); });
-	});
-	return { c: c, PW: PW, PH: PH, SW: SW, SH: SH, top: top };
-}
-function dust(tarot) {
-	var DUST = LVM.inPairs && LVM.inPairs.dust;   // fetched at the first pull; not here yet means the card fades instead
-	if (!DUST || !on('card_dust') || still() || !tarot || !tarot.offsetWidth) return null;
-	var d = Math.min(DPR, 2), pic;
-	try { pic = cardPicture(tarot, d); } catch (e) { return null; }
-	var r = tarot.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-	var c = document.createElement('canvas');
-	c.className = 'dustc'; c.setAttribute('aria-hidden', 'true');
-	c.width = pic.c.width; c.height = pic.c.height;
-	c.style.width = pic.SW + 'px'; c.style.height = pic.SH + 'px';
-	c.style.left = (cx - pic.PW / 2) + 'px'; c.style.top = (cy - pic.PH / 2 - pic.top) + 'px';
-	c.style.transformOrigin = (pic.PW / 2) + 'px ' + (pic.top + pic.PH / 2) + 'px';
-	document.body.appendChild(c);
-	var x = c.getContext('2d'), w = c.width, h = c.height;
-	DUST.exit(x, w, h, 0, null, pic.c);
-	tarot.style.transition = 'opacity .3s ease';
-	tarot.style.opacity = '0';
-	return new Promise(function (done) {
-		var t0 = -1, LEN = 0.95;
-		var j = job(function (t) {
-			if (t0 < 0) t0 = t;
-			var k = (t - t0) / LEN;
-			if (k >= 1) { j.dead = true; c.remove(); stopNeon(); done(); return; }
-			x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
-			try { DUST.exit(x, w, h, k, null, pic.c); } catch (e) { j.dead = true; c.remove(); done(); }
-		});
-		// if the page is hidden mid-way, the loop stops: the card still goes
-		setTimeout(function () { if (!j.dead) { j.dead = true; c.remove(); stopNeon(); done(); } }, 2500);
-	});
-}
+/* The card's neon sign and its dust exit were taken out by brief 11b (Clive, 23 Dec 2026: "they make it blurry").
+   The card is plain and sharp now. The old code is in retired/2026-12-23-the-twelve-changes/life.js. */
 
 /* ---------------------------------------------------------------- the pieces that arrive at the first pull (relay 2, leg 1) */
 // Ten Fly By Words pieces are first needed by a win, so they are fetched when the reels first turn, not when the page
 // opens (tools/late-load.txt): four back panels and the kaleidoscope, the neon words, the star burst, the dust, and the
 // confetti and hearts of crowd.js. Each registers itself with LVM as it lands; anything asked for before then is skipped.
-var PIECES = ['backdrop-lasers', 'backdrop-night', 'backdrop-glass', 'backdrop-lissajous', 'mangle-kaleidoscope', 'words-neon', 'exit-stars', 'exit-dust', 'fx-confetti', 'fx-hearts'];
+var PIECES = ['backdrop-lasers', 'backdrop-night', 'backdrop-glass', 'backdrop-lissajous', 'mangle-kaleidoscope', 'exit-stars'];
 var piecesAsked = null;
 function loadPieces() {
 	if (piecesAsked) return piecesAsked;
@@ -739,18 +600,15 @@ function loadPieces() {
 /* ---------------------------------------------------------------- switch it on */
 QF.life = {
 	pieces: loadPieces,
-	dust: dust,
 	mood: function () { return mood; },
 	look: function () { return cur; },
 	beat: function () { return { on: beat.on, bpm: beat.bpm, period: beat.on ? beatPeriod(beat.bpm) : 4 }; },
 	attract: function () { return attract; },
 	clock: function () { return T; },
-	stopWords: stopNeon,
 	ticker: setTicker,
 	still: still,
 	pearlsInSongs: pearlsInSongs
 };
-document.addEventListener('qf:spin', stopNeon);
 
 /* ---------------------------------------------------------------- the pearls (leg 7, PLAN section 17) */
 // The pearls and the script that shows them are fetched only after the first pull (tools/late-load.txt): they are first

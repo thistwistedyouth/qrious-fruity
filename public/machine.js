@@ -2,15 +2,18 @@
    The reels, the lever, the keys, credits on the device, the 18+ door, and the win said out loud.
 
    THE PROMISE (PLAN section 2): the result is chosen FIRST, fairly at random, and the reels only show it.
-   Every spin wins a song. The gold record appears only in a jackpot, never just off the line, and a
-   wildcard always shows three different symbols. Nothing is arranged to tease.
+   WINNING LINES (brief 11b, Clive, 23 Dec 2026): a pull must land a winning line to win a song. The odds are in
+   public/odds.js: 40% on the first pull, 50% after one miss, 60% after two, certain after three. A miss is always
+   three different cards, no wild and no gold, above and below the line too: never a near miss. A miss gives its
+   credit back. The gold record appears only in a jackpot. Nothing is arranged to tease.
    Nothing flashes: every change takes 300 ms or more, and under Less motion the reels fade instead of spin.
 
    For later legs, events on document (detail in brackets):
      qf:door     the door opened
      qf:spin     the reels started (held: which reels were held, free: a free spin)
      qf:land     one reel landed (reel: 0, 1 or 2, face)
-     qf:win      the reels settled, or a nudge changed the line (out, song, nudged)
+     qf:win      the reels settled on a winning line, or the nudge rescued a miss (out, song, nudged)
+     qf:miss     the reels settled on a losing line (out, misses: how many in a row, 1 to 3)
      qf:credits  the credits changed (credits, change, why)
      qf:rest     the credits are out and someone tried to spin
    And window.QF: QF.machine.spin({ free: true }) (leg 6: { free: true, jackpot: true } is the set of five's gift), QF.machine.pause(on), QF.machine.last(), QF.credits.add(n, why),
@@ -53,49 +56,28 @@ function shuffled(list) {
 	return a;
 }
 
-/* ---------------------------------------------------------------- the odds, chosen first */
-var ODDS = { jackpot: 1 / 40, genre: 0.70, zero: 1 / 150, lit: 1 / 4 };
+/* ---------------------------------------------------------------- the odds, chosen first (public/odds.js) */
+var O = window.QF_ODDS, ODDS = { win: O.win, jackpot: O.jackpot, rescue: O.rescue };
 var tilt = null; // leg 8: the cards that fit who the spin is for (return.js), or null
+// How many misses in a row (0 to 3), kept on the device so closing the page never loses a win that was coming.
+function misses() { return Math.max(0, Math.min(3, Math.floor(state.miss) || 0)); }
 
-function choose(held) {
-	var faces;
-	if (held && held.some(Boolean)) {
-		// A held reel keeps its symbol; the others draw fresh, each fairly from the six.
-		faces = held.map(function (f) { return f || pick(FILLER); });
-		return judge(faces);
-	}
-	var r = rand();
-	if (r < ODDS.jackpot) {
-		faces = ['gold', 'gold', 'gold'];
-	} else if (r < ODDS.jackpot + ODDS.genre) {
-		// Leg 8, spin for someone: half the card wins come from the cards that fit (said on the FOR key). Still chosen first, fairly.
-		var g = tilt && tilt.length && rand() < 0.5 ? pick(tilt) : pick(TAROT), r2 = rand(), at = Math.floor(rand() * 3);
-		if (r2 < 0.6) faces = [g, g, g];
-		else if (r2 < 0.9) { faces = [g, g, g]; faces[at] = 'wild'; }
-		else { faces = ['wild', 'wild', 'wild']; faces[at] = g; }
-	} else {
-		faces = shuffled(FILLER).slice(0, 3); // three different: a wildcard
-		if (rand() < ODDS.zero / (1 - ODDS.jackpot - ODDS.genre)) faces[Math.floor(rand() * 3)] = 'zero';
-	}
-	return judge(faces);
-}
-
-// How a line pays (PLAN section 4). Every line pays something.
+// What a line is. Three the same (wilds stand in for any card) is a win; three gold is the jackpot; anything else is a miss.
 function judge(faces) {
-	var out = { faces: faces.slice(), kind: 'wildcard', genre: null, three: false, zero: faces.indexOf('zero') > -1 };
-	if (faces.every(function (f) { return f === 'gold'; })) { out.kind = 'jackpot'; return out; }
-	if (faces.some(function (f) { return f === 'gold' || f === 'zero'; })) return out;
+	var out = { faces: faces.slice(), kind: 'miss', genre: null, three: false, win: false };
+	if (faces.every(function (f) { return f === 'gold'; })) { out.kind = 'jackpot'; out.win = true; return out; }
+	if (faces.some(function (f) { return f === 'gold'; })) return out;
 	var named = faces.filter(function (f) { return f !== 'wild'; });
 	if (named.length && named.every(function (f) { return f === named[0]; })) {
-		out.kind = 'genre';
+		out.kind = 'genre'; out.win = true;
 		out.genre = named[0];
 		out.three = named.length === 3;
 	}
 	return out;
 }
 
-// Which song a win pays, from the library (public/library.js, leg 3): a jackpot from the Ren pool,
-// a genre win from that genre, a wildcard from any. Fair at random, but never one of the last few
+// Which song a win pays, from the library (public/library.js, leg 3): a jackpot from the jackpot pool,
+// a card win from that card. Fair at random, but never one of the last few
 // this visit, so the same song does not come round twice in a row.
 var recent = [];
 function pickSong(out) {
@@ -122,10 +104,18 @@ function winWords(out, song) {
 	else if (out.kind === 'genre') {
 		// in a theme the reel's name comes first and the card's own name after it: "The Bauble (The Sun), three in a row"
 		head = (called !== NAMES[out.genre] ? called + ' (' + NAMES[out.genre] + ')' : called) + (out.three ? ', three in a row' : ' with a wild') + ': a ' + GENRES[out.genre] + ' song.';
-	} else if (out.zero) head = 'Qrious Zero sighted. The Department is curious about you. A wildcard song.';
-	else head = 'A wildcard: a song from any card.';
+	} else head = 'No line this time.';
 	return song ? head + ' ' + song.title + ', by ' + song.artist + '.' : head;
 }
+// The words for a miss: plain, kind, and true about what comes next. Never a word that pretends a win got away.
+function missWords(n) {
+	var back = on('credits') ? ' Your credit is back.' : '';
+	if (n >= 3) return 'No line: three different cards.' + back + ' Your next pull is certain to win.';
+	return 'No line: three different cards.' + back + ' A win is certain within ' + (4 - n) + ' pulls.';
+}
+// When the nudge or the holds light, the line everyone can SEE says so (brief 11b: "say plainly that it wins").
+function giftWords(shown) { return 'No line.' + (on('credits') ? ' Credit back.' : '') + ' ' + shown; }
+function certainWords(n) { return n >= 3 ? 'Your next pull is certain to win.' : 'A win is certain within ' + (4 - n) + ' pulls.'; }
 
 /* ---------------------------------------------------------------- credits, on this device */
 // 200 to start and 200 the most held (Clive, 7 Dec 2026: "increase credits to 200"; brief 07b). It was 10 and 30.
@@ -280,6 +270,7 @@ function turn(i, target, ms) {
 		{ transform: ty(over), filter: 'blur(0px)', opacity: 1, offset: 0.92, easing: 'ease-in-out' },
 		{ transform: ty(0), filter: 'blur(0px)', opacity: 1 }
 	], { duration: ms, fill: 'forwards' });
+	turning.push(anim);
 	return anim.finished.then(function () {
 		anim.cancel();
 		view[i] = target;
@@ -294,24 +285,6 @@ function fade(el, ms) {
 function unfade(el) {
 	el.style.opacity = '1';
 	return wait(300).then(function () { el.style.transition = ''; });
-}
-
-// A nudge: the reel drops one place, so the symbol above lands on the line.
-function drop(i) {
-	var reel = reels[i];
-	var target = [pick(FILLER), view[i][0], view[i][1]];
-	if (reduced()) {
-		return fade(reel, 300).then(function () { view[i] = target; rest3(i, false); return unfade(reel); });
-	}
-	var s = strip([target[0]].concat(view[i]));
-	reel.textContent = '';
-	reel.appendChild(s);
-	var anim = s.animate([
-		{ transform: ty(-25), easing: 'cubic-bezier(.3,.1,.3,1)' },
-		{ transform: ty(1.2), offset: 0.8, easing: 'ease-in-out' },
-		{ transform: ty(0) }
-	], { duration: 520, fill: 'forwards' });
-	return anim.finished.then(function () { anim.cancel(); view[i] = target; rest3(i, true); });
 }
 
 /* ---------------------------------------------------------------- saying it */
@@ -337,11 +310,13 @@ function creditWords() {
 	if (!on('credits')) return '';
 	var n = state.credits;
 	if (n < 1) return 'That was your last credit for today. The machine rests until 06:00 UK time.';
+	if (misses()) return (n === 1 ? '1 credit left. ' : n + ' credits left. ') + misses() + (misses() === 1 ? ' miss' : ' misses') + ' in a row: a win is certain within ' + (4 - misses()) + ' pulls.';
 	return n === 1 ? '1 credit left.' : n + ' credits left.';
 }
 function setLast(out, song) {
-	var face = out.kind === 'jackpot' ? 'gold' : out.kind === 'genre' ? out.genre : 'wild';
-	var label = out.kind === 'jackpot' ? 'the jackpot' : out.kind === 'genre' ? NAMES[out.genre] : 'a wildcard';
+	if (!out.win || !song) return;
+	var face = out.kind === 'jackpot' ? 'gold' : out.genre;
+	var label = out.kind === 'jackpot' ? 'the jackpot' : NAMES[out.genre];
 	var l = { face: face, label: label, title: song ? song.title : '', artist: song ? song.artist : '', id: song ? song.id : '', kind: out.kind };
 	if (song && song.themes && song.themes.length) l.h = song.themes[0]; // the theme whose file holds this song, so the card can be seen again
 	// Leg 7: "Last dealt" changes only when the card is dealt (after its song), not while the song is still to play.
@@ -381,86 +356,103 @@ function drawLast() {
 	}
 }
 
-/* ---------------------------------------------------------------- holds and the nudge */
-var lit = null, held = [false, false, false], nudgeReel = -1, busy = false;
-// While a song is on the screen or its card is out, the reels wait (player.js says when). Never a lost credit.
+/* ---------------------------------------------------------------- holds, the nudge and the four lights */
+// lit: 'nudge' (it rescues a miss) or 'holds' (choose the card of your next win), or null. hold: the reel held, or -1.
+var lit = null, hold = -1, busy = false;
+// While a song is on the screen (or, on a phone, its card is out), the reels wait (player.js says when). Never a lost credit.
 var paused = false;
 function pause(flag) {
 	var was = paused;
 	paused = !!flag; cabinet.classList.toggle('paused', paused);
 	if (was && !paused) emit('qf:free', {}); // the song and its card are done (a theme chosen meanwhile opens now: themes.js)
 }
-
-function unlight() {
-	lit = null;
-	held = [false, false, false];
+function wish() { return hold >= 0 ? view[hold][1] : ''; }
+function holdWords(i) {
+	var c = reelName(view[i][1]);
+	return hold === i ? 'Reel ' + (i + 1) + ' is held: your next win will be ' + c + '. It does not change the chance of a win. Press to let go.'
+		: 'Hold reel ' + (i + 1) + ': your next win will be ' + c + '. It does not change the chance of a win.';
+}
+function drawHolds() {
 	holdKeys.forEach(function (k, i) {
 		if (!k) return;
-		k.disabled = true;
-		k.classList.remove('lit', 'held');
-		k.removeAttribute('aria-pressed');
-		reels[i].classList.remove('held');
+		var can = lit === 'holds';
+		k.disabled = !can;
+		k.classList.toggle('lit', can);
+		k.classList.toggle('held', can && hold === i);
+		k.textContent = can && hold === i ? 'NEXT WIN' : 'HOLD';
+		if (can) { k.setAttribute('aria-pressed', hold === i ? 'true' : 'false'); k.setAttribute('aria-label', holdWords(i)); k.title = 'Your next win will be this card. It does not change the chance of a win.'; }
+		else { k.removeAttribute('aria-pressed'); k.setAttribute('aria-label', 'Hold reel ' + (i + 1)); k.removeAttribute('title'); }
+		reels[i].classList.toggle('held', can && hold === i);
 	});
-	if (nudgeKey) { nudgeKey.disabled = true; nudgeKey.classList.remove('lit'); nudgeKey.removeAttribute('aria-label'); }
-	reels.forEach(function (r) { r.classList.remove('nudge-me'); });
-	nudgeReel = -1;
 }
+function unlight() {
+	lit = null; hold = -1;
+	drawHolds();
+	if (nudgeKey) { nudgeKey.disabled = true; nudgeKey.classList.remove('lit'); nudgeKey.textContent = 'NUDGE'; nudgeKey.removeAttribute('aria-label'); }
+}
+// The four small lights by SPIN (Clive, 23 Dec 2026): one fills with each miss, and the fourth is the win that is
+// then certain. They say what is true, so anyone can see a win coming.
+var lights = $('lights');
+function drawLights() {
+	if (!lights) return;
+	var n = misses(), dots = lights.querySelectorAll('i');
+	for (var i = 0; i < dots.length; i++) { dots[i].classList.toggle('on', i < n); dots[i].classList.toggle('sure', i === 3 && n === 3); }
+	lights.setAttribute('aria-label', n === 0 ? 'No misses in a row. A win is certain within 4 pulls.' : n + (n === 1 ? ' miss' : ' misses') + ' in a row. ' + (n === 3 ? 'Your next pull is certain to win.' : 'A win is certain within ' + (4 - n) + ' pulls.'));
+}
+function setMisses(n) { state.miss = Math.max(0, Math.min(3, n)); save(); drawLights(); }
 
-// About one spin in four, one small gift lights. Never when the credits are out (nothing pushes).
-function maybeLight(out) {
-	if (rand() >= ODDS.lit) return '';
-	var odd = oddReel(out.faces);
-	// The nudge lights only when it would change something: the symbol above differs from the one on the line.
-	if (on('nudge') && nudgeKey && out.kind === 'wildcard' && !out.zero && view[odd][0] !== view[odd][1]) {
-		nudgeReel = odd;
+// After a miss, one small gift may light: the NUDGE on about 1 miss in 4 (it always wins), or else, about as often,
+// the HOLD keys (they choose the card of the next win, never its chance). A hold that is on stays on until the win.
+function afterMiss(out) {
+	if (hold >= 0) { lit = 'holds'; drawHolds(); return { shown: 'Reel ' + (hold + 1) + ' is held: your next win will be ' + reelName(view[hold][1]) + '.', more: '' }; }
+	if (on('nudge') && nudgeKey && out.rescue) {
 		lit = 'nudge';
 		nudgeKey.disabled = false;
 		nudgeKey.classList.add('lit');
-		nudgeKey.setAttribute('aria-label', 'Nudge reel ' + (nudgeReel + 1) + ': drops ' + reelName(view[nudgeReel][0]) + ' onto the line. Free.');
-		reels[nudgeReel].classList.add('nudge-me');
-		return 'A nudge is lit: it is free, and drops ' + reelName(view[nudgeReel][0]) + ' onto reel ' + (nudgeReel + 1) + '.';
+		nudgeKey.textContent = 'NUDGE WINS';
+		nudgeKey.setAttribute('aria-label', 'Nudge: free, and it always wins. It turns this line into a winning line.');
+		return { shown: 'NUDGE is lit: press it and it wins.', more: 'It is free, and it always turns this line into a winning line.' };
 	}
-	if (on('holds') && out.kind !== 'jackpot' && !out.zero && (!on('credits') || state.credits >= 1)) {
+	if (on('holds') && rand() < 1 / 3) {
 		lit = 'holds';
-		holdKeys.forEach(function (k) { if (!k) return; k.disabled = false; k.classList.add('lit'); k.setAttribute('aria-pressed', 'false'); });
-		return 'The holds are lit: hold up to two reels for your next spin.';
+		drawHolds();
+		return { shown: 'HOLD picks the card of your next win, not the chance.', more: 'The holds are lit: hold a reel and your next win will be that card.' };
 	}
-	return '';
-}
-function agree(a, b) { return a === b || a === 'wild' || b === 'wild'; }
-function oddReel(f) {
-	for (var i = 2; i >= 0; i--) {
-		var o = [0, 1, 2].filter(function (j) { return j !== i; });
-		if (agree(f[o[0]], f[o[1]])) return i;
-	}
-	return 2;
+	return null;
 }
 function toggleHold(i) {
 	if (lit !== 'holds' || busy) return;
-	var count = held.filter(Boolean).length;
-	if (!held[i] && count >= 2) { say('Two reels are held. At least one must turn.'); return; }
-	held[i] = !held[i];
-	holdKeys[i].classList.toggle('held', held[i]);
-	holdKeys[i].setAttribute('aria-pressed', held[i] ? 'true' : 'false');
-	reels[i].classList.toggle('held', held[i]);
+	hold = hold === i ? -1 : i;
+	drawHolds();
+	say(hold === i ? 'Held: your next win will be ' + reelName(view[i][1]) + '. The chance of a win is the same.' : 'Let go. Your next win can be any card.');
 }
 
+// THE NUDGE RESCUES A MISS (Clive, 23 Dec 2026): pressing it always turns the line into a win. The card is one of the
+// three on the line, chosen fairly now; the other two reels turn to it. Nothing was shown beforehand to tease.
 function nudge() {
-	if (lit !== 'nudge' || busy || nudgeReel < 0) return;
-	if (paused && document.querySelector('.cabinet.staged')) return; // the song already has the screen
-	var i = nudgeReel;
+	if (lit !== 'nudge' || busy || paused) return;
 	busy = true;
 	unlight();
 	hideWin();
-	drop(i).then(function () {
-		var out = judge(view.map(function (v) { return v[1]; }));
-		var song = QF.pickSong(out);
+	var keepAt = Math.floor(rand() * 3), g = view[keepAt][1];
+	var out = judge([g, g, g]);
+	var song = QF.pickSong(out);
+	cabinet.classList.add('spinning');
+	turning = [];
+	say('The nudge turns the line.');
+	var jobs = [0, 1, 2].map(function (i) {
+		if (i === keepAt) return Promise.resolve();
+		return turn(i, [pick(FILLER), g, pick(FILLER)], reduced() ? 300 : 700 + i * 160).then(function () { emit('qf:land', { reel: i, face: g }); });
+	});
+	Promise.all(jobs).then(function () {
+		cabinet.classList.remove('spinning');
 		busy = false;
+		setMisses(0);
 		describe();
-		var text = 'Nudged. ' + winWords(out, song);
+		var text = 'Nudged into a win. ' + winWords(out, song);
+		setLast(out, song);
 		say(text, creditWords());
 		showWin(winWords(out, song));
-		setLast(out, song);
 		spinKey.focus();
 		emit('qf:win', { out: out, song: song, nudged: true });
 	});
@@ -468,17 +460,27 @@ function nudge() {
 
 /* ---------------------------------------------------------------- a spin */
 var DURATIONS = [1050, 1500, 1950];
+// TAP TO STOP (Clive, 23 Dec 2026): a second press while the reels turn brings them to rest at once. The result was
+// chosen before they moved, so stopping changes nothing. Each reel still takes its last third of a second to settle.
+var turning = [];
+function hurry() {
+	if (!busy || !turning.length) return false;
+	turning.forEach(function (a) {
+		try { var d = a.effect.getComputedTiming().duration; if (a.playState === 'running' && a.currentTime < d - 330) a.currentTime = d - 330; } catch (e) { /* it lands in its own time */ }
+	});
+	return true;
+}
 
 function spin(opts) {
 	opts = opts || {};
-	if (busy || !doorOpen()) return false;
+	if (busy) { hurry(); return false; }
+	if (!doorOpen()) return false;
 	var free = !!opts.free;
 	if (paused) {
-		// SPIN while a song has the screen brings the reels back (Clive, 7 Dec 2026; brief 07b). A card that is out
-		// keeps its own keys. Nothing is taken away when the credits are out: the song stays.
+		// SPIN while a song has the screen brings the reels back (Clive, 7 Dec 2026; brief 07b). On a phone a card that
+		// is out keeps its own keys. Nothing is taken away when the credits are out: the song stays.
 		var P = QF.player, ph = P && P.phase ? P.phase() : '';
-		if (!P || !P.leave || (ph !== 'waiting' && ph !== 'curtains' && ph !== 'playing')) { say('Your card is out. Keep it, or spin again from the card.'); return false; }
-		if (P.noteUp && P.noteUp()) free = true; // the note on the curtains offers a free spin: SPIN is that spin
+		if (!P || !P.leave || (ph !== 'waiting' && ph !== 'loading' && ph !== 'playing')) { say('Your card is out. Close it, or spin again from the card.'); return false; }
 		if (!free && on('credits') && state.credits < 1) { say('Your song has the screen and the credits are out. The machine rests after this song.'); return false; }
 		P.leave();
 		spinKey.focus();
@@ -489,39 +491,60 @@ function spin(opts) {
 	}
 	busy = true;
 	cabinet.classList.add('spinning');
+	spinKey.textContent = 'STOP';
+	spinKey.setAttribute('aria-label', 'Stop the reels now. The result is already chosen.');
 	if (rest) rest.hidden = true;
 	hideWin();
 	pullLook();
-	var holding = lit === 'holds' && held.some(Boolean) ? view.map(function (v, i) { return held[i] ? v[1] : null; }) : null;
-	var keep = held.slice();
-	unlight();
-	if (holding) keep.forEach(function (h, i) { if (h) reels[i].classList.add('held'); });
-	// The free jackpot spin of a full set of five (leg 6, crowd.js): a gift said out loud first, never a tease.
-	// Leg 8: a sealed spin from a friend, or the Daily Draw's free spin, lands on its card (a gift, said out loud first).
-	var out = opts.jackpot ? judge(['gold', 'gold', 'gold']) : GENRES[opts.genre] ? judge([opts.genre, opts.genre, opts.genre]) : choose(holding);
-	var song = QF.pickSong(out);
+	var held = lit === 'holds' ? hold : -1, card = held >= 0 ? view[held][1] : '';
+	if (nudgeKey) { nudgeKey.disabled = true; nudgeKey.classList.remove('lit'); nudgeKey.textContent = 'NUDGE'; nudgeKey.removeAttribute('aria-label'); }
+	if (lit !== 'holds' || held < 0) unlight();
+	holdKeys.forEach(function (k) { if (k) k.disabled = true; });
+	// Chosen first, fairly (public/odds.js). A free spin always wins: the Daily Draw and a sealed spin on their card, the
+	// set of five's jackpot, a spin the machine gives back. A held reel chooses the card of the next win, not its chance.
+	var d = O.draw({ misses: misses(), hold: held, wish: card, tilt: tilt, sure: free, genre: GENRES[opts.genre] ? opts.genre : '', jackpot: !!opts.jackpot }, rand);
+	var out = { faces: d.faces, kind: d.kind, genre: d.genre, three: d.three, win: d.win, rescue: !!d.rescue };
+	var song = out.win ? QF.pickSong(out) : null;
+	// On a miss the rows above and below are three different cards too, so no line anywhere looks like a win that got away.
+	var above = out.win ? null : shuffled(TAROT), below = out.win ? null : shuffled(TAROT);
 	reelsBox.setAttribute('aria-label', 'Three reels turning');
-	say('The reels are turning.');
-	emit('qf:spin', { held: keep, free: free });
+	say('The reels are turning. Press again to stop them.');
+	emit('qf:spin', { held: [0, 1, 2].map(function (i) { return i === held; }), free: free });
 
+	turning = [];
 	var jobs = [0, 1, 2].map(function (i) {
-		if (holding && holding[i]) return Promise.resolve();
-		var target = [pick(FILLER), out.faces[i], pick(FILLER)];
+		if (i === held) return Promise.resolve();
+		var target = [above ? above[i] : pick(FILLER), out.faces[i], below ? below[i] : pick(FILLER)];
 		var ms = reduced() ? 300 + i * 350 : DURATIONS[i];
 		var go = reduced() ? wait(i * 350).then(function () { return turn(i, target, 300); }) : turn(i, target, ms);
 		return go.then(function () { emit('qf:land', { reel: i, face: out.faces[i] }); });
 	});
 	Promise.all(jobs).then(function () {
-		reels.forEach(function (r) { r.classList.remove('held'); });
+		turning = [];
 		cabinet.classList.remove('spinning');
+		spinKey.textContent = 'SPIN';
+		spinKey.removeAttribute('aria-label');
 		describe();
-		setLast(out, song);
-		var words = winWords(out, song);
-		var gift = maybeLight(out);
+		if (out.win) {
+			unlight();
+			setMisses(0);
+			setLast(out, song);
+			var words = winWords(out, song);
+			busy = false;
+			say(words, creditWords());
+			showWin(words);
+			emit('qf:win', { out: out, song: song, nudged: false });
+			return;
+		}
+		// A MISS: the credit comes back, the lights fill by one, and now and then the nudge or the holds light.
+		setMisses(misses() + 1);
+		if (!free && on('credits')) setCredits(state.credits + 1, 'miss');
+		var gift = afterMiss(out);
 		busy = false;
-		say(words, [creditWords(), gift].filter(Boolean).join(' '));
+		var words = gift ? giftWords(gift.shown) : missWords(misses());
+		say(words, gift ? certainWords(misses()) + ' ' + gift.more : '');
 		showWin(words);
-		emit('qf:win', { out: out, song: song, nudged: false });
+		emit('qf:miss', { out: out, misses: misses() });
 	});
 	return true;
 }
@@ -567,7 +590,8 @@ function pullLook() {
 if (lever && on('lever')) {
 	var drag = null;
 	lever.addEventListener('pointerdown', function (e) {
-		if (busy || !doorOpen()) return;
+		if (busy) { hurry(); return; } // tap to stop
+		if (!doorOpen()) return;
 		e.preventDefault();
 		lever.setPointerCapture(e.pointerId);
 		lever.classList.remove('spring');
@@ -625,10 +649,12 @@ function openDoor() {
 function greeting() {
 	if (on('credits') && state.credits < 1) return 'Welcome. The machine is resting until 06:00 UK time.';
 	var how = lever && lever.offsetParent !== null ? 'Pull the lever or press Spin.' : 'Press Spin.';
-	// Leg 8: the machine remembers you (on this device only), and the night shift says so.
-	var hi = state.last && state.last.label ? 'Welcome back. Last time it dealt you ' + state.last.label + '. ' : 'Welcome. ';
+	var hi = state.last && state.last.label ? 'Welcome back. ' : 'Welcome. ', T = themes();
 	if (new Date().getHours() < 6) hi += 'Night shift: the Department is on duty, quietly. ';
-	return hi + (on('credits') ? 'You have ' + state.credits + ' credits. ' : '') + how + ' Every pull wins a song.';
+	hi += on('credits') ? 'You have ' + state.credits + ' credits. ' : '';
+	// in a theme the one short line about deep songs takes the place of a warning before each (brief 11b)
+	if (T && T.now() && T.now().id !== 'mix') return hi + 'Some of these songs go somewhere deep. Skip is always free.';
+	return hi + how + ' Land a winning line to win a song: a win is certain within four pulls.';
 }
 if (door) {
 	var yes = $('door-yes'), no = $('door-no'), doorLine = $('door-line');
@@ -647,9 +673,9 @@ if (door) {
 window.QF = window.QF || {};
 QF.pickSong = pickSong;
 QF.machine = {
-	spin: spin, judge: judge, draw: choose, odds: ODDS, pause: pause, say: say,
+	spin: spin, judge: judge, odds: ODDS, pause: pause, say: say, misses: misses, stop: hurry,
 	tilt: function (list) { tilt = Array.isArray(list) ? list.filter(function (g) { return GENRES[g]; }) : null; },
-	dim: function () { if (lit === 'nudge') unlight(); }, // the song took the screen: a lit nudge goes out (the holds stay lit for the next spin)
+	dim: function () { if (lit === 'nudge') unlight(); },
 	isBusy: function () { return busy; },
 	isPaused: function () { return paused; },
 	view: function () { return view.map(function (v) { return v.slice(); }); },
@@ -674,6 +700,7 @@ document.addEventListener('qf:theme', function () {
 });
 if (state.last && state.last.h && !lastSong() && themes()) themes().need(state.last.h).then(drawLast, function () { /* that theme is off or away */ });
 buildCounter();
+drawLights();
 drawCredits();
 drawLast();
 save();
