@@ -1,8 +1,9 @@
-# CLIVE'S DESK. THE LOCK TEST, step 1 (relay 2, leg 3; docs/RELAY-2.md).
-# Everything in this folder is refused to everyone, EXCEPT one harmless file, lock-test.txt.
-# If the host's lock is on, asking for that file with no password answers 401 (a password is asked for).
-# If its words come back instead, the lock is not on, and the full refusal goes back.
+# CLIVE'S DESK: nobody may open this folder until Clive puts his own lock on it at the host
+# (20i: password-protect the folder /admin/). The desk's scripts live in this folder, so the lock covers them all.
+#
+# THE LOCK TEST was run on 23 Dec 2026 (relay 2, leg 3; docs/RELAY-2.md): the live site gave the test file's
+# words back with no password asked for, so the lock is NOT on, and the full refusal is back.
+# To open the desk, a session runs the lock test again (its four steps are in docs/RELAY-2.md, leg 3):
+# only an answer of 401 for lock-test.txt lets this line come off.
 # Nothing here ever says "granted": that could switch the host's own lock off.
-<FilesMatch "^(?!lock-test\.txt$)">
 Require all denied
-</FilesMatch>
