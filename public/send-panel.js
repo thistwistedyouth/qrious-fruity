@@ -256,7 +256,7 @@ var WORDS = {
 function oops(word, field) {
 	err.textContent = WORDS[word] || WORDS.jam;
 	if (field === link) { step(1, link); tune(WORDS[word] || WORDS.jam, '', '', 'off'); }
-	else if (field) field.focus();
+	else (field || go).focus(); // a key put to sleep while filing loses the focus: it is given back, so Escape and Tab still work
 }
 
 function clearWords() { msg.value = ''; nick.value = ''; link.value = ''; foundTitle = ''; lastLook = ''; tune('PASTE A LINK AND THE SCREEN TUNES IN', '', '', ''); reread(); }

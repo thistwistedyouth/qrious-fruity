@@ -126,7 +126,7 @@ var WORDS = {
 	full: 'The slot is full for now. Nothing was sent. Try again another day.',
 	jam: 'THE SLOT IS JAMMED. Nothing was sent. Try again in a little while.'
 };
-function oops(k) { err.textContent = WORDS[k] || WORDS.jam; if (k === 'message' || k === 'long') msg.focus(); }
+function oops(k) { err.textContent = WORDS[k] || WORDS.jam; (k === 'message' || k === 'long' ? msg : go).focus(); } // a key put to sleep while sending loses the focus: it is given back, so Escape and Tab still work
 function worst(a, b) { var r = { clear: 0, tender: 1, harm: 2, crisis: 3 }; return r[b] > r[a] ? b : a; }
 function send(e) {
 	e.preventDefault();

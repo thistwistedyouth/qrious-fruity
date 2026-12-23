@@ -180,7 +180,7 @@ function openPanel() {
 	if (off) off.textContent = 'THE SLOT IS OPENING...';
 	var css = document.createElement('link'), js = document.createElement('script');
 	css.rel = 'stylesheet'; css.href = 'send-panel.css?v=1';
-	js.src = 'send-panel.js?v=1';
+	js.src = 'send-panel.js?v=2';
 	js.onerror = function () { asked = false; if (off) off.textContent = 'THE SLOT IS JAMMED. Close this and open it again.'; };
 	css.onload = css.onerror = function () { document.head.appendChild(js); };   // the styles first, so the form is never seen bare
 	document.head.appendChild(css);

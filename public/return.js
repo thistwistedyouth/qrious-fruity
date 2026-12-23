@@ -247,7 +247,7 @@ if (giftKey && on('sealed_spin')) {
 
 /* -- "What this song did for me": did.js, after the first press (relay 2, leg 6, brief 14) */
 if (on('did')) ['pointerdown', 'keydown'].forEach(function (t) {
-	document.addEventListener(t, function () { fetchJs('did.js?v=1').catch(function () { /* the card is whole without it */ }); }, { once: true });
+	document.addEventListener(t, function () { fetchJs('did.js?v=2').catch(function () { /* the card is whole without it */ }); }, { once: true });
 });
 
 /* -- add the machine to the home screen */
