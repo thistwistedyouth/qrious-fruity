@@ -63,6 +63,7 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 2026-12-24: Christmas (spelling tidied; "without" is the session's reading): "For the Xmas song machine can it just open straight to this, [without] even 'are you 18' or the messages about free spins." Brief 18.
 - 2026-12-24: "Also can we have some fun Xmas Greeters Guild style messages. Maybe another 50." Brief 18.
 - 2026-12-24: "Also can we add any other Xmas songs?" Brief 18.
+- 2026-12-24: On brief 18, after its report (spelling tidied): "Please put live."
 
 ## Made for him with brief 07b, between legs 7 and 8 (each easy to undo; the why is in `docs/steps/07b-credits-200-spin-during-a-song.md`)
 - 200 is both the start and the most a device can hold; the 5 a day and every other way to earn are unchanged.

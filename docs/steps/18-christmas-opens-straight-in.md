@@ -40,4 +40,4 @@ Clive, 24 Dec 2026, with a picture of the Christmas machine on his phone (his wo
 
 ## What could not be done
 - THE NEW SONGS WERE NOT TRIED IN YOUTUBE'S PLAYER. Brief 17's rule is to try every new song for real. From this session YouTube's player refused even All I Want for Christmas Is You, which is known to play, so its answers here mean nothing. The eleven rest on YouTube's official look-up, which was wrong about seven songs in brief 17. The check to run on a computer with Chrome is in STATUS.md, under Next.
-- The live site was not looked at: nothing was saved to `main`.
+- Saved to `main` on Clive's word, 24 Dec 2026 ("Please put live"). From a cloud session the live site can be read file by file, but not opened in a browser.

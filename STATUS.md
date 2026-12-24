@@ -1,6 +1,6 @@
 # Status
 
-BRIEF 18 (24 Dec 2026), ON THE BRANCH `claude/nice-curie-u38u5e`, NOT YET ON `main` OR THE LIVE SITE: the Christmas machine opens straight in. No 18+ door there and no Daily Draw notice; the 18+ question is asked before any other theme opens and before a friend's song that is not a Christmas song. A miss in Christmas says one of fifty Christmas compliments (X1 to X50 in `tools/library/KIND.md`). Christmas has 51 songs (it had 40). THE ELEVEN NEW SONGS WERE NOT TRIED IN YOUTUBE'S PLAYER: the session could not (YouTube refused even a song known to play), so they rest on YouTube's look-up alone; `tools/library/PICKS-CHRISTMAS.md` marks each. The first load has 68 bytes of room left. STILL OPEN: Clive's yes to put brief 18 live, the lock on `/admin/`, questions 3 to 9 in `docs/RELAY-2.md`, and the iPhone's second song.
+BRIEF 18 (24 Dec 2026), SAVED TO `main` ON CLIVE'S WORD ("Please put live"): the Christmas machine opens straight in. No 18+ door there and no Daily Draw notice; the 18+ question is asked before any other theme opens and before a friend's song that is not a Christmas song. A miss in Christmas says one of fifty Christmas compliments (X1 to X50 in `tools/library/KIND.md`). Christmas has 51 songs (it had 40). THE ELEVEN NEW SONGS WERE NOT TRIED IN YOUTUBE'S PLAYER: the session could not (YouTube refused even a song known to play), so they rest on YouTube's look-up alone; `tools/library/PICKS-CHRISTMAS.md` marks each. The first load has 68 bytes of room left. STILL OPEN: the eleven new songs tried for real, the lock on `/admin/`, questions 3 to 9 in `docs/RELAY-2.md`, and the iPhone's second song.
 
 BRIEF 17 (23 Dec 2026): every song was tried in YouTube's own player. Seven uploads by Electric Six were refused and are out; three of those songs are back through another official upload, and three new ones are in; `tools/library/plays.mjs` does the check again whenever songs change. STILL OPEN: the lock on `/admin/`, questions 3 to 9 in `docs/RELAY-2.md`, and the iPhone's second song.
 
@@ -39,7 +39,7 @@ https://qriousfruity.com/ is the machine of relay 1, and since relay 2, leg 1:
 - THE SHARE PICTURES (brief 16): sixteen, 1200 by 630, in `public/og/`: one for each setting, one for a song won in each theme, one for each card. NOT SEEN IN WHATSAPP ITSELF: no session can.
 
 ## Next
-Brief 18 waits on its branch for Clive's yes. Once it is on `main`: open https://qriousfruity.com/ on a phone that has never seen it, and run `node tools/library/plays.mjs 94Ye-3C1FC8 EM2Fnp_qnE8 Z0ajuTaHBtM 73UqDX_quk0 0bhsXykXxfg v5ryZdpEHqM 7Rv3wfwIVBc Rnil5LyK_B0 mN3rDTAdM2o WtdRv6GT9Zg EIfZXSXRsYI` on a computer with Chrome, to try the eleven new songs for real.
+Brief 18 is on `main`. Open https://qriousfruity.com/ on a phone that has never seen it, and run `node tools/library/plays.mjs 94Ye-3C1FC8 EM2Fnp_qnE8 Z0ajuTaHBtM 73UqDX_quk0 0bhsXykXxfg v5ryZdpEHqM 7Rv3wfwIVBc Rnil5LyK_B0 mN3rDTAdM2o WtdRv6GT9Zg EIfZXSXRsYI` on a computer with Chrome, to try the eleven new songs for real.
 
 Clive tries brief 15 on his iPhone, puts his lock on `/admin/`, picks from `IDEAS.md`, and answers questions 3 to 9 (`docs/RELAY-2.md`, THE ONE STOP). Then a session makes the changes, writes the final report and closes the diary.
 
