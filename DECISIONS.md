@@ -257,3 +257,4 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Brief 18: only the Daily Draw's notice is silenced in Christmas (its free spin stays in the deck). A friend's present and "your song is in the machine" still show.
 - Brief 18: in Christmas the fifty Christmas compliments take the place of the hundred (X1 to X50 in `tools/library/KIND.md`).
 - Brief 18: to make room under 500 KB, 22 Christmas ticker lines and the card's wrapping paper now arrive after the first press. CLAUDE.md's 18+ line was changed to say what the site now does.
+- Brief 18: eleven Christmas songs added (51 in all; the builder's limit went from 40 to 60), official uploads by YouTube's look-up. NOT tried in YouTube's player: the session could not. Each is marked in `tools/library/PICKS-CHRISTMAS.md`. Undo: `tools/library/christmas.py`, then the builder.

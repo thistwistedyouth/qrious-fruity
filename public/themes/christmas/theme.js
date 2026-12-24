@@ -71,6 +71,11 @@ window.QF.themes.add('christmas', {
 		{ id: "OR07r0ZMFb8", title: "Christmas in Hollis", artist: "Run-DMC", genre: "sun", bpm: 96 },
 		{ id: "lrVg1toMzuo", title: "Christmas Time (Don't Let the Bells End)", artist: "The Darkness", genre: "sun", bpm: 134 },
 		{ id: "YiadNVhaGwk", title: "Run Rudolph Run", artist: "Chuck Berry", genre: "sun", bpm: 152 },
+		{ id: "94Ye-3C1FC8", title: "Wonderful Christmastime", artist: "Paul McCartney", genre: "sun", bpm: 95 },
+		{ id: "EM2Fnp_qnE8", title: "Underneath the Tree", artist: "Kelly Clarkson", genre: "sun", bpm: 160 },
+		{ id: "Z0ajuTaHBtM", title: "Jingle Bell Rock", artist: "Bobby Helms", genre: "sun", bpm: 120 },
+		{ id: "73UqDX_quk0", title: "It's the Most Wonderful Time of the Year", artist: "Andy Williams", genre: "sun", bpm: 100 },
+		{ id: "0bhsXykXxfg", title: "It's Beginning to Look a Lot Like Christmas", artist: "Michael Bublé", genre: "sun", bpm: 96 },
 		{ id: "fCNvZqpa-7Q", title: "White Wine in the Sun", artist: "Tim Minchin", genre: "star", bpm: 76 },
 		{ id: "yfY4b1NszpY", title: "I Believe in Father Christmas", artist: "Greg Lake", genre: "star", bpm: 108 },
 		{ id: "uSjq7x67kzM", title: "Driving Home for Christmas", artist: "Chris Rea", genre: "star", bpm: 90 },
@@ -78,6 +83,7 @@ window.QF.themes.add('christmas', {
 		{ id: "JDhhCArk1H8", title: "Just Like Christmas", artist: "Low", genre: "star", bpm: 126 },
 		{ id: "29v-7IFq_Zs", title: "Christmas in the Room", artist: "Sufjan Stevens", genre: "star", bpm: 100 },
 		{ id: "lCpXMy5GalI", title: "Peace on Earth / Little Drummer Boy", artist: "Bing Crosby and David Bowie", genre: "star", bpm: 84 },
+		{ id: "v5ryZdpEHqM", title: "White Christmas", artist: "Bing Crosby", genre: "star", bpm: 70 },
 		{ id: "OLHxxBTl71I", title: "River", artist: "Joni Mitchell", genre: "moon", bpm: 98, dark: true },
 		{ id: "B6WnnZRSKYs", title: "Blue Christmas", artist: "Elvis Presley", genre: "moon", bpm: 94, dark: true },
 		{ id: "NJ6kJ7GWtv0", title: "Lonely This Christmas", artist: "Mud", genre: "moon", bpm: 68, dark: true },
@@ -87,6 +93,7 @@ window.QF.themes.add('christmas', {
 		{ id: "vf4ZXBzbAio", title: "Christmas (Baby Please Come Home)", artist: "Darlene Love", genre: "moon", bpm: 126, dark: true },
 		{ id: "5sy6ogvtszI", title: "Have Yourself a Merry Little Christmas", artist: "Judy Garland", genre: "moon", bpm: 70, dark: true },
 		{ id: "JA0i1C0IPOk", title: "Christmas Will Break Your Heart", artist: "LCD Soundsystem", genre: "moon", bpm: 66, dark: true },
+		{ id: "7Rv3wfwIVBc", title: "Please Come Home for Christmas", artist: "Eagles", genre: "moon", bpm: 66, dark: true },
 		{ id: "E8gmARGvPlI", title: "Last Christmas", artist: "Wham!", genre: "lovers", bpm: 108, jackpot: true },
 		{ id: "nlR0MkrRklg", title: "Santa Tell Me", artist: "Ariana Grande", genre: "lovers", bpm: 96 },
 		{ id: "Q_yuO8UNGmY", title: "Merry Christmas", artist: "Ed Sheeran and Elton John", genre: "lovers", bpm: 114 },
@@ -94,13 +101,17 @@ window.QF.themes.add('christmas', {
 		{ id: "j-_1-uJ6Ml4", title: "One More Sleep", artist: "Leona Lewis", genre: "lovers", bpm: 116 },
 		{ id: "wKhRnZZ0cJI", title: "The Christmas Song", artist: "Nat King Cole", genre: "lovers", bpm: 78 },
 		{ id: "HTCFi4l3nkY", title: "Santa Baby", artist: "Eartha Kitt", genre: "lovers", bpm: 84 },
+		{ id: "Rnil5LyK_B0", title: "Let It Snow! Let It Snow! Let It Snow!", artist: "Dean Martin", genre: "lovers", bpm: 134 },
+		{ id: "mN3rDTAdM2o", title: "Christmas Tree Farm", artist: "Taylor Swift", genre: "lovers", bpm: 134 },
+		{ id: "WtdRv6GT9Zg", title: "The Power of Love", artist: "Frankie Goes To Hollywood", genre: "lovers", bpm: 66 },
 		{ id: "rDBfGrfUuug", title: "Stop the Cavalry", artist: "Jona Lewie", genre: "strength", bpm: 100 },
 		{ id: "YyPJZNQXSms", title: "Hard Candy Christmas", artist: "Dolly Parton", genre: "strength", bpm: 76 },
 		{ id: "ujvLa6l4BhE", title: "Someday at Christmas", artist: "Stevie Wonder", genre: "strength", bpm: 92 },
 		{ id: "MHioIlbnS_A", title: "Christmas Eve / Sarajevo 12/24", artist: "Trans-Siberian Orchestra", genre: "strength", bpm: 120 },
 		{ id: "76WFkKp8Tjs", title: "Santa Claus Is Comin' to Town", artist: "Bruce Springsteen", genre: "strength", bpm: 140 },
 		{ id: "BxogPd1kPtA", title: "Mistletoe and Wine", artist: "Cliff Richard", genre: "strength", bpm: 122 },
-		{ id: "qJ_MGWio-vc", title: "Little Drummer Boy", artist: "Pentatonix", genre: "strength", bpm: 82 }
+		{ id: "qJ_MGWio-vc", title: "Little Drummer Boy", artist: "Pentatonix", genre: "strength", bpm: 82 },
+		{ id: "EIfZXSXRsYI", title: "Thank God It's Christmas", artist: "Queen", genre: "strength", bpm: 112 }
 	]
 	/* SONGS:END */
 });

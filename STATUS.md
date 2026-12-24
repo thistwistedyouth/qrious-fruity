@@ -1,5 +1,7 @@
 # Status
 
+BRIEF 18 (24 Dec 2026), ON THE BRANCH `claude/nice-curie-u38u5e`, NOT YET ON `main` OR THE LIVE SITE: the Christmas machine opens straight in. No 18+ door there and no Daily Draw notice; the 18+ question is asked before any other theme opens and before a friend's song that is not a Christmas song. A miss in Christmas says one of fifty Christmas compliments (X1 to X50 in `tools/library/KIND.md`). Christmas has 51 songs (it had 40). THE ELEVEN NEW SONGS WERE NOT TRIED IN YOUTUBE'S PLAYER: the session could not (YouTube refused even a song known to play), so they rest on YouTube's look-up alone; `tools/library/PICKS-CHRISTMAS.md` marks each. The first load has 68 bytes of room left. STILL OPEN: Clive's yes to put brief 18 live, the lock on `/admin/`, questions 3 to 9 in `docs/RELAY-2.md`, and the iPhone's second song.
+
 BRIEF 17 (23 Dec 2026): every song was tried in YouTube's own player. Seven uploads by Electric Six were refused and are out; three of those songs are back through another official upload, and three new ones are in; `tools/library/plays.mjs` does the check again whenever songs change. STILL OPEN: the lock on `/admin/`, questions 3 to 9 in `docs/RELAY-2.md`, and the iPhone's second song.
 
 BRIEF 16 (23 Dec 2026) is Clive's answer to brief 15: the compliments stay and there are now a hundred; the ticker, the odds board and the small keys are gone; a top display names the machine on its setting and says what is playing; CHANGE THEME drops a menu down and a theme opens at once; SHARE shares the machine on its setting, with a large picture for WhatsApp. STILL OPEN: the lock on `/admin/` (he has the steps), questions 3 to 9 in `docs/RELAY-2.md`, and whether an iPhone starts the second song by itself.
@@ -37,6 +39,8 @@ https://qriousfruity.com/ is the machine of relay 1, and since relay 2, leg 1:
 - THE SHARE PICTURES (brief 16): sixteen, 1200 by 630, in `public/og/`: one for each setting, one for a song won in each theme, one for each card. NOT SEEN IN WHATSAPP ITSELF: no session can.
 
 ## Next
+Brief 18 waits on its branch for Clive's yes. Once it is on `main`: open https://qriousfruity.com/ on a phone that has never seen it, and run `node tools/library/plays.mjs 94Ye-3C1FC8 EM2Fnp_qnE8 Z0ajuTaHBtM 73UqDX_quk0 0bhsXykXxfg v5ryZdpEHqM 7Rv3wfwIVBc Rnil5LyK_B0 mN3rDTAdM2o WtdRv6GT9Zg EIfZXSXRsYI` on a computer with Chrome, to try the eleven new songs for real.
+
 Clive tries brief 15 on his iPhone, puts his lock on `/admin/`, picks from `IDEAS.md`, and answers questions 3 to 9 (`docs/RELAY-2.md`, THE ONE STOP). Then a session makes the changes, writes the final report and closes the diary.
 
 ## For the next leg (handover)
@@ -119,6 +123,10 @@ Clive tries brief 15 on his iPhone, puts his lock on `/admin/`, picks from `IDEA
 - Card 26 (relay 2, leg 6): by keyboard, Tab goes through YouTube's own keys inside the player before it reaches Skip, so Skip can be many presses away while a song plays. That is YouTube's player, which is never covered or changed. A key of its own for Skip would need Clive's word.
 
 ## Known issues
+- Brief 18: the eleven Christmas songs added on 24 Dec 2026 were not tried in YouTube's player. If one is refused, the machine says so, gives the credit back and still shows the card.
+- Brief 18: the first load is 68 bytes under its limit. The next thing added to it needs room made first (`tools/late-load.txt` is how).
+- Brief 18: somebody who presses "I'm under 18" on the way out of Christmas stays at the door; opening the site again brings Christmas back. The terms say 18 or over while the Christmas machine asks nobody: Clive's call whether that needs a word.
+- Brief 18: after the 18+ question is answered on the way out of Christmas, the Daily Draw notice is not shown in that visit; it comes at the next one.
 - A phone held on its side (under 540 tall) scrolls instead of fitting. Upright is what the plan asks for.
 - Live, the ticker shows the Department's own lines and the chart says it fills as people press Like: both wait for real players (and for Clive to approve a card). Nothing is made up to fill them.
 - The switches named `curtains`, `reactions`, `hot_moments`, `dark_note`, `card_dust` and `card_words` in `public/switches.js` no longer do anything (brief 11b); they are left in so an old note that names them is not a puzzle.

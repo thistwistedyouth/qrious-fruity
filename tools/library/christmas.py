@@ -21,7 +21,7 @@ NAME = 'Christmas'
 JACKPOT = 'The Sixpence'
 SIGNED = 'The Department'
 STRONG = False          # no strong language in this theme
-TOTAL = (25, 40)        # how many songs
+TOTAL = (25, 60)        # how many songs (40 until brief 18: Clive, 24 Dec 2026, "can we add any other Xmas songs?")
 EACH = 5                # at least this many for each card
 POOL = (5, 8)           # the jackpot pool
 
@@ -77,6 +77,18 @@ PICKS = [
       reason="Gloriously daft. LISTEN FIRST: no swear words, but the title and chorus are deliberate rude puns."),
  dict(id='YiadNVhaGwk', genre='sun', title='Run Rudolph Run', artist='Chuck Berry', bpm=152, lang='clean', channel='ChuckBerryVEVO',
       reason="Rock and roll with a reindeer in it. The official animated video."),
+ # brief 18 (24 Dec 2026): five more for The Bauble. YouTube's look-up says each exists and may be embedded; none could be
+ # tried in the player from the session that added them, so try them: node tools/library/plays.mjs ID ID
+ dict(id='94Ye-3C1FC8', genre='sun', title='Wonderful Christmastime', artist='Paul McCartney', bpm=95, lang='clean', channel='PaulMcCartneyVEVO',
+      reason="Simply having one. A synthesiser, a pub and a moon that is feeling right. NOT TRIED IN THE PLAYER (brief 18)."),
+ dict(id='EM2Fnp_qnE8', genre='sun', title='Underneath the Tree', artist='Kelly Clarkson', bpm=160, lang='clean', channel='kellyclarksonVEVO',
+      reason="A newer one that earned its place among the old ones. Big, bright and fast. NOT TRIED IN THE PLAYER (brief 18)."),
+ dict(id='Z0ajuTaHBtM', genre='sun', title='Jingle Bell Rock', artist='Bobby Helms', bpm=120, lang='clean', channel='Bobby Helms - Topic',
+      reason="From 1957, and still the one that gets a kitchen dancing. A Topic upload: a still picture. NOT TRIED IN THE PLAYER (brief 18)."),
+ dict(id='73UqDX_quk0', genre='sun', title="It's the Most Wonderful Time of the Year", artist='Andy Williams', bpm=100, lang='clean', channel='AndyWilliamsVEVO',
+      reason="The waltz that opens the season, sung on his own television show. NOT TRIED IN THE PLAYER (brief 18)."),
+ dict(id='0bhsXykXxfg', genre='sun', title="It's Beginning to Look a Lot Like Christmas", artist='Michael Bublé', bpm=96, lang='clean', channel='Michael Bublé',
+      reason="The voice the shops put on in November. His own channel's official video. NOT TRIED IN THE PLAYER (brief 18)."),
 
  # ---------------------------------------------------------------- THE STAR, drawn as The Tree Star (the honest ones)
  dict(id='fCNvZqpa-7Q', genre='star', title='White Wine in the Sun', artist='Tim Minchin', bpm=76, lang='listen', channel='Tim Minchin',
@@ -93,6 +105,8 @@ PICKS = [
       reason="No gifts, no tree, just two people in a room. Official audio."),
  dict(id='lCpXMy5GalI', genre='star', title='Peace on Earth / Little Drummer Boy', artist='Bing Crosby and David Bowie', bpm=84, lang='clean', channel='BingCrosbyVEVO',
       reason="Two people who should not fit, fitting. From the 1977 television special; it may open with some talk."),
+ dict(id='v5ryZdpEHqM', genre='star', title='White Christmas', artist='Bing Crosby', bpm=70, lang='clean', channel='BingCrosbyVEVO',
+      reason="The honest heart of it: wishing for a Christmas like the ones he used to know. Added in brief 18. NOT TRIED IN THE PLAYER (brief 18)."),
 
  # ---------------------------------------------------------------- THE MOON, drawn as The Candle (missing someone: all Dark)
  dict(id='OLHxxBTl71I', genre='moon', title='River', artist='Joni Mitchell', bpm=98, lang='clean', dark=True, channel='Joni Mitchell',
@@ -113,6 +127,8 @@ PICKS = [
       reason="The original, sung to comfort a child who is losing her home. YouTube's own Topic upload: a still picture."),
  dict(id='JA0i1C0IPOk', genre='moon', title='Christmas Will Break Your Heart', artist='LCD Soundsystem', bpm=66, lang='listen', dark=True, channel='LCD Soundsystem - Topic',
       reason="Bleak and kind: it says the hard part out loud and stays anyway. LISTEN FIRST: the relay believes there is no swearing but is not certain. A Topic upload."),
+ dict(id='7Rv3wfwIVBc', genre='moon', title='Please Come Home for Christmas', artist='Eagles', bpm=66, lang='clean', dark=True, channel='Eagles',
+      reason="Bells will be ringing, and he is on his own. Official audio: a still picture. Added in brief 18. NOT TRIED IN THE PLAYER (brief 18)."),
 
  # ---------------------------------------------------------------- THE LOVERS, drawn as The Mistletoe (love)
  dict(id='E8gmARGvPlI', genre='lovers', title='Last Christmas', artist='Wham!', bpm=108, lang='clean', jackpot=True, channel='WhamVEVO',
@@ -129,6 +145,12 @@ PICKS = [
       reason="Chestnuts, an open fire, and the warmest voice ever recorded."),
  dict(id='HTCFi4l3nkY', genre='lovers', title='Santa Baby', artist='Eartha Kitt', bpm=84, lang='clean', channel='EarthaKittVEVO',
       reason="Flirting with Father Christmas, from 1953. Flirty, no strong language."),
+ dict(id='Rnil5LyK_B0', genre='lovers', title='Let It Snow! Let It Snow! Let It Snow!', artist='Dean Martin', bpm=134, lang='clean', channel='DeanMartinVEVO',
+      reason="Nowhere to go, somebody to stay in with, and nobody minding the weather. Added in brief 18. NOT TRIED IN THE PLAYER (brief 18)."),
+ dict(id='mN3rDTAdM2o', genre='lovers', title='Christmas Tree Farm', artist='Taylor Swift', bpm=134, lang='clean', channel='Taylor Swift',
+      reason="A love song that goes home in its head to where she grew up. Added in brief 18. NOT TRIED IN THE PLAYER (brief 18)."),
+ dict(id='WtdRv6GT9Zg', genre='lovers', title='The Power of Love', artist='Frankie Goes To Hollywood', bpm=66, lang='clean', channel='FGTHVEVO',
+      reason="No Christmas in its words at all: its video made it a Christmas song. Added in brief 18. NOT TRIED IN THE PLAYER (brief 18)."),
 
  # ---------------------------------------------------------------- STRENGTH, drawn as The Cracker (keep going)
  dict(id='rDBfGrfUuug', genre='strength', title='Stop the Cavalry', artist='Jona Lewie', bpm=100, lang='clean', channel='JonaLewieVEVO',
@@ -145,6 +167,8 @@ PICKS = [
       reason="A time for living, a time for believing. A religious song, and a very sturdy one."),
  dict(id='qJ_MGWio-vc', genre='strength', title='Little Drummer Boy', artist='Pentatonix', bpm=82, lang='clean', channel='Pentatonix',
       reason="Having nothing to bring, and bringing what you can do. Five voices, no instruments."),
+ dict(id='EIfZXSXRsYI', genre='strength', title="Thank God It's Christmas", artist='Queen', bpm=112, lang='clean', channel='Queen Official',
+      reason="It has been a long hard year, and here is the day off. The band's own animated video. Added in brief 18. NOT TRIED IN THE PLAYER (brief 18)."),
 ]
 
 # Looked at and left out, with why. (title, artist, why)
@@ -160,16 +184,12 @@ LEFT_OUT = [
 
 # Checked and ready if a song above gets a no. (id, card, title, artist, channel)
 SPARES = [
- ('94Ye-3C1FC8', 'sun', 'Wonderful Christmastime', 'Paul McCartney', 'PaulMcCartneyVEVO'),
- ('EM2Fnp_qnE8', 'sun', 'Underneath the Tree', 'Kelly Clarkson', 'kellyclarksonVEVO'),
- ('QJ5DOWPGxwg', 'sun', "It's Beginning to Look a Lot Like Christmas", 'Michael Bublé', 'Michael Bublé'),
+ ('QJ5DOWPGxwg', 'sun', "It's Beginning to Look a Lot Like Christmas (the audio; the video is in)", 'Michael Bublé', 'Michael Bublé'),
  ('cmm1gt_2SkQ', 'sun', "Mary's Boy Child / Oh My Lord", 'Boney M.', 'BoneyMVEVO'),
  ('DkXIJe8CaIc', 'sun', 'Sleigh Ride', 'The Ronettes', 'TheRonettesVEVO'),
- ('Z0ajuTaHBtM', 'sun', 'Jingle Bell Rock', 'Bobby Helms', 'Bobby Helms - Topic'),
  ('0Px8Xh1GJVE', 'sun', 'The 12 Days of Christmas', 'Straight No Chaser', 'Straight No Chaser - Topic'),
  ('ZYE7UJSA7k0', 'sun', 'Christmas Wrapping', 'The Waitresses', 'The Waitresses - Topic'),
  ('ifCWN5pJGIE', 'star', 'Mary, Did You Know?', 'Pentatonix', 'PentatonixVEVO'),
  ('LUjn3RpkcKY', 'lovers', 'Mistletoe', 'Justin Bieber', 'JustinBieberVEVO'),
- ('mN3rDTAdM2o', 'lovers', 'Christmas Tree Farm', 'Taylor Swift', 'Taylor Swift'),
  ('wOMhIdBTODM', 'lovers', 'Christmas Calling (Jolly Jones)', 'Norah Jones', 'norahjonesVEVO'),
 ]
