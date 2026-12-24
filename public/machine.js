@@ -562,11 +562,14 @@ if (door) {
 	if (no) no.addEventListener('click', function () {
 		if (doorLine) doorLine.textContent = 'Then this machine is not for you yet. Thank you for being honest. It will be here when you are 18.';
 	});
-	if (!doorOpen()) {
+	var shutDoor = function () {
 		cabinet.inert = true;
 		cabinet.setAttribute('aria-hidden', 'true');
 		if (yes) setTimeout(function () { yes.focus(); }, 60);
-	}
+	};
+	if (!doorOpen()) shutDoor();
+	// brief 18: Christmas opens with no question; themes.js shuts the door again before anything that is not Christmas
+	document.addEventListener('qf:shut', shutDoor);
 }
 
 /* ---------------------------------------------------------------- switch it on */

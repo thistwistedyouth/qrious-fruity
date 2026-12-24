@@ -47,8 +47,9 @@ var deal = $('deal'), tarot = $('tarot'), tag = $('card-tag'), status = $('card-
 var likeKey = $('card-like'), shareKey = $('card-share'), picKey = $('card-pic');
 if (!cabinet || !deal) return;
 
-// What the machine knew before this visit: a device that has never opened the 18+ door is a new player.
-var newPlayer = raw('qf.door') !== 'yes';
+// What the machine knew before this visit: a device that has never opened the 18+ door is a new player. (Brief 18: the
+// Christmas machine opens without the door, so a device that has already won a card there is not new either.)
+var newPlayer = raw('qf.door') !== 'yes' && !/"last":\{/.test(raw('qf.machine') || '');
 
 // A quiet voice for what this file has to say away from the card (the card has its own line).
 var voice = document.createElement('p');
@@ -260,6 +261,8 @@ function tryGift() {
 	if (leadDone && !leadYes) { giftWaiting = false; QF.machine.say('No song was started. The calmer themes are first on the list.'); return; }
 	var song = findSong(giftId);
 	if (!song && !feedDone) return; // the feed may still bring it
+	// Brief 18: the Christmas machine opens without the 18+ question, so a song from anywhere else asks it first.
+	if (song && T && T.adult && !adult) { giftWaiting = false; T.adult(song).then(function () { adult = true; giftWaiting = true; tryGift(); }); return; }
 	// A STRONG song never plays before its theme's advisory is accepted, however its link was written.
 	if (song && song.strong) {
 		var home = T && T.of(song), theme = home && home.strong ? home.id : '';
@@ -284,6 +287,7 @@ function tryGift() {
 	if (!go()) setTimeout(go, 900);
 }
 var leadDone = null, leadYes = false, leadPressed = 0;
+var adult = false;
 var doorPressed = 0;
 document.addEventListener('qf:door', function () { doorPressed = Date.now(); });
 document.addEventListener('qf:feed', function (e) { feedDone = true; tryGift(); ticker((e.detail || {}).songs || []); });

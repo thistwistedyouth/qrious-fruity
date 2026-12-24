@@ -60,6 +60,9 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - 2026-12-23: Themes: "When someone selects a theme can it load straight away."
 - 2026-12-23: The top: "I think we can get rid of the top display and buttons and put another fly by words display that displays eg The X-mas Song Machine or The Webby Song Machine etc, but displays really funky, and with change in display as the lever is pulled, and when video loads saying what the video is. Change Theme button at side of the display. Drops down menu."
 - 2026-12-23: The songs: "Check every song and take out any that won't play."
+- 2026-12-24: Christmas (spelling tidied; "without" is the session's reading): "For the Xmas song machine can it just open straight to this, [without] even 'are you 18' or the messages about free spins." Brief 18.
+- 2026-12-24: "Also can we have some fun Xmas Greeters Guild style messages. Maybe another 50." Brief 18.
+- 2026-12-24: "Also can we add any other Xmas songs?" Brief 18.
 
 ## Made for him with brief 07b, between legs 7 and 8 (each easy to undo; the why is in `docs/steps/07b-credits-200-spin-during-a-song.md`)
 - 200 is both the start and the most a device can hold; the 5 a day and every other way to earn are unchanged.
@@ -249,3 +252,8 @@ One line per decision Clive makes: the date and his words in quotes (typos corre
 - Brief 16: sound, falling snow and (on a phone) the chart live in the CHANGE THEME menu.
 - Brief 16: every share picture with an artist's name on it carries the line that they are not connected.
 - Brief 17: seven Electric Six uploads came off because YouTube refuses to play them on other sites. Dance Epidemic, Down At McDonaldz and Jimmy Carter came back through another official upload that plays. Dark Politics, Turquoise and Remote Control (Me) are new, marked STRONG until somebody listens, so every card still has five. Undo: `tools/library/electric-six.py`.
+- Brief 18: the 18+ question is not gone, it has moved: Christmas opens without it, and it is asked before any other theme opens (before a STRONG theme's advisory too) and before a friend's song that is not a Christmas song. No answer is kept for the pass. Undo: one line in `public/themes.js` (`if (!grown && cur.id === 'christmas'`).
+- Brief 18: "I'm under 18" still keeps the door shut and sends nobody anywhere, also on the way out of Christmas. The terms still say players must be 18 or over.
+- Brief 18: only the Daily Draw's notice is silenced in Christmas (its free spin stays in the deck). A friend's present and "your song is in the machine" still show.
+- Brief 18: in Christmas the fifty Christmas compliments take the place of the hundred (X1 to X50 in `tools/library/KIND.md`).
+- Brief 18: to make room under 500 KB, 22 Christmas ticker lines and the card's wrapping paper now arrive after the first press. CLAUDE.md's 18+ line was changed to say what the site now does.

@@ -106,3 +106,58 @@ THE LINE THEY HOLD: they praise the person, never the gamble. No line hints that
 98. You have survived every one of your worst days. Outstanding work.
 99. There is a teapot somewhere that dreams of being used by you.
 100. No line, but look who I got to spend the time with.
+
+## The Christmas fifty (brief 18, 24 Dec 2026)
+
+You asked: "can we have some fun Xmas greeters guild style messages. Maybe another 50." These are said in the Christmas machine only, where they take the place of the hundred above. They live in `public/themes/christmas/words.js` and are held to the same line and the same tests. Answer by number, with an X in front: "strike X12".
+
+X1. You lost, but you rang my bells so beautifully.
+X2. You wear a paper hat like it was fitted in Savile Row.
+X3. No song, but you have the bone structure of a winning cracker joke.
+X4. You carry yourself like the last roast potato: wanted by everyone.
+X5. If you were a bauble, you would go at the front of the tree.
+X6. Your wrapping is impeccable, and I mean your whole personality.
+X7. You have the calves of someone who carries a tree home on foot.
+X8. The robin has stopped mid-worm to admire your posture.
+X9. You glide through December like a swan in a good cardigan.
+X10. Three wise men would have followed you instead. Excellent glow.
+X11. You have the wrists of a champion sprout peeler.
+X12. Somewhere a choir just went up a key, purely on your account.
+X13. You are the reason the good chocolates get hidden. Worth protecting.
+X14. You have the quiet authority of a gravy boat at full sail.
+X15. That jumper, if there is a jumper, deserves its own carol.
+X16. You have the timing of a perfectly rested turkey.
+X17. Even the fairy on the tree is taking notes on your poise.
+X18. You are the brandy butter of people: rich, rare and uplifting.
+X19. You pull a lever the way a master pulls a cracker: with honour.
+X20. I would trust you with the end of the sticky tape.
+X21. You are the human version of snow on a day off.
+X22. Reindeer would let you choose the route.
+X23. You have a face that makes carol singers start again from the top.
+X24. The mistletoe has been asking after you. Respectfully.
+X25. You have the shoulders of a person who can carry a cheese board.
+X26. You are a selection box with no bad ones in it.
+X27. No line, but you have the aura of a well-lit window in December.
+X28. Your hair is doing what tinsel can only dream of.
+X29. You stand like someone who knows where the spare batteries are.
+X30. You have the elegance of a candle that refuses to drip.
+X31. The pudding wishes it had your presence.
+X32. You would be first pick for any snowball team in the land.
+X33. You are what the star on top is trying to be.
+X34. Father Christmas keeps your file under D, for delightful.
+X35. You have the knees of a person who has assembled a toy at midnight.
+X36. You make a queue for the post office feel like a gala.
+X37. You could carve. I can tell. You have carving energy.
+X38. Your handshake could warm a mince pie.
+X39. You have the serenity of a cat asleep on the wrapping paper.
+X40. Three odd cards, and still the best dressed thing in the room.
+X41. You are the person who remembers the vegetarian. A hero in knitwear.
+X42. You have the ankles of a figure skater and the heart of a host.
+X43. The sleigh bells did not ring. They saw you and forgot themselves.
+X44. You are the first hot chocolate after a long, cold walk.
+X45. You have a smile that could get a late parcel delivered.
+X46. Even your leftovers would be elegant.
+X47. You have the bearing of a person who writes thank you letters.
+X48. You are on the nice list in pen, underlined, with a small drawing.
+X49. A snowman would take his hat off to you, at some personal risk.
+X50. No song this pull. Merry Christmas, you magnificent specimen.

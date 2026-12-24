@@ -148,7 +148,9 @@ function offer() {
 		if (xmas) fetchJs('themes/christmas/present.js?v=2');
 		return;
 	}
-	if (drawn.s !== today && drawWaiting() && QF.machine.canSpin()) {
+	// Brief 18 (Clive, 24 Dec 2026): the Christmas machine opens straight to the reels, so the Daily Draw is not announced
+	// there. Its free spin still waits in the deck, and the top display still names today's card.
+	if (drawn.s !== today && drawWaiting() && QF.machine.canSpin() && !(QF.themes && QF.themes.now().id === 'christmas')) {
 		drawn.s = today;
 		keep('qf.draw', drawn);
 		notice('THE DEPARTMENT\'S DAILY DRAW', 'Today\'s card, the same for everyone: ' + NAMES[draw] + '. One free spin on it is yours today, now or later from your deck.', [
@@ -216,7 +218,7 @@ function fetchJs(src) {
 	});
 	return got[src];
 }
-function loadDeck() { return fetchJs('deck.js?v=10').then(function () { return QF.deck; }); }
+function loadDeck() { return fetchJs('deck.js?v=11').then(function () { return QF.deck; }); }
 // The FOR panel (#need) and party mode (#party)
 function more(which) { fetchJs('for.js?v=3').then(function () { QF.more(which); }, function () { QF.machine.say('The Department could not open this just now. Try again in a moment.'); }); }
 function onHash() {

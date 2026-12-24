@@ -61,3 +61,6 @@ did.css         # its styles: fetched with did.js
 # Brief 15 (23 Dec 2026). show.js, the two big displays, is first load since brief 16: the ticker's drawing made room for it.
 kind.js         # the hundred compliments the big display shows on a miss: fetched by return.js at the first press or key anywhere on the page, never before
 nuggets.js      # the Department's nuggets for the big display: fetched with kind.js since brief 16 (a small set in life.js stands in until then)
+
+# Brief 18 (24 Dec 2026)
+themes/christmas/words.js  # the fifty Christmas compliments and twenty-two of the Christmas ticker lines: fetched by themes/christmas/late.js, which itself comes only at the first press or key

@@ -2,7 +2,7 @@
    true = on, false = off. If one part misbehaves on the live site, turn it off here and save:
    the rest keeps working. Later legs add their own parts at the foot. */
 window.QF_SWITCHES = {
-	door: true,           // the 18+ door before the machine. CLAUDE.md requires it: leave it on.
+	door: true,           // the 18+ door. CLAUDE.md requires it: leave it on. (Christmas opens without it, brief 18.)
 	reels_motion: true,   // the reels blur, spin and bounce (off: they fade, as under Less motion)
 	lever: true,          // the lever on a computer, dragged down to spin
 	keyboard: true,       // Space or Enter spins when nothing else has the focus

@@ -40,7 +40,7 @@ var THEMES = [
 		} },
 	{ id: 'christmas', name: 'Christmas', title: 'The X-mas Song Machine', banner: 'CHRISTMAS', small: 'The big ones, the daft ones and the honest ones. No strong language.',
 		share: 'The Department has decorated a fruit machine. It pays out in Christmas songs.', page: true, // its own small page and preview picture: public/christmas/
-		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 4, show: ['sun', 'star', 'gold'],
+		jackpot: 'The Sixpence', strong: false, from: [12, 1], to: [1, 6], v: 5, show: ['sun', 'star', 'gold'],
 		names: { sun: 'The Bauble', star: 'The Tree Star', moon: 'The Candle', lovers: 'The Mistletoe', strength: 'The Cracker', gold: 'The Sixpence' },
 		// the three the THEME panel shows; the other four are in themes/christmas/theme.js
 		symbols: {
@@ -256,6 +256,20 @@ function calm() {
 }
 if (shut(cur)) { ahead = cur; cur = calm(); }
 root.setAttribute('data-theme', lk(cur));
+/* THE 18+ DOOR AND CHRISTMAS (brief 18; Clive, 24 Dec 2026: "can it just open straight to this"). The Christmas machine
+   opens with no question, for this visit only: no answer is kept. The question is asked before anything that is not
+   Christmas: another theme (set(), below), a friend's song from one (crowd.js, deck.js). grown: the yes was given. */
+var grown = !on('door');
+try { grown = grown || window.localStorage.getItem('qf.door') === 'yes'; } catch (e) { /* asked again */ }
+document.addEventListener('qf:door', function () { grown = true; });
+if (!grown && cur.id === 'christmas' && !ahead) root.classList.add('door-open');
+// the door shuts again (machine.js hears qf:shut), and this waits for its yes key
+function door() {
+	if (grown) return Promise.resolve();
+	root.classList.remove('door-open');
+	emit('qf:shut', {});
+	return atDoor();
+}
 if (!cur.ready) {
 	var me = document.currentScript;
 	if (document.readyState === 'loading' && me && !me.async && !me.defer) {
@@ -413,6 +427,14 @@ function set(id, opts) {
 	opts = opts || {};
 	if (!t) return Promise.resolve(false);
 	if (swapping) return swapping.then(function () { return set(id, opts); });
+	// THE 18+ QUESTION, on the way out of Christmas (brief 18): before the advisory, before anything. Turning reels come
+	// home and a song that is on makes way first, so nothing plays behind the door; an unheard win gives its credit back.
+	if (t.id !== 'christmas' && !grown && doorOpen()) {
+		var m = QF.machine;
+		if (m && m.isBusy()) { m.stop(); return landed(m).then(function (won) { if (won && QF.player.leave() && QF.credits) QF.credits.add(1, 'theme'); return set(id, opts); }); }
+		if (m && m.isPaused() && QF.player) QF.player.leave();
+		return door().then(function () { return set(id, opts); });
+	}
 	return need(t.id).then(function () {
 		// THE ADVISORY: the one door to a STRONG theme. Nothing below runs until it is accepted.
 		if (shut(t)) return ask(t).then(function (yes) { return yes && known(t.id) && !shut(t) ? set(id, opts) : false; });
@@ -564,7 +586,7 @@ function hash_() { if (window.location.hash === '#themes') { window.location.has
 function start() {
 	menuBox = $('thememenu'); key = $('themekey'); shareSet = $('shareset');
 	// the theme that was to open could not be fetched: the usual mix, quietly
-	if (!cur.ready) { cur = THEMES[0]; root.setAttribute('data-theme', 'mix'); emit('qf:theme', { id: 'mix', theme: cur }); }
+	if (!cur.ready) { cur = THEMES[0]; root.setAttribute('data-theme', 'mix'); emit('qf:theme', { id: 'mix', theme: cur }); door(); }
 	absorb();
 	if (key) key.addEventListener('click', function () { menu(!menuOpen(), true); });
 	if (shareSet && on('share')) {
@@ -591,6 +613,8 @@ QF.themes = {
 	add: add, need: need, set: set, songs: songs, sym: sym, name: reelName, of: of, jackpot: jackpot, inSeason: function (id) { var t = byId(id); return !!t && inSeason(t, new Date()); },
 	desk: desk, accept: accept,
 	// (leg 4) shut(id): STRONG, and not accepted this visit. lead(): the promise of the opening advisory's answer, or null.
-	shut: function (id) { return shut(byId(id)); }, lead: function () { return lead; }
+	shut: function (id) { return shut(byId(id)); }, lead: function () { return lead; },
+	// (brief 18) asks the 18+ question before a song that is not Christmas's, if it has not been answered: a promise
+	adult: function (song) { return grown || (song && (song.themes || []).indexOf('christmas') > -1) ? Promise.resolve() : door(); }
 };
 })();

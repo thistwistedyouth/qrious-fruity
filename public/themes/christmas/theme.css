@@ -40,20 +40,7 @@ html[data-theme=christmas] .xm-robin.look{animation:xm-look 2.6s ease-in-out}
 
 /* THE CURTAINS: red velvet with a white fur trim */
 
-/* THE CARD ARRIVES AS A WRAPPED PRESENT: the ribbon falls away, then it flips (snow.js gives the ribbon time).
-   Under Less motion the card fades in face up, as it always did, and no wrapping is seen. */
-html[data-theme=christmas] .back{border-color:#ffd98a;background:radial-gradient(#ffd98a 1.2px,transparent 1.9px) 0 0/24px 24px,radial-gradient(#ffe9b8 .9px,transparent 1.6px) 12px 12px/24px 24px,linear-gradient(160deg,#18226e,#090d36)}
-html[data-theme=christmas] .back .ic{display:none}
-html[data-theme=christmas] .back::before,html[data-theme=christmas] .back::after{content:"";position:absolute;box-shadow:0 0 6px rgba(0,0,0,.55)}
-html[data-theme=christmas] .back::before{left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:linear-gradient(90deg,#8f0a17,#e3243a 30%,#ff7a88 50%,#e3243a 70%,#8f0a17)}
-html[data-theme=christmas] .back::after{left:0;right:0;top:40%;height:30px;background:linear-gradient(180deg,#8f0a17,#e3243a 30%,#ff7a88 50%,#e3243a 70%,#8f0a17)}
-html[data-theme=christmas] .back span{position:absolute;left:50%;top:40%;z-index:1;width:92px;height:50px;margin:-10px 0 0 -46px;font-size:0;background:radial-gradient(circle,#ff8f9b 0 10%,#a80e1c 11% 15%,transparent 16%),radial-gradient(ellipse 26% 48% at 24% 50%,#a80e1c 0 18%,#e3243a 22% 60%,#ff7a88 78%,#c3172a 96%,transparent 100%),radial-gradient(ellipse 26% 48% at 76% 50%,#a80e1c 0 18%,#e3243a 22% 60%,#ff7a88 78%,#c3172a 96%,transparent 100%)}
-html[data-theme=christmas] .deal.in .back::before{animation:xm-rib1 .85s .8s ease-in both}
-html[data-theme=christmas] .deal.in .back::after{animation:xm-rib2 .85s .8s ease-in both}
-html[data-theme=christmas] .deal.in .back span{animation:xm-rib3 .85s .7s ease-in both}
-@keyframes xm-rib1{to{translate:0 120%;opacity:0}}
-@keyframes xm-rib2{to{translate:0 300px;rotate:9deg;opacity:0}}
-@keyframes xm-rib3{to{translate:0 250px;rotate:-28deg;opacity:0}}
+/* THE CARD ARRIVES AS A WRAPPED PRESENT: those rules are in late.css since brief 18 (a card is only dealt after a pull). */
 
 /* THE TREE: the set of five decorates it. Each card won hangs its bauble, and all five light the star.
    On a phone it is in the set panel; on a computer it stands on the back panel. */

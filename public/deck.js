@@ -204,7 +204,8 @@ function dedicated(s, pay) {
 	ready.then(function () {
 		var song = B.findSong(s.i), home = song && T && T.of(song);
 		if (!song) { if (pay()) QF.machine.say('That exact song has left the machine, so this is a free pull on ' + NAMES[s.g] + ' instead.'); return; }
-		if (!song.strong) { pay(song); return; }
+		// brief 18: Christmas opens without the 18+ question, so a song from anywhere else asks it first
+		if (!song.strong) { if (T && T.adult) T.adult(song).then(function () { pay(song); }); else pay(song); return; }
 		if (!home || !home.strong) { QF.machine.say('That song waits behind a theme that is not open today. Your present keeps.'); return; }
 		// the friend's own press on the advisory is the press for this pull; a no leaves the present sealed in the deck
 		T.set(home.id, { quiet: true }).then(function (yes) {

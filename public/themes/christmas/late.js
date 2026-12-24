@@ -21,6 +21,15 @@ var css = d.createElement('link');
 css.rel = 'stylesheet';
 css.href = 'themes/christmas/late.css?v=' + T.get('christmas').v;
 d.head.appendChild(css);
+// The fifty Christmas compliments and the rest of the ticker's lines (words.js, brief 18): asked for here, because this
+// file is itself only fetched after a press. The lines join the six the theme opened with.
+var words = d.createElement('script');
+words.src = 'themes/christmas/words.js?v=' + T.get('christmas').v;
+words.onload = function () {
+	var me = T.get('christmas'), x = window.QF_XMAS;
+	if (me && Array.isArray(me.ticker) && x && Array.isArray(x.ticker)) Array.prototype.push.apply(me.ticker, x.ticker);
+};
+d.head.appendChild(words);
 
 /* ---------------------------------------------------------------- THE SIXPENCE: the jackpot's show */
 var jack = null, jackTimer = 0;

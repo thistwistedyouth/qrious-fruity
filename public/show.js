@@ -492,8 +492,16 @@ all.forEach(function (d) { d.listen(); });
 
 QF.show = {
 	lines: function () { return (window.QF_KIND || []).length; },
-	// the next compliment: every one is said once before any comes round again
-	kind: (function () { var b = []; return function () { if (!b.length) b = shuffle(window.QF_KIND || []); return b.pop() || ''; }; })(),
+	// the next compliment: every one is said once before any comes round again. The Christmas machine has fifty of its
+	// own (themes/christmas/words.js, brief 18), once they have arrived.
+	kind: (function () {
+		var b = {};
+		return function () {
+			var x = window.QF_XMAS, k = x && x.kind && QF.themes && QF.themes.now().id === 'christmas' ? 'x' : 'k';
+			if (!b[k] || !b[k].length) b[k] = shuffle(k === 'x' ? x.kind : window.QF_KIND || []);
+			return b[k].pop() || '';
+		};
+	})(),
 	now: function () { return bottom ? bottom.now() : ''; },
 	top: function () { return topOne ? topOne.now() : ''; },
 	say: function (text, o) { if (bottom) bottom.say(text, o); }

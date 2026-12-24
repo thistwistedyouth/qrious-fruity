@@ -200,7 +200,11 @@ const nuggets = [].concat.apply([], Object.keys(nuggetSets).map((k) => nuggetSet
 // ADDED in leg 8: THE DEPARTMENT'S NOTES for a sealed spin (public/notes.js) reach a friend, so each goes through both gates.
 const notes = shown('notes.js', 'QF_NOTES') || [];
 // ADDED in brief 15: what the machine says on a miss (public/kind.js), shown to every visitor.
-const kinds = shown('kind.js', 'QF_KIND') || [];
+// ADDED in brief 18: the Christmas machine's own fifty (public/themes/christmas/words.js) are held to every rule the
+// hundred are held to, below. Its twenty-two ticker lines join the theme words further down.
+const xmasWords = shown('themes/christmas/words.js', 'QF_XMAS') || {};
+const xmasKinds = xmasWords.kind || [];
+const kinds = (shown('kind.js', 'QF_KIND') || []).concat(xmasKinds);
 // ADDED in relay 2, leg 1: THE THEMES. The theme engine (public/themes.js) is run here as the browser runs it, then
 // every theme's own file (public/themes/<id>/theme.js) is handed to it. Every word a theme shows goes through both
 // gates on every save: its name, banner, small print, jackpot, reel names, waiting words, ticker lines, odds tiles,
@@ -254,6 +258,9 @@ const themeWords = [], themeMessages = [], themeFacts = [];
       if (!mine || mine !== plays) themeFacts.push('The ' + t.name + ' theme plays ' + plays + ' songs but holds ' + mine + '.');
     }
   });
+  // ADDED in brief 18: the Christmas ticker lines that arrive after a press (words.js) are theme words like the rest.
+  (xmasWords.ticker || []).forEach((w) => { if (w) themeWords.push(w); });
+  if ((xmasWords.ticker || []).length < 22) themeFacts.push('public/themes/christmas/words.js has lost some of the Christmas ticker lines (22 moved there in brief 18).');
   // ADDED in relay 2, leg 5: EVERY THEME WITH A SHOW DRAWS IT. Each late.js that hands a show to public/shows.js is run
   // with a stand-in canvas at every half second of its eight, and its name goes through both gates.
   win.QF_SHOWS = {};
@@ -386,8 +393,9 @@ groups.themeMessages.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rud
 themeFacts.forEach((t) => fail(t));
 if (themeMessages.length < 15) fail('Only ' + themeMessages.length + ' theme card messages were found; Christmas alone has 15.');
 if (notes.length < 6) fail('public/notes.js holds only ' + notes.length + ' notes for a sealed spin.');
-groups.kinds.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A COMPLIMENT WAS HELD. Rewrite it in public/kind.js (never the gate): "' + texts[i] + '"'));
-if (kinds.length < 50 || new Set(kinds).size !== kinds.length) fail('public/kind.js must hold at least 50 different lines; it holds ' + new Set(kinds).size + '.');
+groups.kinds.forEach((i) => both(i, (x) => x.check === 'clear' && !x.rude, 'A COMPLIMENT WAS HELD. Rewrite it in public/kind.js or public/themes/christmas/words.js (never the gate): "' + texts[i] + '"'));
+if (kinds.length - xmasKinds.length < 50 || new Set(kinds).size !== kinds.length) fail('public/kind.js must hold at least 50 different lines, and no line may be said twice across it and the Christmas fifty; ' + new Set(kinds).size + ' different lines were found.');
+if (xmasKinds.length < 50) fail('public/themes/christmas/words.js must hold at least 50 Christmas compliments; it holds ' + xmasKinds.length + '.');
 kinds.forEach((k) => {
   if (k.length > 72) fail('This compliment is too long for the big display on a phone (72 letters at most): "' + k + '"');
   if (/almost|nearly|so close|unlucky|just missed|next (time|pull)|try again|pull again|spin again|one more/i.test(k)) fail('A compliment on a miss must never hint that a win got away or ask for another pull: "' + k + '"');
